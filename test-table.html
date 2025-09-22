@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+
+<body>
+  <table class="dBody" cellpadding="0" cellspacing="0" border="0" width="100%">
+    <tbody>
+      <tr>
+        <td>
+          <table cellpadding="0" cellspacing="0" border="0">
+            <tbody>
+              <tr>
+                <td class="fila">ค้นหาจาก</td>
+                <td colspan="3">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsSearchButton', event));">
+                    <input name="ctl00$PageContent$TblTranscriptsSearch" type="text" size="50"
+                      id="ctl00_PageContent_TblTranscriptsSearch" class="Search_InputHint" autocomplete="off">
+
+
+
+                    <input type="hidden" name="ctl00$PageContent$TextBoxWatermark_ClientState"
+                      id="ctl00_PageContent_TextBoxWatermark_ClientState">
+                  </div>
+                </td>
+                <td class="fila">
+                  <table class="buttonPadding" cellspacing="0" cellpadding="0" border="0"
+                    onmouseover="this.style.cursor='pointer'; return true;" onclick="clickLinkButtonText(this, event);">
+                    <tbody>
+                      <tr>
+                        <td class="bTL"><img src="../Images/space.gif" alt="" class="bTLSpace"></td>
+                        <td class="bT"><img src="../Images/space.gif" alt="" class="bTSpace" style="width: 100%;"></td>
+                        <td class="bTR"><img src="../Images/space.gif" alt="" class="bTRSpace"></td>
+                      </tr>
+                      <tr>
+                        <td class="bL"><img src="../Images/space.gif" alt="" class="bLSpace" style="height: 100%;"></td>
+                        <td class="bC"><a id="ctl00_PageContent_TblTranscriptsSearchButton__Button" title="ไป"
+                            class="button_link"
+                            href="javascript:__doPostBack('ctl00$PageContent$TblTranscriptsSearchButton$_Button','')">ไป</a>
+                        </td>
+                        <td class="bR"><img src="../Images/space.gif" alt="" class="bRSpace" style="height: 100%;"></td>
+                      </tr>
+                      <tr>
+                        <td class="bBL"><img src="../Images/space.gif" alt="" class="bBLSpace"></td>
+                        <td class="bB"><img src="../Images/space.gif" alt="" class="bBSpace" style="width: 100%;"></td>
+                        <td class="bBR"><img src="../Images/space.gif" alt="" class="bBRSpace"></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </td>
+                <td class="fila">
+                  <!--img src="Help/QuestionMark.gif" alt="Help" style="cursor:hand" onclick="window.open('Help/Help.htm', 'คำแนะนำการใช้งาน','fullscreen=no, resizable=yes, height=500, width=750, status=no,toolbar=no,titlebar=no, scrollbars=yes')"></img-->
+                  <a href="Help10.docx" style="cursor:help" title="คำแนะนำการใช้งาน"><img src="../images/Q.gif"
+                      alt="Help"></a>
+                </td>
+              </tr>
+              <tr>
+                <td class="fila">รายวิชา</td>
+                <td><select name="ctl00$PageContent$ClassSubjectIDFilter"
+                    onchange="javascript:setTimeout('__doPostBack(\'ctl00$PageContent$ClassSubjectIDFilter\',\'\')', 0)"
+                    id="ctl00_PageContent_ClassSubjectIDFilter" class="Filter_Input">
+                    <option value="--ANY--">** โปรดเลือก **</option>
+                    <option selected="selected" value="7444104">ค22101 คณิตศาสตร์ 3 ม.2</option>
+                    <option value="7444121">ค31101 คณิตศาสตร์ 1 ม.4</option>
+                    <option value="7444125">ค31201 คณิตศาสตร์เพิ่มเติม 1 ม.4</option>
+
+                  </select> <span class="rft"></span> </td>
+                <td class="fila"></td>
+                <td class="fila"></td>
+                <td class="fila"></td>
+                <td class="fila"></td>
+              </tr>
+              <tr>
+                <td class="fila">กลุ่ม</td>
+                <td>
+                  <select name="ctl00$PageContent$ClassSectionNoFilter"
+                    onchange="javascript:setTimeout('__doPostBack(\'ctl00$PageContent$ClassSectionNoFilter\',\'\')', 0)"
+                    id="ctl00_PageContent_ClassSectionNoFilter" class="Filter_Input"
+                    onkeypress="dropDownListTypeAhead(this,false)">
+                    <option value="--ANY--">** โปรดเลือก **</option>
+                    <option selected="selected" value="7">7</option>
+
+                  </select>
+                </td>
+                <td class="fila" style="color:Teal">Page นี้ใช้ระบบบันทึกอัตโนมัติ ไม่ต้องคลิกปุ่ม Save
+                </td>
+                <td class="fila"></td>
+                <td class="fila"></td>
+                <td class="fila"></td>
+              </tr>
+            </tbody>
+          </table>
+
+        </td>
+      </tr>
+      <tr>
+        <td class="pr" style="vertical-align: top">
+          <table cellpadding="0" cellspacing="0" border="0" style="width: 100%;">
+            <tbody>
+              <tr>
+                <td><img src="../Images/paginationRowEdgeL.gif" alt=""></td>
+                <td class="prbbc"><img src="../Images/ButtonBarEdgeL.gif" alt=""></td>
+                <td class="prbbc"><img src="../Images/ButtonBarDividerL.gif" alt=""></td>
+                <td class="prbbc"><input type="image" name="ctl00$PageContent$TblTranscriptsSaveButton"
+                    id="ctl00_PageContent_TblTranscriptsSaveButton" title="บันทึก"
+                    onmouseout="this.src='../Images/ButtonBarSave.gif'"
+                    onmouseover="this.src='../Images/ButtonBarSaveOver.gif'" src="../Images/ButtonBarSave.gif"
+                    onclick="SubmitHRefOnce(this, &quot;ข้อมูลได้ถูกบันทึกแล้ว&quot;);WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(&quot;ctl00$PageContent$TblTranscriptsSaveButton&quot;, &quot;&quot;, true, &quot;&quot;, &quot;&quot;, false, false))"
+                    style="border-width:0px;"></td>
+                <td class="prbbc"><input type="image" name="ctl00$PageContent$TblTranscriptsRefreshButton"
+                    id="ctl00_PageContent_TblTranscriptsRefreshButton" title="Refresh"
+                    onmouseout="this.src='../Images/ButtonBarRefresh.gif'"
+                    onmouseover="this.src='../Images/ButtonBarRefreshOver.gif'" src="../Images/ButtonBarRefresh.gif"
+                    style="border-width:0px;"></td>
+                <td class="prbbc"><input type="image" name="ctl00$PageContent$TblTranscriptsResetButton"
+                    id="ctl00_PageContent_TblTranscriptsResetButton" title="ยกเลิกการกรองข้อมูล"
+                    onmouseout="this.src='../Images/ButtonBarReset.gif'"
+                    onmouseover="this.src='../Images/ButtonBarResetOver.gif'" src="../Images/ButtonBarReset.gif"
+                    style="border-width:0px;"></td>
+                <td class="prbbc"><img src="../Images/ButtonBarDividerR.gif" alt=""></td>
+                <td class="prspace"><img src="../Images/ButtonBarEdgeR.gif" alt=""></td>
+                <td class="prbbc" style="text-align:right"></td>
+                <td class="prbbc"><img src="../Images/space.gif" alt="" style="width: 10px"></td>
+                <td class="pra">
+                  <table style="width: 100%" border="0" cellpadding="0" cellspacing="0">
+                    <tbody>
+                      <tr>
+                        <td style="width: 50%"><img src="../Images/space.gif" width="10" height="1" alt="">
+                        </td>
+                        <td><img src="../Images/ButtonBarEdgeL.gif" alt=""></td>
+                        <td><img src="../Images/ButtonBarDivider.gif" alt=""></td>
+                        <td><input type="image" name="ctl00$PageContent$TblTranscriptsPagination$_FirstPage"
+                            id="ctl00_PageContent_TblTranscriptsPagination__FirstPage" disabled="disabled"
+                            title="หน้าแรก" onmouseout="this.src='../Images/ButtonBarFirst.gif'"
+                            onmouseover="this.src='../Images/ButtonBarFirstOver.gif'" src="../Images/ButtonBarFirst.gif"
+                            style="border-width:0px;"></td>
+                        <td><img src="../Images/ButtonBarDivider.gif" alt=""></td>
+                        <td><input type="image" name="ctl00$PageContent$TblTranscriptsPagination$_PreviousPage"
+                            id="ctl00_PageContent_TblTranscriptsPagination__PreviousPage" disabled="disabled"
+                            title="หน้าก่อน" onmouseout="this.src='../Images/ButtonBarPrevious.gif'"
+                            onmouseover="this.src='../Images/ButtonBarPreviousOver.gif'"
+                            src="../Images/ButtonBarPrevious.gif" style="border-width:0px;"></td>
+                        <td><img src="../Images/ButtonBarDivider.gif" alt=""></td>
+                        <td class="prbg">
+                          <div
+                            onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsPagination$_PageSizeButton', event));">
+                            <input name="ctl00$PageContent$TblTranscriptsPagination$_CurrentPage" type="text" value="1"
+                              maxlength="10" id="ctl00_PageContent_TblTranscriptsPagination__CurrentPage"
+                              class="Pagination_Input" size="5">
+                          </div>
+                        </td>
+                        <td class="prbg">ของ <b><span
+                              id="ctl00_PageContent_TblTranscriptsPagination__TotalPages">8</span></b></td>
+                        <td><img src="../Images/ButtonBarDivider.gif" alt=""></td>
+                        <td><input type="image" name="ctl00$PageContent$TblTranscriptsPagination$_NextPage"
+                            id="ctl00_PageContent_TblTranscriptsPagination__NextPage" title="หน้าถัดไป"
+                            onmouseout="this.src='../Images/ButtonBarNext.gif'"
+                            onmouseover="this.src='../Images/ButtonBarNextOver.gif'" src="../Images/ButtonBarNext.gif"
+                            onclick="return SubmitHRefOnce(this, &quot;&quot;);" style="border-width:0px;">
+                        </td>
+                        <td><img src="../Images/ButtonBarDivider.gif" alt=""></td>
+                        <td><input type="image" name="ctl00$PageContent$TblTranscriptsPagination$_LastPage"
+                            id="ctl00_PageContent_TblTranscriptsPagination__LastPage" title="หน้าสุดท้าย"
+                            onmouseout="this.src='../Images/ButtonBarLast.gif'"
+                            onmouseover="this.src='../Images/ButtonBarLastOver.gif'" src="../Images/ButtonBarLast.gif"
+                            onclick="return SubmitHRefOnce(this, &quot;&quot;);" style="border-width:0px;">
+                        </td>
+                        <td><img src="../Images/ButtonBarPageItemDivider.gif" alt=""></td>
+                        <td class="prbg"><b><span
+                              id="ctl00_PageContent_TblTranscriptsPagination__TotalItems">32</span></b>&nbsp;รายการ
+                        </td>
+                        <td><img src="../Images/ButtonBarDivider.gif" alt=""></td>
+                        <td class="prbg">
+                          <div
+                            onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsPagination$_PageSizeButton', event));">
+                            <input name="ctl00$PageContent$TblTranscriptsPagination$_PageSize" type="text" value="4"
+                              maxlength="5" id="ctl00_PageContent_TblTranscriptsPagination__PageSize"
+                              class="Pagination_Input" size="5">
+                          </div>
+                        </td>
+                        <td class="prbg">/</td>
+                        <td class="prbggo"><a id="ctl00_PageContent_TblTranscriptsPagination__PageSizeButton"
+                            class="button_link"
+                            href="javascript:__doPostBack('ctl00$PageContent$TblTranscriptsPagination$_PageSizeButton','')">หน้า</a>
+                        </td>
+                        <td style="width: 50%"><img src="../Images/ButtonBarEdgeR.gif" alt=""></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <!--To change the position of the pagination control, please search for "prspace" on the Online Help for instruction. -->
+                </td>
+                <td><img src="../Images/paginationRowEdgeR.gif" alt=""></td>
+              </tr>
+            </tbody>
+          </table>
+        </td>
+      </tr>
+      <tr>
+        <td class="tre">
+          <table cellpadding="0" cellspacing="0" border="0" width="100%" onkeydown="captureUpDownKey(this, event)">
+            <tbody>
+              <tr class="tch">
+                <th class="thcnb"><img src="../Images/space.gif" height="1" width="1" alt=""></th>
+                <th class="thc" scope="col"><a id="ctl00_PageContent_ccClassRoomIDLabel" title="Sort by ccClassRoomID"
+                    href="javascript:__doPostBack('ctl00$PageContent$ccClassRoomIDLabel','')">ห้อง</a></th>
+                <th class="thc" scope="col"><a id="ctl00_PageContent_ccStdNoLabel" title="Sort by ccStdNo"
+                    href="javascript:__doPostBack('ctl00$PageContent$ccStdNoLabel','')">เลขที่</a></th>
+                <th class="thc" scope="col"><a id="ctl00_PageContent_ccIDLabel" title="Sort by ccID"
+                    href="javascript:__doPostBack('ctl00$PageContent$ccIDLabel','')">เลขประจำตัว</a></th>
+                <th class="thc" scope="col">
+                  <a id="ctl00_PageContent_ccNameLabel" title="Sort by ccName"
+                    href="javascript:__doPostBack('ctl00$PageContent$ccNameLabel','')">ชื่อ-นามสกุล</a>
+                </th>
+                <th class="thc" scope="col"><span disabled="disabled" class="CheckH"><input
+                      id="ctl00_PageContent_Check1" type="checkbox" name="ctl00$PageContent$Check1" disabled="disabled"
+                      onclick="check(this.checked,'S1');"></span>
+                  <a id="ctl00_PageContent_S1Label" title="Sort by S1"
+                    href="javascript:__doPostBack('ctl00$PageContent$S1Label','')">1</a>
+                  <br>
+                  25
+                </th>
+                <th class="thc" scope="col"><span disabled="disabled" class="CheckH"><input
+                      id="ctl00_PageContent_Check2" type="checkbox" name="ctl00$PageContent$Check2" disabled="disabled"
+                      onclick="check(this.checked,'S2');"></span>
+                  <a id="ctl00_PageContent_S2Label" title="Sort by S2"
+                    href="javascript:__doPostBack('ctl00$PageContent$S2Label','')">2</a> <br>
+                  0
+                </th>
+                <th class="thc" scope="col"><span disabled="disabled" class="CheckH"><input
+                      id="ctl00_PageContent_Check3" type="checkbox" name="ctl00$PageContent$Check3" disabled="disabled"
+                      onclick="check(this.checked,'S3');"></span>
+                  <a id="ctl00_PageContent_S3Label" title="Sort by S3"
+                    href="javascript:__doPostBack('ctl00$PageContent$S3Label','')">3</a> <br>
+                  0
+                </th>
+                <th class="thc" scope="col"><span disabled="disabled" class="CheckH"><input
+                      id="ctl00_PageContent_CheckM" type="checkbox" name="ctl00$PageContent$CheckM" disabled="disabled"
+                      onclick="check(this.checked,'Midterm');"></span>
+                  <a id="ctl00_PageContent_MidtermLabel" title="Sort by Midterm"
+                    href="javascript:__doPostBack('ctl00$PageContent$MidtermLabel','')">กลางภาค</a> <br>
+                  20
+                </th>
+                <th class="thc" scope="col"><span class="CheckH"><input id="ctl00_PageContent_Check10" type="checkbox"
+                      name="ctl00$PageContent$Check10" onclick="check(this.checked,'S10');"></span>
+                  <a id="ctl00_PageContent_S10Label" title="Sort by S10"
+                    href="javascript:__doPostBack('ctl00$PageContent$S10Label','')">10</a><br>
+                  35
+                </th>
+                <th class="thc" scope="col"><span class="CheckH"><input id="ctl00_PageContent_Check11" type="checkbox"
+                      name="ctl00$PageContent$Check11" onclick="check(this.checked,'S11');"></span>
+                  <a id="ctl00_PageContent_S11Label" title="Sort by S11"
+                    href="javascript:__doPostBack('ctl00$PageContent$S11Label','')">11</a><br>
+                  0
+                </th>
+                <th class="thc" scope="col"><span class="CheckH"><input id="ctl00_PageContent_Check12" type="checkbox"
+                      name="ctl00$PageContent$Check12" onclick="check(this.checked,'S12');"></span>
+                  <a id="ctl00_PageContent_S12Label" title="Sort by S12"
+                    href="javascript:__doPostBack('ctl00$PageContent$S12Label','')">12</a><br>
+
+                  0
+                </th>
+                <th class="thc" scope="col"><span class="CheckH"><input id="ctl00_PageContent_CheckF" type="checkbox"
+                      name="ctl00$PageContent$CheckF" onclick="check(this.checked,'Final');"></span>
+                  <a id="ctl00_PageContent_FinalLabel" title="Sort by Final"
+                    href="javascript:__doPostBack('ctl00$PageContent$FinalLabel','')">ปลายภาค</a> <br>
+                  20
+                </th>
+                <th class="thc" scope="col"><a id="ctl00_PageContent_TotalPercentLabel" title="Sort by TotalPercent"
+                    href="javascript:__doPostBack('ctl00$PageContent$TotalPercentLabel','')">%</a></th>
+                <th class="thc" scope="col">
+                  <a id="ctl00_PageContent_GrLabel" title="Sort by Gr"
+                    href="javascript:__doPostBack('ctl00$PageContent$GrLabel','')">ปกติ</a>
+                </th>
+                <th class="thc" scope="col"><span disabled="disabled" class="CheckH"><input
+                      id="ctl00_PageContent_CheckRG" type="checkbox" name="ctl00$PageContent$CheckRG"
+                      disabled="disabled" onclick="check(this.checked,'ReGr');"></span>
+                  <a id="ctl00_PageContent_ReGrLabel" title="Sort by ReGr"
+                    href="javascript:__doPostBack('ctl00$PageContent$ReGrLabel','')">แก้ตัว</a> <br>
+                </th>
+                <th class="thc" scope="col"><span disabled="disabled" class="CheckH"><input
+                      id="ctl00_PageContent_CheckRpG" type="checkbox" name="ctl00$PageContent$CheckRpG"
+                      disabled="disabled" onclick="check(this.checked,'RepeatGr');"></span>
+                  <a id="ctl00_PageContent_RepeatGrLabel" title="Sort by RepeatGr"
+                    href="javascript:__doPostBack('ctl00$PageContent$RepeatGrLabel','')">เรียนซ้ำ</a> <br>
+                </th>
+                <th class="thc" scope="col">
+                  <span class="CheckH"><input id="ctl00_PageContent_CheckR" type="checkbox"
+                      name="ctl00$PageContent$CheckR" onclick="check(this.checked,'Remark');"></span>
+                  <a id="ctl00_PageContent_RemarkLabel" title="Sort by Remark"
+                    href="javascript:__doPostBack('ctl00$PageContent$RemarkLabel','')">Remark</a>
+                </th>
+              </tr>
+              <tr>
+                <td class="ticnb" scope="row"></td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    7</span>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    1</span>
+                </td>
+                <td class="ttc">43750</td>
+                <td class="ttc" style="white-space:nowrap;">ศรัญญา โกวินท์</td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$S2', event));">
+                    <span style="white-space:nowrap;">
+                      <table border="0" cellpadding="0" cellspacing="0">
+                        <tbody>
+                          <tr>
+                            <td style="padding-right: 5px; vertical-align:top">
+                              <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$S1" type="text"
+                                value="20.0" maxlength="20" size="2"
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_S1" disabled="disabled"
+                                class="field_input" enterkeycapturetobutton="S2"
+                                onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                                onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_S1'),'S1','25','657926160','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_Gr');return false;">
+                            </td>
+                            <td>
+                              &nbsp;
+                              <span
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_S1TextBoxMaxLengthValidator"
+                                class="validator" style="color:Red;display:none;">*</span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </span>
+                  </div>
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$S3', event));">
+                    <span style="white-space:nowrap;">
+                      <table border="0" cellpadding="0" cellspacing="0">
+                        <tbody>
+                          <tr>
+                            <td style="padding-right: 5px; vertical-align:top">
+                              <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$S2" type="text"
+                                maxlength="20" size="2"
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_S2" disabled="disabled"
+                                class="field_input" enterkeycapturetobutton="S3"
+                                onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                                onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_S2'),'S2','0','657926160','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_Gr');return false;">
+                            </td>
+                            <td>
+                              &nbsp;
+                              <span
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_S2TextBoxMaxLengthValidator"
+                                class="validator" style="color:Red;display:none;">*</span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </span>
+                  </div>
+                </td>
+                <td class="ttc">
+                  <span style="white-space:nowrap;">
+                    <table border="0" cellpadding="0" cellspacing="0">
+                      <tbody>
+                        <tr>
+                          <td style="padding-right: 5px; vertical-align:top">
+                            <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$S3" type="text"
+                              maxlength="20" size="2" id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_S3"
+                              disabled="disabled" class="field_input" enterkeycapturetobutton="S4"
+                              onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                              onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_S3'), 'S3','0','657926160','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_Gr');return false;">
+                          </td>
+                          <td>
+                            &nbsp;
+                            <span
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_S3TextBoxMaxLengthValidator"
+                              class="validator" style="color:Red;display:none;">*</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </span>
+
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$Final', event));">
+                    <span style="white-space:nowrap;">
+                      <table border="0" cellpadding="0" cellspacing="0">
+                        <tbody>
+                          <tr>
+                            <td style="padding-right: 5px; vertical-align:top">
+                              <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$Midterm"
+                                type="text" value="12.0" maxlength="20" size="3"
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_Midterm"
+                                disabled="disabled" class="field_input" enterkeycapturetobutton="Final"
+                                onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                                onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_Midterm'),'Midterm','20','657926160','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_Gr');return false;">
+                            </td>
+                            <td>
+                              &nbsp;
+                              <span
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_MidtermTextBoxMaxLengthValidator"
+                                class="validator" style="color:Red;display:none;">*</span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </span>
+                  </div>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    <table border="0" cellpadding="0" cellspacing="0">
+                      <tbody>
+                        <tr>
+                          <td style="padding-right: 5px; vertical-align:top">
+                            <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$S10" type="text"
+                              value="32.0" maxlength="20" size="2"
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_S10" disabled="disabled"
+                              class="field_input"
+                              onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                              onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_S10'), 'S10','35','657926160','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_Gr');return false;">
+                          </td>
+                          <td>
+                            &nbsp;
+                            <span
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_S10TextBoxMaxLengthValidator"
+                              class="validator" style="color:Red;display:none;">*</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </span>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    <table border="0" cellpadding="0" cellspacing="0">
+                      <tbody>
+                        <tr>
+                          <td style="padding-right: 5px; vertical-align:top">
+                            <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$S11" type="text"
+                              maxlength="20" size="2"
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_S11" disabled="disabled"
+                              class="field_input"
+                              onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                              onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_S11'), 'S11','0','657926160','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_Gr');return false;">
+                          </td>
+                          <td>
+                            &nbsp;
+                            <span
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_S11TextBoxMaxLengthValidator"
+                              class="validator" style="color:Red;display:none;">*</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </span>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    <table border="0" cellpadding="0" cellspacing="0">
+                      <tbody>
+                        <tr>
+                          <td style="padding-right: 5px; vertical-align:top">
+                            <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$S12" type="text"
+                              maxlength="20" size="2"
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_S12" disabled="disabled"
+                              class="field_input"
+                              onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                              onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_S12'), 'S12','0','657926160','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_Gr');return false;">
+                          </td>
+                          <td>
+                            &nbsp;
+                            <span
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_S12TextBoxMaxLengthValidator"
+                              class="validator" style="color:Red;display:none;">*</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </span>
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$ReGr', event));">
+                    <span style="white-space:nowrap;">
+                      <table border="0" cellpadding="0" cellspacing="0">
+                        <tbody>
+                          <tr>
+                            <td style="padding-right: 5px; vertical-align:top">
+                              <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$Final" type="text"
+                                value="9.0" maxlength="20" size="3"
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_Final"
+                                disabled="disabled" class="field_input" enterkeycapturetobutton="ReGr"
+                                onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                                onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_Final'),'Final','20','657926160','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_Gr');return false;">
+                            </td>
+                            <td>
+                              &nbsp;
+                              <span
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_FinalTextBoxMaxLengthValidator"
+                                class="validator" style="color:Red;display:none;">*</span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </span>
+                  </div>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$TotalPercent" type="text"
+                      value="73.00" maxlength="20" size="4"
+                      id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_TotalPercent" disabled="disabled"
+                      class="field_input" htmlencodevalue="Default"
+                      onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}">&nbsp;
+                    <span
+                      id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_TotalPercentTextBoxMaxLengthValidator"
+                      class="validator" style="color:Red;display:none;">*</span></span>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$Gr" type="text" value="3"
+                      maxlength="5" size="3" id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_Gr"
+                      disabled="disabled" class="field_input" htmlencodevalue="Default"
+                      onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}">&nbsp;
+                    <span id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_GrTextBoxMaxLengthValidator"
+                      class="validator" style="color:Red;display:none;">*</span></span>
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$RepeatGr', event));">
+                    <span style="white-space:nowrap;">
+                      <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$ReGr" type="text"
+                        maxlength="3" size="3" id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_ReGr"
+                        disabled="disabled" class="field_input" enterkeycapturetobutton="RepeatGr"
+                        onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                        onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_ReGr'),'ReGr','4','657926160','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_Gr');return false;">&nbsp;
+                      <span
+                        id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_ReGrTextBoxMaxLengthValidator"
+                        class="validator" style="color:Red;display:none;">*</span></span>
+                  </div>
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$S1', event));">
+                    <span style="white-space:nowrap;">
+                      <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$RepeatGr" type="text"
+                        maxlength="3" size="3" id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_RepeatGr"
+                        disabled="disabled" class="field_input" enterkeycapturetobutton="S1"
+                        onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                        onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_RepeatGr'),'RepeatGr','4','657926160','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_Gr');return false;">&nbsp;
+                      <span
+                        id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_RepeatGrTextBoxMaxLengthValidator"
+                        class="validator" style="color:Red;display:none;">*</span></span>
+                  </div>
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$Remark', event));">
+                    <span style="white-space:nowrap;">
+                      <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$Remark" type="text"
+                        maxlength="10" size="5" id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_Remark"
+                        disabled="disabled" class="field_input" enterkeycapturetobutton="Remark"
+                        onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                        onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_Remark'),'Remark','','657926160','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_Gr');return false;">&nbsp;
+                      <span
+                        id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl00_RemarkTextBoxMaxLengthValidator"
+                        class="validator" style="color:Red;display:none;">*</span></span>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="ticnb" scope="row"></td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    7</span>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    2</span>
+                </td>
+                <td class="ttc">43752</td>
+                <td class="ttc" style="white-space:nowrap;">สลิณพัฒน์ ชาญวารินทร์</td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$S2', event));">
+                    <span style="white-space:nowrap;">
+                      <table border="0" cellpadding="0" cellspacing="0">
+                        <tbody>
+                          <tr>
+                            <td style="padding-right: 5px; vertical-align:top">
+                              <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl01$S1" type="text"
+                                value="23.0" maxlength="20" size="2"
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_S1" disabled="disabled"
+                                class="field_input" enterkeycapturetobutton="S2"
+                                onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                                onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_S1'),'S1','25','657926161','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_Gr');return false;">
+                            </td>
+                            <td>
+                              &nbsp;
+                              <span
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_S1TextBoxMaxLengthValidator"
+                                class="validator" style="color:Red;display:none;">*</span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </span>
+                  </div>
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$S3', event));">
+                    <span style="white-space:nowrap;">
+                      <table border="0" cellpadding="0" cellspacing="0">
+                        <tbody>
+                          <tr>
+                            <td style="padding-right: 5px; vertical-align:top">
+                              <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl01$S2" type="text"
+                                maxlength="20" size="2"
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_S2" disabled="disabled"
+                                class="field_input" enterkeycapturetobutton="S3"
+                                onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                                onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_S2'),'S2','0','657926161','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_Gr');return false;">
+                            </td>
+                            <td>
+                              &nbsp;
+                              <span
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_S2TextBoxMaxLengthValidator"
+                                class="validator" style="color:Red;display:none;">*</span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </span>
+                  </div>
+                </td>
+                <td class="ttc">
+                  <span style="white-space:nowrap;">
+                    <table border="0" cellpadding="0" cellspacing="0">
+                      <tbody>
+                        <tr>
+                          <td style="padding-right: 5px; vertical-align:top">
+                            <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl01$S3" type="text"
+                              maxlength="20" size="2" id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_S3"
+                              disabled="disabled" class="field_input" enterkeycapturetobutton="S4"
+                              onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                              onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_S3'), 'S3','0','657926161','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_Gr');return false;">
+                          </td>
+                          <td>
+                            &nbsp;
+                            <span
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_S3TextBoxMaxLengthValidator"
+                              class="validator" style="color:Red;display:none;">*</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </span>
+
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$Final', event));">
+                    <span style="white-space:nowrap;">
+                      <table border="0" cellpadding="0" cellspacing="0">
+                        <tbody>
+                          <tr>
+                            <td style="padding-right: 5px; vertical-align:top">
+                              <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl01$Midterm"
+                                type="text" value="15.0" maxlength="20" size="3"
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_Midterm"
+                                disabled="disabled" class="field_input" enterkeycapturetobutton="Final"
+                                onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                                onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_Midterm'),'Midterm','20','657926161','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_Gr');return false;">
+                            </td>
+                            <td>
+                              &nbsp;
+                              <span
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_MidtermTextBoxMaxLengthValidator"
+                                class="validator" style="color:Red;display:none;">*</span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </span>
+                  </div>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    <table border="0" cellpadding="0" cellspacing="0">
+                      <tbody>
+                        <tr>
+                          <td style="padding-right: 5px; vertical-align:top">
+                            <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl01$S10" type="text"
+                              value="34.0" maxlength="20" size="2"
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_S10" disabled="disabled"
+                              class="field_input"
+                              onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                              onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_S10'), 'S10','35','657926161','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_Gr');return false;">
+                          </td>
+                          <td>
+                            &nbsp;
+                            <span
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_S10TextBoxMaxLengthValidator"
+                              class="validator" style="color:Red;display:none;">*</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </span>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    <table border="0" cellpadding="0" cellspacing="0">
+                      <tbody>
+                        <tr>
+                          <td style="padding-right: 5px; vertical-align:top">
+                            <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl01$S11" type="text"
+                              maxlength="20" size="2"
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_S11" disabled="disabled"
+                              class="field_input"
+                              onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                              onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_S11'), 'S11','0','657926161','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_Gr');return false;">
+                          </td>
+                          <td>
+                            &nbsp;
+                            <span
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_S11TextBoxMaxLengthValidator"
+                              class="validator" style="color:Red;display:none;">*</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </span>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    <table border="0" cellpadding="0" cellspacing="0">
+                      <tbody>
+                        <tr>
+                          <td style="padding-right: 5px; vertical-align:top">
+                            <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl01$S12" type="text"
+                              maxlength="20" size="2"
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_S12" disabled="disabled"
+                              class="field_input"
+                              onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                              onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_S12'), 'S12','0','657926161','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_Gr');return false;">
+                          </td>
+                          <td>
+                            &nbsp;
+                            <span
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_S12TextBoxMaxLengthValidator"
+                              class="validator" style="color:Red;display:none;">*</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </span>
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$ReGr', event));">
+                    <span style="white-space:nowrap;">
+                      <table border="0" cellpadding="0" cellspacing="0">
+                        <tbody>
+                          <tr>
+                            <td style="padding-right: 5px; vertical-align:top">
+                              <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl01$Final" type="text"
+                                value="18.0" maxlength="20" size="3"
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_Final"
+                                disabled="disabled" class="field_input" enterkeycapturetobutton="ReGr"
+                                onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                                onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_Final'),'Final','20','657926161','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_Gr');return false;">
+                            </td>
+                            <td>
+                              &nbsp;
+                              <span
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_FinalTextBoxMaxLengthValidator"
+                                class="validator" style="color:Red;display:none;">*</span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </span>
+                  </div>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl01$TotalPercent" type="text"
+                      value="90.00" maxlength="20" size="4"
+                      id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_TotalPercent" disabled="disabled"
+                      class="field_input" htmlencodevalue="Default"
+                      onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}">&nbsp;
+                    <span
+                      id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_TotalPercentTextBoxMaxLengthValidator"
+                      class="validator" style="color:Red;display:none;">*</span></span>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl01$Gr" type="text" value="4"
+                      maxlength="5" size="3" id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_Gr"
+                      disabled="disabled" class="field_input" htmlencodevalue="Default"
+                      onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}">&nbsp;
+                    <span id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_GrTextBoxMaxLengthValidator"
+                      class="validator" style="color:Red;display:none;">*</span></span>
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$RepeatGr', event));">
+                    <span style="white-space:nowrap;">
+                      <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl01$ReGr" type="text"
+                        maxlength="3" size="3" id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_ReGr"
+                        disabled="disabled" class="field_input" enterkeycapturetobutton="RepeatGr"
+                        onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                        onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_ReGr'),'ReGr','4','657926161','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_Gr');return false;">&nbsp;
+                      <span
+                        id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_ReGrTextBoxMaxLengthValidator"
+                        class="validator" style="color:Red;display:none;">*</span></span>
+                  </div>
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$S1', event));">
+                    <span style="white-space:nowrap;">
+                      <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl01$RepeatGr" type="text"
+                        maxlength="3" size="3" id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_RepeatGr"
+                        disabled="disabled" class="field_input" enterkeycapturetobutton="S1"
+                        onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                        onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_RepeatGr'),'RepeatGr','4','657926161','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_Gr');return false;">&nbsp;
+                      <span
+                        id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_RepeatGrTextBoxMaxLengthValidator"
+                        class="validator" style="color:Red;display:none;">*</span></span>
+                  </div>
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$Remark', event));">
+                    <span style="white-space:nowrap;">
+                      <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl01$Remark" type="text"
+                        maxlength="10" size="5" id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_Remark"
+                        disabled="disabled" class="field_input" enterkeycapturetobutton="Remark"
+                        onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                        onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_Remark'),'Remark','','657926161','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_Gr');return false;">&nbsp;
+                      <span
+                        id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl01_RemarkTextBoxMaxLengthValidator"
+                        class="validator" style="color:Red;display:none;">*</span></span>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="ticnb" scope="row"></td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    7</span>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    3</span>
+                </td>
+                <td class="ttc">43791</td>
+                <td class="ttc" style="white-space:nowrap;">กันต์ สุทธิชาติ</td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$S2', event));">
+                    <span style="white-space:nowrap;">
+                      <table border="0" cellpadding="0" cellspacing="0">
+                        <tbody>
+                          <tr>
+                            <td style="padding-right: 5px; vertical-align:top">
+                              <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl02$S1" type="text"
+                                value="23.0" maxlength="20" size="2"
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_S1" disabled="disabled"
+                                class="field_input" enterkeycapturetobutton="S2"
+                                onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                                onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_S1'),'S1','25','657926162','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_Gr');return false;">
+                            </td>
+                            <td>
+                              &nbsp;
+                              <span
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_S1TextBoxMaxLengthValidator"
+                                class="validator" style="color:Red;display:none;">*</span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </span>
+                  </div>
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$S3', event));">
+                    <span style="white-space:nowrap;">
+                      <table border="0" cellpadding="0" cellspacing="0">
+                        <tbody>
+                          <tr>
+                            <td style="padding-right: 5px; vertical-align:top">
+                              <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl02$S2" type="text"
+                                maxlength="20" size="2"
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_S2" disabled="disabled"
+                                class="field_input" enterkeycapturetobutton="S3"
+                                onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                                onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_S2'),'S2','0','657926162','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_Gr');return false;">
+                            </td>
+                            <td>
+                              &nbsp;
+                              <span
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_S2TextBoxMaxLengthValidator"
+                                class="validator" style="color:Red;display:none;">*</span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </span>
+                  </div>
+                </td>
+                <td class="ttc">
+                  <span style="white-space:nowrap;">
+                    <table border="0" cellpadding="0" cellspacing="0">
+                      <tbody>
+                        <tr>
+                          <td style="padding-right: 5px; vertical-align:top">
+                            <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl02$S3" type="text"
+                              maxlength="20" size="2" id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_S3"
+                              disabled="disabled" class="field_input" enterkeycapturetobutton="S4"
+                              onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                              onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_S3'), 'S3','0','657926162','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_Gr');return false;">
+                          </td>
+                          <td>
+                            &nbsp;
+                            <span
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_S3TextBoxMaxLengthValidator"
+                              class="validator" style="color:Red;display:none;">*</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </span>
+
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$Final', event));">
+                    <span style="white-space:nowrap;">
+                      <table border="0" cellpadding="0" cellspacing="0">
+                        <tbody>
+                          <tr>
+                            <td style="padding-right: 5px; vertical-align:top">
+                              <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl02$Midterm"
+                                type="text" value="17.0" maxlength="20" size="3"
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_Midterm"
+                                disabled="disabled" class="field_input" enterkeycapturetobutton="Final"
+                                onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                                onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_Midterm'),'Midterm','20','657926162','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_Gr');return false;">
+                            </td>
+                            <td>
+                              &nbsp;
+                              <span
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_MidtermTextBoxMaxLengthValidator"
+                                class="validator" style="color:Red;display:none;">*</span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </span>
+                  </div>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    <table border="0" cellpadding="0" cellspacing="0">
+                      <tbody>
+                        <tr>
+                          <td style="padding-right: 5px; vertical-align:top">
+                            <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl02$S10" type="text"
+                              value="34.0" maxlength="20" size="2"
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_S10" disabled="disabled"
+                              class="field_input"
+                              onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                              onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_S10'), 'S10','35','657926162','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_Gr');return false;">
+                          </td>
+                          <td>
+                            &nbsp;
+                            <span
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_S10TextBoxMaxLengthValidator"
+                              class="validator" style="color:Red;display:none;">*</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </span>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    <table border="0" cellpadding="0" cellspacing="0">
+                      <tbody>
+                        <tr>
+                          <td style="padding-right: 5px; vertical-align:top">
+                            <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl02$S11" type="text"
+                              maxlength="20" size="2"
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_S11" disabled="disabled"
+                              class="field_input"
+                              onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                              onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_S11'), 'S11','0','657926162','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_Gr');return false;">
+                          </td>
+                          <td>
+                            &nbsp;
+                            <span
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_S11TextBoxMaxLengthValidator"
+                              class="validator" style="color:Red;display:none;">*</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </span>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    <table border="0" cellpadding="0" cellspacing="0">
+                      <tbody>
+                        <tr>
+                          <td style="padding-right: 5px; vertical-align:top">
+                            <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl02$S12" type="text"
+                              maxlength="20" size="2"
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_S12" disabled="disabled"
+                              class="field_input"
+                              onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                              onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_S12'), 'S12','0','657926162','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_Gr');return false;">
+                          </td>
+                          <td>
+                            &nbsp;
+                            <span
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_S12TextBoxMaxLengthValidator"
+                              class="validator" style="color:Red;display:none;">*</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </span>
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$ReGr', event));">
+                    <span style="white-space:nowrap;">
+                      <table border="0" cellpadding="0" cellspacing="0">
+                        <tbody>
+                          <tr>
+                            <td style="padding-right: 5px; vertical-align:top">
+                              <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl02$Final" type="text"
+                                value="13.0" maxlength="20" size="3"
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_Final"
+                                disabled="disabled" class="field_input" enterkeycapturetobutton="ReGr"
+                                onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                                onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_Final'),'Final','20','657926162','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_Gr');return false;">
+                            </td>
+                            <td>
+                              &nbsp;
+                              <span
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_FinalTextBoxMaxLengthValidator"
+                                class="validator" style="color:Red;display:none;">*</span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </span>
+                  </div>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl02$TotalPercent" type="text"
+                      value="87.00" maxlength="20" size="4"
+                      id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_TotalPercent" disabled="disabled"
+                      class="field_input" htmlencodevalue="Default"
+                      onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}">&nbsp;
+                    <span
+                      id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_TotalPercentTextBoxMaxLengthValidator"
+                      class="validator" style="color:Red;display:none;">*</span></span>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl02$Gr" type="text" value="4"
+                      maxlength="5" size="3" id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_Gr"
+                      disabled="disabled" class="field_input" htmlencodevalue="Default"
+                      onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}">&nbsp;
+                    <span id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_GrTextBoxMaxLengthValidator"
+                      class="validator" style="color:Red;display:none;">*</span></span>
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$RepeatGr', event));">
+                    <span style="white-space:nowrap;">
+                      <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl02$ReGr" type="text"
+                        maxlength="3" size="3" id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_ReGr"
+                        disabled="disabled" class="field_input" enterkeycapturetobutton="RepeatGr"
+                        onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                        onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_ReGr'),'ReGr','4','657926162','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_Gr');return false;">&nbsp;
+                      <span
+                        id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_ReGrTextBoxMaxLengthValidator"
+                        class="validator" style="color:Red;display:none;">*</span></span>
+                  </div>
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$S1', event));">
+                    <span style="white-space:nowrap;">
+                      <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl02$RepeatGr" type="text"
+                        maxlength="3" size="3" id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_RepeatGr"
+                        disabled="disabled" class="field_input" enterkeycapturetobutton="S1"
+                        onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                        onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_RepeatGr'),'RepeatGr','4','657926162','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_Gr');return false;">&nbsp;
+                      <span
+                        id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_RepeatGrTextBoxMaxLengthValidator"
+                        class="validator" style="color:Red;display:none;">*</span></span>
+                  </div>
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$Remark', event));">
+                    <span style="white-space:nowrap;">
+                      <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl02$Remark" type="text"
+                        maxlength="10" size="5" id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_Remark"
+                        disabled="disabled" class="field_input" enterkeycapturetobutton="Remark"
+                        onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                        onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_Remark'),'Remark','','657926162','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_Gr');return false;">&nbsp;
+                      <span
+                        id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl02_RemarkTextBoxMaxLengthValidator"
+                        class="validator" style="color:Red;display:none;">*</span></span>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="ticnb" scope="row"></td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    7</span>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    4</span>
+                </td>
+                <td class="ttc">43793</td>
+                <td class="ttc" style="white-space:nowrap;">คณิติน งามระเบียบ</td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$S2', event));">
+                    <span style="white-space:nowrap;">
+                      <table border="0" cellpadding="0" cellspacing="0">
+                        <tbody>
+                          <tr>
+                            <td style="padding-right: 5px; vertical-align:top">
+                              <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl03$S1" type="text"
+                                value="23.0" maxlength="20" size="2"
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_S1" disabled="disabled"
+                                class="field_input" enterkeycapturetobutton="S2"
+                                onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                                onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_S1'),'S1','25','657926163','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_Gr');return false;">
+                            </td>
+                            <td>
+                              &nbsp;
+                              <span
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_S1TextBoxMaxLengthValidator"
+                                class="validator" style="color:Red;display:none;">*</span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </span>
+                  </div>
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$S3', event));">
+                    <span style="white-space:nowrap;">
+                      <table border="0" cellpadding="0" cellspacing="0">
+                        <tbody>
+                          <tr>
+                            <td style="padding-right: 5px; vertical-align:top">
+                              <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl03$S2" type="text"
+                                maxlength="20" size="2"
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_S2" disabled="disabled"
+                                class="field_input" enterkeycapturetobutton="S3"
+                                onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                                onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_S2'),'S2','0','657926163','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_Gr');return false;">
+                            </td>
+                            <td>
+                              &nbsp;
+                              <span
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_S2TextBoxMaxLengthValidator"
+                                class="validator" style="color:Red;display:none;">*</span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </span>
+                  </div>
+                </td>
+                <td class="ttc">
+                  <span style="white-space:nowrap;">
+                    <table border="0" cellpadding="0" cellspacing="0">
+                      <tbody>
+                        <tr>
+                          <td style="padding-right: 5px; vertical-align:top">
+                            <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl03$S3" type="text"
+                              maxlength="20" size="2" id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_S3"
+                              disabled="disabled" class="field_input" enterkeycapturetobutton="S4"
+                              onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                              onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_S3'), 'S3','0','657926163','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_Gr');return false;">
+                          </td>
+                          <td>
+                            &nbsp;
+                            <span
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_S3TextBoxMaxLengthValidator"
+                              class="validator" style="color:Red;display:none;">*</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </span>
+
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$Final', event));">
+                    <span style="white-space:nowrap;">
+                      <table border="0" cellpadding="0" cellspacing="0">
+                        <tbody>
+                          <tr>
+                            <td style="padding-right: 5px; vertical-align:top">
+                              <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl03$Midterm"
+                                type="text" value="12.0" maxlength="20" size="3"
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_Midterm"
+                                disabled="disabled" class="field_input" enterkeycapturetobutton="Final"
+                                onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                                onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_Midterm'),'Midterm','20','657926163','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_Gr');return false;">
+                            </td>
+                            <td>
+                              &nbsp;
+                              <span
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_MidtermTextBoxMaxLengthValidator"
+                                class="validator" style="color:Red;display:none;">*</span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </span>
+                  </div>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    <table border="0" cellpadding="0" cellspacing="0">
+                      <tbody>
+                        <tr>
+                          <td style="padding-right: 5px; vertical-align:top">
+                            <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl03$S10" type="text"
+                              value="32.0" maxlength="20" size="2"
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_S10" disabled="disabled"
+                              class="field_input"
+                              onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                              onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_S10'), 'S10','35','657926163','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_Gr');return false;">
+                          </td>
+                          <td>
+                            &nbsp;
+                            <span
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_S10TextBoxMaxLengthValidator"
+                              class="validator" style="color:Red;display:none;">*</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </span>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    <table border="0" cellpadding="0" cellspacing="0">
+                      <tbody>
+                        <tr>
+                          <td style="padding-right: 5px; vertical-align:top">
+                            <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl03$S11" type="text"
+                              maxlength="20" size="2"
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_S11" disabled="disabled"
+                              class="field_input"
+                              onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                              onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_S11'), 'S11','0','657926163','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_Gr');return false;">
+                          </td>
+                          <td>
+                            &nbsp;
+                            <span
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_S11TextBoxMaxLengthValidator"
+                              class="validator" style="color:Red;display:none;">*</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </span>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    <table border="0" cellpadding="0" cellspacing="0">
+                      <tbody>
+                        <tr>
+                          <td style="padding-right: 5px; vertical-align:top">
+                            <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl03$S12" type="text"
+                              maxlength="20" size="2"
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_S12" disabled="disabled"
+                              class="field_input"
+                              onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                              onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_S12'), 'S12','0','657926163','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_Gr');return false;">
+                          </td>
+                          <td>
+                            &nbsp;
+                            <span
+                              id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_S12TextBoxMaxLengthValidator"
+                              class="validator" style="color:Red;display:none;">*</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </span>
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$ReGr', event));">
+                    <span style="white-space:nowrap;">
+                      <table border="0" cellpadding="0" cellspacing="0">
+                        <tbody>
+                          <tr>
+                            <td style="padding-right: 5px; vertical-align:top">
+                              <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl03$Final" type="text"
+                                value="8.0" maxlength="20" size="3"
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_Final"
+                                disabled="disabled" class="field_input" enterkeycapturetobutton="ReGr"
+                                onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                                onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_Final'),'Final','20','657926163','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_Gr');return false;">
+                            </td>
+                            <td>
+                              &nbsp;
+                              <span
+                                id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_FinalTextBoxMaxLengthValidator"
+                                class="validator" style="color:Red;display:none;">*</span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </span>
+                  </div>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl03$TotalPercent" type="text"
+                      value="75.00" maxlength="20" size="4"
+                      id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_TotalPercent" disabled="disabled"
+                      class="field_input" htmlencodevalue="Default"
+                      onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}">&nbsp;
+                    <span
+                      id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_TotalPercentTextBoxMaxLengthValidator"
+                      class="validator" style="color:Red;display:none;">*</span></span>
+                </td>
+                <td class="ttc"><span style="white-space:nowrap;">
+                    <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl03$Gr" type="text" value="3.5"
+                      maxlength="5" size="3" id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_Gr"
+                      disabled="disabled" class="field_input" htmlencodevalue="Default"
+                      onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}">&nbsp;
+                    <span id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_GrTextBoxMaxLengthValidator"
+                      class="validator" style="color:Red;display:none;">*</span></span>
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$RepeatGr', event));">
+                    <span style="white-space:nowrap;">
+                      <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl03$ReGr" type="text"
+                        maxlength="3" size="3" id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_ReGr"
+                        disabled="disabled" class="field_input" enterkeycapturetobutton="RepeatGr"
+                        onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                        onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_ReGr'),'ReGr','4','657926163','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_Gr');return false;">&nbsp;
+                      <span
+                        id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_ReGrTextBoxMaxLengthValidator"
+                        class="validator" style="color:Red;display:none;">*</span></span>
+                  </div>
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$S1', event));">
+                    <span style="white-space:nowrap;">
+                      <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl03$RepeatGr" type="text"
+                        maxlength="3" size="3" id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_RepeatGr"
+                        disabled="disabled" class="field_input" enterkeycapturetobutton="S1"
+                        onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                        onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_RepeatGr'),'RepeatGr','4','657926163','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_Gr');return false;">&nbsp;
+                      <span
+                        id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_RepeatGrTextBoxMaxLengthValidator"
+                        class="validator" style="color:Red;display:none;">*</span></span>
+                  </div>
+                </td>
+                <td class="ttc">
+                  <div
+                    onkeypress="return (!Fev_HandleFormSubmitKeyPress('ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl00$Remark', event));">
+                    <span style="white-space:nowrap;">
+                      <input name="ctl00$PageContent$TblTranscriptsTableControlRepeater$ctl03$Remark" type="text"
+                        maxlength="10" size="5" id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_Remark"
+                        disabled="disabled" class="field_input" enterkeycapturetobutton="Remark"
+                        onfocus="try{document.getElementById(&quot;__LASTFOCUS&quot;).value=this.id;}catch(e){}"
+                        onchange="CheckValue(document.all('ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_Remark'),'Remark','','657926163','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_TotalPercent','ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_Gr');return false;">&nbsp;
+                      <span
+                        id="ctl00_PageContent_TblTranscriptsTableControlRepeater_ctl03_RemarkTextBoxMaxLengthValidator"
+                        class="validator" style="color:Red;display:none;">*</span></span>
+                  </div>
+                </td>
+              </tr>
+
+            </tbody>
+          </table>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+
+</html>

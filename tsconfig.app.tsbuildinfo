@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/utils/getcheckedcolumnpositions.ts","./src/utils/getcolumnelements.ts","./src/utils/pastedatatosgs.ts"],"version":"5.6.2"}
+{"root":["./src/app.tsx","./src/chrome.ts","./src/constant.ts","./src/main.tsx","./src/vite-env.d.ts","./src/utils/findcurrent.ts","./src/utils/getcheckedcolumnpositions.ts","./src/utils/getcolumnelements.ts","./src/utils/pastedatatosgs.ts"],"version":"5.6.2"}

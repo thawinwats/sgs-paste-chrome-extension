@@ -53,7 +53,7 @@ A Chrome extension that automates copy and paste operations for SGS (Singapore G
 3. **Load the Extension**
    - Click "Load unpacked" button
    - Navigate to your project directory
-   - Select the `dist` folder (created after building)
+   - Select the `dist` or `build` folder (created after building)
    - Click "Select Folder"
 
 4. **Verify Installation**
@@ -86,7 +86,7 @@ A Chrome extension that automates copy and paste operations for SGS (Singapore G
 
 ### Troubleshooting
 
-- **Extension not loading**: Make sure you're selecting the `dist` folder, not the root project folder
+- **Extension not loading**: Make sure you're selecting the `dist` or `build` folder, not the root project folder
 - **Permissions denied**: Check that Developer mode is enabled
 - **Build errors**: Ensure all dependencies are installed with `npm install`
 - **Extension not working**: Check the browser console for error messages

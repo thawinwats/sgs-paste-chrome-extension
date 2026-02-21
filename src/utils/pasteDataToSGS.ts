@@ -7,17 +7,17 @@ export function runPasteInPage(
   id: string,
   featureIds: Record<string, string>,
   clipboardText: string,
-): void {
-  function pasteTranscript(id: string, clipboardText: string): void {
+): boolean {
+  function pasteTranscript(id: string, clipboardText: string): boolean {
     const dataRows = clipboardText.split("\n").map((row) => row.split("\t"));
 
     const transcriptsTable = document.getElementById(id);
 
-    if (!transcriptsTable) return;
+    if (!transcriptsTable) return false;
 
     const table = transcriptsTable.querySelectorAll("tr.tch")[0].parentElement;
 
-    if (!table) return;
+    if (!table) return false;
 
     const allRows = table.children;
 
@@ -49,7 +49,7 @@ export function runPasteInPage(
       console.error(
         "The number of checked columns does not match the number of data rows.",
       );
-      return;
+      return false;
     }
 
     for (let i = 0; i < Math.min(otherRows.length, dataRows.length); i++) {
@@ -67,9 +67,10 @@ export function runPasteInPage(
         }
       });
     }
+    return true;
   }
 
-	function pasteCoreValues(id: string, clipboardText: string): void {
+	function pasteCoreValues(id: string, clipboardText: string): boolean {
 		// Parse clipboard into 2D array (strings)
 		const data = clipboardText
 			.trim()
@@ -84,7 +85,7 @@ export function runPasteInPage(
 
 
 		const tableRoot = document.getElementById(id);
-		if (!tableRoot) return;
+		if (!tableRoot) return false;
 
 		// Find the first input to infer the ID pattern, e.g.
 		// ctl00_PageContent_TblTranscriptsQTableControlRepeater_ctl00_Q1
@@ -92,7 +93,7 @@ export function runPasteInPage(
 			"input[id*='TblTranscriptsQTableControlRepeater'][id$='_Q1']",
 		);
 
-		if (!firstInput) return;
+		if (!firstInput) return false;
 
 		const [prefix] = firstInput.id.split("_ctl");
 		const baseIdPrefix = prefix; // "ctl00_PageContent_TblTranscriptsQTableControlRepeater"
@@ -111,9 +112,10 @@ export function runPasteInPage(
 				input.dispatchEvent(new Event("change", { bubbles: true }));
 			});
 		});
+		return true;
 	}
 
-	function pasteLiteracy(id: string, clipboardText: string): void {
+	function pasteLiteracy(id: string, clipboardText: string): boolean {
 		// Parse clipboard into 2D array (strings)
 		const data = clipboardText
 			.trim()
@@ -128,7 +130,7 @@ export function runPasteInPage(
 
 
 		const tableRoot = document.getElementById(id);
-		if (!tableRoot) return;
+		if (!tableRoot) return false;
 
 		// Find the first input to infer the ID pattern, e.g.
 		// ctl00_PageContent_TblTranscriptsLTableControlRepeater_ctl00_L1
@@ -136,7 +138,7 @@ export function runPasteInPage(
 			"input[id*='TblTranscriptsLTableControlRepeater'][id$='_L1']",
 		);
 
-		if (!firstInput) return;
+		if (!firstInput) return false;
 
 		const [prefix] = firstInput.id.split("_ctl");
 		const baseIdPrefix = prefix; // "ctl00_PageContent_TblTranscriptsLTableControlRepeater"
@@ -155,14 +157,18 @@ export function runPasteInPage(
 				input.dispatchEvent(new Event("change", { bubbles: true }));
 			});
 		});
+		return true;
 	}
 
-  const handlers: Record<string, (id: string, clipboardText: string) => void> = {
+  const handlers: Record<string, (id: string, clipboardText: string) => boolean> = {
     [featureIds.transcript]: pasteTranscript,
     [featureIds.coreValues]: pasteCoreValues,
     [featureIds.literacy]: pasteLiteracy,
   };
 
   const handler = handlers[id];
-  if (handler) handler(id, clipboardText);
+  if (handler) {
+    return handler(id, clipboardText);
+  }
+  return false;
 }

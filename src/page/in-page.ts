@@ -35,7 +35,13 @@ export function readPage(): PageRead {
     kind = parts[2] as Kind;
     found.push({ prefix: parts[1], cells: cellsOf(box) });
   }
-  if (!found.length) return { status: "no-class" };
+  // Names the open class, so that the teacher sees where the scores will go.
+  const chosen = (name: string) => {
+    const list = document.querySelector<HTMLSelectElement>(`select[id$="${name}"]`);
+    const words = list?.selectedOptions[0]?.text.replace(/\s+/g, " ").trim() ?? "";
+    return /^[-*\s]*(any|please select|กรุณาเลือก|โปรดเลือก|ทั้งหมด)?[-*\s]*$/i.test(words) ? "" : words;
+  };
+  if (!found.length) return { status: "no-class", chosen: !!chosen("ClassSectionNoFilter") };
 
   const columns: Column[] = [];
   if (kind) {
@@ -72,12 +78,6 @@ export function readPage(): PageRead {
     return { no: before.pop() ?? "", id, name: name < 0 ? "" : cells.slice(name).join(" "), who: cells.join(" "), boxes };
   });
 
-  // Names the open class, so that the teacher sees where the scores will go.
-  const chosen = (name: string) => {
-    const list = document.querySelector<HTMLSelectElement>(`select[id$="${name}"]`);
-    const words = list?.selectedOptions[0]?.text.replace(/\s+/g, " ").trim() ?? "";
-    return /^[-\s]*(any|please select|กรุณาเลือก|ทั้งหมด)?[-\s]*$/i.test(words) ? "" : words;
-  };
   const group = chosen("ClassSectionNoFilter");
   return {
     status: "ok",

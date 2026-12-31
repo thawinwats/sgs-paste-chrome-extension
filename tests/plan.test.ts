@@ -164,7 +164,8 @@ describe("stops before filling", () => {
     ["no column ticked", { ...page, ticked: [] }, "1\n2\n3", { status: "columns", copied: 1, ticked: [] }],
     ["nothing copied", one, "\n", { status: "empty" }],
     ["something else copied", one, "สวัสดีครับ", { status: "empty" }],
-    ["no class chosen", { ...page, students: 0 }, "1", { status: "no-class" }],
+    ["no class chosen", { ...page, students: 0, group: "** โปรดเลือก **" }, "1", { status: "no-class", chosen: false }],
+    ["a class SGS has no list for yet", { kind: "Q", students: 0 }, "1", { status: "no-class", chosen: true }],
     ["a mark above 3", { kind: "Q", students: 2 }, "3\n4", { status: "bad", problems: [{ who: "เลขที่ 2", column: "1", value: "4", max: 3 }] }],
     ["too many items", { kind: "L", students: 1 }, "1\t1\t1\t1\t1\t1", { status: "columns", kind: "L", copied: 6 }],
   ])("%s", (_, page, copied, expected) => {

@@ -10,7 +10,8 @@ export type Problem = { id: string; who: string; column: string; value: string; 
 /** `headings` are what the file calls each column, when it has a row of headings. */
 type Filled = { kind: Kind; place: string; matched: boolean; columns: Column[]; headings: string[]; rows: Row[]; more: number };
 export type Plan =
-  | { status: "other" | "no-class" | "empty" | "no-save-button" }
+  | { status: "other" | "empty" | "no-save-button" }
+  | { status: "no-class"; chosen: boolean }
   | { status: "few"; shown: number; total: number; copied: number }
   | { status: "columns"; kind: Kind; copied: number; ticked: string[]; headings: string[]; example: string[] }
   | { status: "rows"; copied: number; shown: number }
@@ -84,7 +85,7 @@ function findScores(rows: string[][], width: number, idCol: number, want: number
 
 /** Works out what goes where. Nothing is written here, and anything unclear stops the whole class. */
 export function makePlan(page: PageRead, copied: string): Plan {
-  if (page.status !== "ok") return { status: page.status };
+  if (page.status !== "ok") return page;
   const { kind, place, columns, students, total } = page;
 
   // Blank lines and cells are kept: they are students or items without a score.

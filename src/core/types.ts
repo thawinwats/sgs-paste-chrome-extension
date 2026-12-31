@@ -10,7 +10,8 @@ export type Student = { no: string; id: string; name: string; who: string; boxes
 /** What the open page holds. On the score page, `columns` are only the ticked ones. `place` is the open subject and group. */
 export type PageRead =
   | { status: "other" }
-  | { status: "no-class" }
+  /** `chosen`: a group is chosen, but SGS lists no students in it. */
+  | { status: "no-class"; chosen: boolean }
   | { status: "ok"; kind: Kind; place: string; columns: Column[]; students: Student[]; total: number; canSave: boolean };
 
 /** One box to fill. `who` is the student's row as it was read, so that a changed page is noticed. */

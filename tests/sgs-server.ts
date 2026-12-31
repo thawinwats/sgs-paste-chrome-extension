@@ -5,7 +5,7 @@ const fresh = (): Record<string, SgsPage> => ({
   "/": { kind: "", students: 25, ticked: ["S1", "Midterm"], saved: { "2_S1": "12.0" } },
   "/ten": { kind: "", students: 10, total: 25, ticked: ["S1", "Midterm"] },
   "/q": { kind: "Q", students: 25 },
-  "/none": { kind: "", students: 0, ticked: [] },
+  "/none": { kind: "", students: 0, ticked: [], group: "** โปรดเลือก **" },
 });
 let pages = fresh();
 /** With ?slow=15 the page loads again only after 15 seconds. SGS drops this box on the first save when the address has ?drop. */

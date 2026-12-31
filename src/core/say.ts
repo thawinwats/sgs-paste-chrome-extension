@@ -66,6 +66,13 @@ function sayPlan(plan: Plan, layout: Layout, replaces: boolean): Say {
         help: true,
       };
     case "no-class":
+      // SGS lists nobody on the traits page until the teacher has pressed its own create button.
+      if (plan.chosen)
+        return {
+          title: "SGS ยังไม่มีรายชื่อในกลุ่มนี้",
+          lines: [{ text: "ตรวจชั้น วิชา และกลุ่ม ถ้าถูกแล้ว กดปุ่ม “สร้าง” ของ SGS ในหน้าคุณลักษณะก่อน" }, { text: `เมื่อรายชื่อขึ้นแล้ว ${press(layout, READ.label, true)}` }],
+          action: READ,
+        };
       return { title: "เลือกวิชาและกลุ่มใน SGS ก่อน", lines: [{ text: `เมื่อรายชื่อนักเรียนขึ้นแล้ว ${press(layout, READ.label, true)}` }], action: READ };
     case "empty":
       return { title: "คัดลอกคะแนนจากไฟล์ก่อน", lines: [{ text: "เปิด Excel หรือ Google Sheets เลือกคะแนนทั้งห้อง แล้วคัดลอก" }], action: READ, help: true };

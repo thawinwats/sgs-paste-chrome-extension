@@ -113,6 +113,12 @@ export function fillPage(tasks: Task[], save: boolean): boolean {
   if (boxes[0]) boxes[0].dataset.sgsQuicksync = "saving";
   // Answer first, because the click takes this page away.
   if (save) setTimeout(() => button?.click(), 50);
+  else {
+    // Only the teacher saves these pages, so show where.
+    const theirs = document.querySelector<HTMLElement>('[id*="TblTranscripts"][id$="SaveButton"]');
+    theirs?.scrollIntoView?.({ block: "center" });
+    if (theirs) theirs.style.cssText += ";outline:3px solid #4f46e5;outline-offset:3px";
+  }
   return true;
 }
 

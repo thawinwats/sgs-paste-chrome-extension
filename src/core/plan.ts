@@ -15,7 +15,7 @@ export type Plan =
   | { status: "duplicate"; id: string }
   | { status: "locked"; column: string }
   | ({ status: "bad"; problems: Problem[] } & Filled)
-  | ({ status: "ready"; tasks: Task[]; same: number; extra: string[]; noId: number } & Filled);
+  | ({ status: "ready"; tasks: Task[]; same: number; unsaved: number; extra: string[]; noId: number } & Filled);
 
 const NUMBER = /^\d+(\.\d+)?$/;
 const clean = (cell: string) => cell.replace(/[๐-๙]/g, (digit) => String(digit.charCodeAt(0) - 0x0e50)).replace(/\s+/g, " ").trim();
@@ -125,6 +125,8 @@ export function makePlan(page: PageRead, copied: string): Plan {
   const problems: Problem[] = [];
   let locked = "";
   let same = 0;
+  /** Traits and reading marks that are typed in already, but wait for the teacher to press Save. */
+  let unsaved = 0;
   const list = students.map((student, index): Row => {
     const row = rowOf.get(index);
     const cells = used.map(({ name, score }, col): Cell => {
@@ -147,8 +149,12 @@ export function makePlan(page: PageRead, copied: string): Plan {
         same++;
         return { ...cell, state: "same" };
       }
+      if (equal && kind) {
+        unsaved++;
+        return { ...cell, state: "same" };
+      }
       tasks.push({ id: box.id, value, before: box.value, who: student.who });
-      return { ...cell, state: "new" };
+      return { ...cell, before: equal ? "" : cell.before, state: "new" };
     });
     return { no: student.no || String(index + 1), id: student.id, name: student.name, file: row === undefined ? null : at[row], cells };
   });
@@ -157,5 +163,5 @@ export function makePlan(page: PageRead, copied: string): Plan {
   const filled: Filled = { kind, matched, columns: used, rows: list, more: total - students.length };
   if (problems.length) return { status: "bad", problems, ...filled };
   if (tasks.length && !kind && !page.canSave) return { status: "no-save-button" };
-  return { status: "ready", tasks, same, extra, noId, ...filled };
+  return { status: "ready", tasks, same, unsaved, extra, noId, ...filled };
 }

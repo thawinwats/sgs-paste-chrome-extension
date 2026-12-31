@@ -241,6 +241,14 @@ describe("filling and checking", () => {
     expect(checkPage(tasks)).toEqual({ status: "waiting" });
   });
 
+  test("marks waiting for the teacher to press Save are not filled again", async () => {
+    open({ kind: "Q", students: 3 });
+    fillPage(ready("90001\t3\n90002\t2\n90003\t1").tasks, false);
+    const result = ready("90001\t3\n90002\t2\n90003\t1");
+    expect(result).toMatchObject({ tasks: [], unsaved: 3 });
+    expect(words(result)).toMatch(/กรอกแล้ว 3 ช่อง ยังไม่ได้บันทึก/);
+  });
+
   test("a blank first item moves nothing", () => {
     open({ kind: "Q", students: 2 });
     expect(goes("\t3\n\t2")).toEqual({ "00_Q2": "3", "01_Q2": "2" });

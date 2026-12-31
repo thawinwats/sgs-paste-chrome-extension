@@ -30,10 +30,13 @@ export default defineUnlistedScript({
 
     // Room to scroll the last students out from under the bar.
     const { paddingBottom } = document.body.style;
-    document.body.style.paddingBottom = "140px";
+    const height = new ResizeObserver(() => {
+      document.body.style.paddingBottom = `${(app.querySelector<HTMLElement>(".bar")?.offsetHeight ?? 0) + 40}px`;
+    });
 
     const close = () => {
       render(null, app);
+      height.disconnect();
       host.remove();
       document.body.style.paddingBottom = paddingBottom;
       chrome.storage.local.onChanged.removeListener(changed);
@@ -41,5 +44,7 @@ export default defineUnlistedScript({
     const changed = ({ layout }: { [key: string]: chrome.storage.StorageChange }) => layout && layout.newValue !== "table" && close();
     chrome.storage.local.onChanged.addListener(changed);
     render(<TableBar page={fromTable(root)} job={job} onClose={close} />, app);
+    const bar = app.querySelector(".bar");
+    if (bar) height.observe(bar);
   },
 });

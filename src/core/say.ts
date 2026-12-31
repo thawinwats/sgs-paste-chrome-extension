@@ -3,12 +3,22 @@ import type { State } from "./use-sync";
 
 export type Line = { tone?: "warn" | "err"; text: string };
 /** `action` is the main button: what it says, and what pressing it does. */
-export type Say = { title: string; lines: Line[]; action?: { label: string; does: "read" | "fill" | "again" | "show-all" | "next" } };
+export type Say = { title: string; lines: Line[]; action?: { label: string; does: "read" | "fill" | "again" | "show-all" | "next"; quiet?: true } };
 
 const READ = { label: "อ่านคะแนนที่คัดลอก", does: "read" } as const;
 const some = (list: string[], unit = "คน") => (list.length > 4 ? `${list.slice(0, 4).join(", ")} และอีก ${list.length - 4} ${unit}` : list.join(", "));
 const has = (row: Row) => row.cells.some(({ value }) => value);
 const more = (count: number): Line[] => (count > 0 ? [{ tone: "warn", text: `ยังมีนักเรียนอีก ${count} คนที่ SGS ไม่ได้แสดงในหน้านี้` }] : []);
+
+/** The marks are typed in, and only the teacher can save them. `closes` is the small window, which cannot wait for that. */
+const sayUnsaved = (boxes: number, closes: boolean): Say => ({
+  title: `กรอกแล้ว ${boxes} ช่อง ยังไม่ได้บันทึก`,
+  lines: [
+    { tone: "warn", text: "กดปุ่มบันทึกของ SGS ก่อนออกจากหน้านี้" },
+    { text: closes ? "บันทึกแล้วกดไอคอน SGS QuickSync อีกครั้งเพื่อตรวจ" : "เมื่อครูกดบันทึกแล้ว เราจะตรวจทุกช่องให้เอง" },
+  ],
+  action: { label: "ตรวจอีกครั้ง", does: "again", quiet: true },
+});
 
 function sayPlan(plan: Plan): Say {
   switch (plan.status) {
@@ -74,6 +84,7 @@ function sayPlan(plan: Plan): Say {
     }
     case "ready": {
       const { tasks, rows, same, extra, noId, matched } = plan;
+      if (!tasks.length && plan.unsaved) return sayUnsaved(plan.unsaved, true);
       if (!tasks.length) {
         return {
           title: same ? "คะแนนตรงกับใน SGS อยู่แล้ว" : "ไม่มีคะแนนที่ต้องกรอก",
@@ -103,7 +114,7 @@ function sayPlan(plan: Plan): Say {
 }
 
 /** What the teacher reads in every layout, and what the main button does. */
-export function say(state: State): Say {
+export function say(state: State, closes = false): Say {
   switch (state.step) {
     case "reading":
       return { title: "กำลังอ่านหน้า SGS", lines: [] };
@@ -116,11 +127,7 @@ export function say(state: State): Say {
     case "saving":
       return { title: `กำลังบันทึก ${state.plan.tasks.length} ช่อง`, lines: [{ text: "หน้า SGS จะโหลดใหม่หนึ่งครั้ง แล้วเราจะตรวจทุกช่องให้" }] };
     case "filled":
-      return {
-        title: `กรอกแล้ว ${state.plan.tasks.length} ช่อง ยังไม่ได้บันทึก`,
-        lines: [{ tone: "warn", text: "กดปุ่มบันทึกของ SGS ก่อนออกจากหน้านี้" }],
-        action: { label: "อ่านคะแนนชุดต่อไป", does: "next" },
-      };
+      return sayUnsaved(state.plan.tasks.length, closes);
     case "checked": {
       const { wrong, plan } = state;
       const count = plan.tasks.length;

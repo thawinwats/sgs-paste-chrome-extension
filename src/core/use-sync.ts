@@ -21,7 +21,7 @@ export type SgsPage = {
   check(tasks: Task[]): Promise<CheckResult | null>;
   showAll(total: number): Promise<boolean>;
   keep(job: Job | null): Promise<void>;
-  /** Calls back when the page has loaded again, or another page is in front. */
+  /** Calls back when the SGS page has loaded again, or another tab is in front. */
   onLoad?(back: () => void): () => void;
 };
 
@@ -75,6 +75,27 @@ export function useSync(page: SgsPage, job: Job | null = null) {
     [page, show],
   );
 
+  /**
+   * On the traits and reading pages the teacher presses Save, whenever that is. The scores can be
+   * checked once the page they were typed into is gone. Until then they are not saved, so never give up.
+   */
+  const watch = useCallback(
+    async (ready: Ready) => {
+      const mine = ++run.current;
+      show({ step: "filled", plan: ready });
+      for (;;) {
+        await wait(1000);
+        if (mine !== run.current) return;
+        const check = await page.check(ready.tasks);
+        if (mine !== run.current) return;
+        if (!check || check.status === "waiting") continue;
+        await page.keep(null);
+        return show(check.status === "checked" ? { step: "checked", plan: ready, wrong: check.wrong } : { step: "unsure", why: "changed" });
+      }
+    },
+    [page, show],
+  );
+
   const fill = useCallback(async () => {
     run.current++;
     let ready = now.current.step === "plan" ? now.current.plan : null;
@@ -93,9 +114,8 @@ export function useSync(page: SgsPage, job: Job | null = null) {
       await page.keep(null);
       return again();
     }
-    if (save) await verify(ready);
-    else show({ step: "filled", plan: ready });
-  }, [page, plan, again, verify, show]);
+    await (save ? verify(ready) : watch(ready));
+  }, [page, plan, again, verify, watch, show]);
 
   const showAll = useCallback(async () => {
     if (now.current.step !== "plan" || now.current.plan.status !== "few") return;
@@ -116,19 +136,22 @@ export function useSync(page: SgsPage, job: Job | null = null) {
   }, [page, again, show]);
 
   useEffect(() => {
-    if (job?.plan) {
+    if (job?.plan?.kind) void watch(job.plan);
+    else if (job?.plan) {
       show({ step: "saving", plan: job.plan });
       void verify(job.plan);
     } else if (job) void page.keep(null).then(again);
     else void read();
-    return page.onLoad?.(() => {
+    const stop = page.onLoad?.(() => {
       const { current } = now;
       if (current.step === "plan" || current.step === "blocked") void again();
-      // On the traits and reading pages the teacher presses Save. Then the scores can be checked.
-      else if (current.step === "filled") void verify(current.plan);
       // Saving itself loads the page once more, so start over only when another class is open now.
       else if (current.step === "checked") void page.check(current.plan.tasks).then((check) => (check?.status === "changed" ? again() : undefined));
     });
+    return () => {
+      run.current++;
+      stop?.();
+    };
     // Only once: the page and the job do not change while a layout is open.
   }, []);
 

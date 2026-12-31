@@ -1,3 +1,4 @@
+import { useEffect } from "preact/hooks";
 import type { Say } from "../core/say";
 import type { State } from "../core/use-sync";
 import { Sliders, Spin, Tick, Zap } from "./icons";
@@ -35,6 +36,12 @@ export const Status = ({ title, lines }: Say) => (
 export const needsConfirm = (state: State) =>
   state.step === "plan" && state.plan.status === "ready" && !state.plan.matched && state.plan.tasks.length > 0;
 
+/** Other scores have to be confirmed again. Reading the same ones once more does not count. */
+export function useConfirmReset(state: State, setSure: (on: boolean) => void) {
+  const scores = state.step === "plan" && state.plan.status === "ready" ? JSON.stringify(state.plan.tasks) : state.step;
+  useEffect(() => setSure(false), [scores, setSure]);
+}
+
 export const Confirm = ({ on, set }: { on: boolean; set: (on: boolean) => void }) => (
   <label class="ck">
     <input type="checkbox" data-testid="confirm-order" checked={on} onChange={(event) => set(event.currentTarget.checked)} />
@@ -56,7 +63,7 @@ export function MainButton({ state, action, off, press }: { state: State; action
   }
   if (!action) return null;
   return (
-    <button type="button" class="main" data-testid="main" disabled={off} onClick={() => press(action.does)}>
+    <button type="button" class={action.quiet ? "out" : "main"} data-testid="main" disabled={off} onClick={() => press(action.does)}>
       {action.label}
     </button>
   );

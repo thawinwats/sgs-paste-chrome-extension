@@ -6,11 +6,18 @@ export async function activeTab(): Promise<number> {
   return tab?.id ?? 0;
 }
 
+/** The side panel stays open while the teacher looks at other tabs, so it has to find its way back. */
+export type ExtensionPage = SgsPage & {
+  /** Calls back with whether the SGS page we read is behind another tab. */
+  onAway(tell: (away: boolean) => void): () => void;
+  goBack(): Promise<unknown>;
+};
+
 /** Reaches the open SGS page from the side panel or the small window. */
-export function fromExtension(): SgsPage {
-  /** The tab the scores were read for. Filling and checking stay on it when another tab comes in front. */
-  let tabId = 0;
-  const run = async <Args extends unknown[], Result>(func: (...args: Args) => Result, ...args: Args) => {
+export function fromExtension(): ExtensionPage {
+  /** The SGS tab. We stay with it when another tab, such as the score file, comes in front. */
+  let sgs = 0;
+  const runIn = async <Args extends unknown[], Result>(tabId: number, func: (...args: Args) => Result, ...args: Args) => {
     try {
       const [frame] = await chrome.scripting.executeScript({ target: { tabId }, func, args });
       return (frame?.result ?? null) as Awaited<Result> | null;
@@ -19,27 +26,38 @@ export function fromExtension(): SgsPage {
       return null;
     }
   };
+  const activated = (back: () => void) => {
+    chrome.tabs.onActivated.addListener(back);
+    return () => chrome.tabs.onActivated.removeListener(back);
+  };
   return {
     clipboard: () => navigator.clipboard.readText(),
     read: async () => {
-      tabId = await activeTab();
-      return run(readPage);
+      const front = await activeTab();
+      const inFront = await runIn(front, readPage);
+      if (inFront && inFront.status !== "other") {
+        sgs = front;
+        return inFront;
+      }
+      const behind = sgs && sgs !== front ? await runIn(sgs, readPage) : null;
+      return behind ?? inFront;
     },
-    fill: async (tasks, save) => (await run(fillPage, tasks, save)) ?? false,
-    check: (tasks) => run(checkPage, tasks),
-    showAll: async (total) => (await run(showAll, total)) ?? false,
+    fill: async (tasks, save) => (await runIn(sgs, fillPage, tasks, save)) ?? false,
+    check: (tasks) => runIn(sgs, checkPage, tasks),
+    showAll: async (total) => (await runIn(sgs, showAll, total)) ?? false,
     keep: async () => {},
     onLoad: (back) => {
       const updated = (id: number, { status }: { status?: string }) => {
-        if (status === "complete") void activeTab().then((active) => id === active && back());
+        if (status === "complete") void activeTab().then((front) => (id === sgs || id === front) && back());
       };
-      const activated = () => back();
       chrome.tabs.onUpdated.addListener(updated);
-      chrome.tabs.onActivated.addListener(activated);
+      const stop = activated(back);
       return () => {
         chrome.tabs.onUpdated.removeListener(updated);
-        chrome.tabs.onActivated.removeListener(activated);
+        stop();
       };
     },
+    onAway: (tell) => activated(() => void activeTab().then((front) => tell(sgs > 0 && front !== sgs))),
+    goBack: () => chrome.tabs.update(sgs, { active: true }),
   };
 }

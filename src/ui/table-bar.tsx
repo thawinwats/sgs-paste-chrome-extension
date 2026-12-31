@@ -1,8 +1,8 @@
-import { useEffect, useState } from "preact/hooks";
+import { useState } from "preact/hooks";
 import { say } from "../core/say";
 import { type Job, type SgsPage, useSync } from "../core/use-sync";
 import { ask } from "../page/from-table";
-import { Brand, Confirm, MainButton, needsConfirm, Settings, Status } from "./parts";
+import { Brand, Confirm, MainButton, needsConfirm, Settings, Status, useConfirmReset } from "./parts";
 import { ScoreMarks } from "./score-marks";
 
 export function TableBar({ page, job, onClose }: { page: SgsPage; job: Job | null; onClose: () => void }) {
@@ -10,8 +10,7 @@ export function TableBar({ page, job, onClose }: { page: SgsPage; job: Job | nul
   const [sure, setSure] = useState(false);
   const words = say(state);
   const confirm = needsConfirm(state);
-  // Every new reading has to be confirmed again.
-  useEffect(() => setSure(false), [state]);
+  useConfirmReset(state, setSure);
 
   const busy = state.step === "saving" || state.step === "showing";
   const finished = state.step === "filled" || (state.step === "checked" && !state.wrong.length);

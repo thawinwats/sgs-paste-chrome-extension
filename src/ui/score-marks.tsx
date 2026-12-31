@@ -11,7 +11,7 @@ function marksOf(state: State): Mark[] {
   const wrong = state.step === "checked" ? state.wrong : [];
   return plan.rows
     .flatMap(({ cells }) => cells)
-    .filter(({ state: cell }) => cell === "new" || cell === "bad")
+    .filter(({ state: cell }) => cell === "new" || cell === "bad" || (cell === "same" && state.step === "checked"))
     .map(({ id, value, before, state: cell }) => ({
       id,
       // Once SGS has the scores, its own boxes show them. We only draw around them.

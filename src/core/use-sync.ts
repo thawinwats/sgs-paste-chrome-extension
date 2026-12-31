@@ -4,15 +4,18 @@ import type { CheckResult, PageRead, Task } from "./types";
 
 export type Ready = Extract<Plan, { status: "ready" }>;
 /** Why pressing the button did not do what the teacher expected. */
-export type Notice = "changed" | "not-all" | "same-copy";
+export type Notice = "changed" | "not-all" | "same-copy" | "still" | "not-saved";
 export type State =
-  | { step: "reading" | "blocked" | "no-clipboard" }
+  | { step: "reading" | "blocked" | "no-clipboard" | "next" }
   | { step: "showing"; slow?: boolean }
   | { step: "plan"; plan: Plan; notice?: Notice }
   | { step: "saving"; plan: Ready; slow?: boolean }
-  | { step: "filled"; plan: Ready }
+  | { step: "filled"; plan: Ready; notice?: Notice }
   | { step: "checked"; plan: Ready; wrong: string[] }
-  | { step: "unsure"; why: "changed" | "slow" };
+  | { step: "unsure"; why: "changed" | "slow"; tried: Ready };
+
+/** These screens ask the teacher to change SGS or to copy again, and either can be the answer. */
+const EITHER = ["columns", "wrong-class"];
 
 /** What has to survive when SGS loads the page again under the layout on the table. */
 export type Job = { copied: string; plan?: Ready };
@@ -28,6 +31,8 @@ export type SgsPage = {
   keep(job: Job | null): Promise<void>;
   /** Calls back when the SGS page has loaded again, or another tab is in front. */
   onLoad?(back: () => void): () => void;
+  /** Calls back when the teacher presses our icon again. */
+  onIcon?(back: () => void): () => void;
 };
 
 /** After this long, say that SGS is slow and that nothing is wrong yet. */
@@ -66,7 +71,7 @@ export function useSync(page: SgsPage, job: Job | null = null) {
       }
       await page.keep(null);
       if (check?.status === "checked") show({ step: "checked", plan: ready, wrong: check.wrong });
-      else show({ step: "unsure", why: check?.status === "changed" ? "changed" : "slow" });
+      else show({ step: "unsure", why: check?.status === "changed" ? "changed" : "slow", tried: ready });
     },
     [page, show],
   );
@@ -76,9 +81,9 @@ export function useSync(page: SgsPage, job: Job | null = null) {
    * checked once the page they were typed into is gone. Until then they are not saved, so never give up.
    */
   const watch = useCallback(
-    async (ready: Ready) => {
+    async (ready: Ready, notice?: Notice) => {
       const mine = ++run.current;
-      show({ step: "filled", plan: ready });
+      show({ step: "filled", plan: ready, notice });
       for (;;) {
         await wait(1000);
         if (mine !== run.current) return;
@@ -86,7 +91,7 @@ export function useSync(page: SgsPage, job: Job | null = null) {
         if (mine !== run.current) return;
         if (!check || check.status === "waiting") continue;
         await page.keep(null);
-        return show(check.status === "checked" ? { step: "checked", plan: ready, wrong: check.wrong } : { step: "unsure", why: "changed" });
+        return show(check.status === "checked" ? { step: "checked", plan: ready, wrong: check.wrong } : { step: "unsure", why: "changed", tried: ready });
       }
     },
     [page, show],
@@ -102,27 +107,34 @@ export function useSync(page: SgsPage, job: Job | null = null) {
         // Typed in already, but not saved. Mark the page once more and go on waiting for the teacher.
         const ready = { ...next, tasks: next.unsaved, unsaved: [] };
         await page.keep({ copied: copied.current, plan: ready });
-        if (await page.fill(ready.tasks, false)) return mine === run.current ? watch(ready) : undefined;
+        if (await page.fill(ready.tasks, false)) return mine === run.current ? watch(ready, notice && "not-saved") : undefined;
         await page.keep(null);
       }
+      // A plan that can go ahead needs no word about a check, unless something else happened.
+      if (notice === "still" && next?.status === "ready") notice = undefined;
       if (mine === run.current) show(next ? { step: "plan", plan: next, notice } : { step: "blocked" });
     },
     [page, plan, watch, show],
   );
 
-  const read = useCallback(async () => {
+  /** `asked` is false when only the icon was pressed, which can mean that the teacher just wants to look. */
+  const read = useCallback(async (asked = true) => {
     const { current } = now;
+    const status = current.step === "plan" ? current.plan.status : "";
     // These ask the teacher to change something in SGS, so the same scores are expected.
-    const sgsWasWrong = current.step !== "checked" && !(current.step === "plan" && !["no-class", "no-save-button", "other"].includes(current.plan.status));
+    const sgsWasWrong = !["checked", "next"].includes(current.step) && (!status || ["no-class", "no-save-button", "other"].includes(status));
     const mine = ++run.current;
     show({ step: "reading" });
-    const text = await page.clipboard().catch(() => null);
+    let text = await page.clipboard().catch(() => null);
+    // Long enough to see that something happened.
+    if (current.step !== "reading") await wait(250);
     if (mine !== run.current) return;
+    if (copied.current && ((text === null && !asked) || (text !== null && EITHER.includes(status) && !/[\d๐-๙]/.test(text)))) text = copied.current;
     if (text === null) return show({ step: "no-clipboard" });
     const isSame = text !== "" && text === copied.current && !sgsWasWrong;
     copied.current = text;
     await page.keep(null);
-    await again(isSame ? "same-copy" : undefined);
+    await again(asked && isSame ? (EITHER.includes(status) ? "still" : "same-copy") : undefined);
   }, [page, again, show]);
 
   const fill = useCallback(async () => {
@@ -145,6 +157,14 @@ export function useSync(page: SgsPage, job: Job | null = null) {
     }
     await (save ? verify(ready) : watch(ready));
   }, [page, plan, again, verify, watch, show]);
+
+  /** Reads the page again after the teacher asked for it, and says so when nothing has changed. */
+  const recheck = useCallback(async () => {
+    const mine = ++run.current;
+    show({ step: "reading" });
+    await wait(250);
+    if (mine === run.current) await again("still");
+  }, [again, show]);
 
   const showAll = useCallback(async () => {
     const open = now.current.step === "plan" ? now.current.plan : null;
@@ -181,19 +201,26 @@ export function useSync(page: SgsPage, job: Job | null = null) {
       const { current } = now;
       if (current.step === "plan" || current.step === "blocked") void again();
       // Saving itself loads the page once more, so start over only when another class is open now.
-      else if (current.step === "checked") void page.check(current.plan.tasks).then((check) => (check?.status === "changed" ? again() : undefined));
+      else if (current.step === "checked") void page.check(current.plan.tasks).then((check) => {
+          // Another class is open now, and the last scores were not for this one.
+          if (check?.status === "changed" && now.current === current) show({ step: "next" });
+        });
+    });
+    const stopIcon = page.onIcon?.(() => {
+      if (!["reading", "saving", "showing", "filled"].includes(now.current.step)) void read(false);
     });
     return () => {
       run.current++;
       stop?.();
+      stopIcon?.();
     };
     // Only once: the page and the job do not change while a layout is open.
   }, []);
 
   const press = useCallback(
     (does: "read" | "fill" | "again" | "show-all" | "next") =>
-      void { read, next: read, again: () => again(), fill, "show-all": showAll }[does](),
-    [read, again, fill, showAll],
+      void { read: () => read(), next: () => read(), again: recheck, fill, "show-all": showAll }[does](),
+    [read, recheck, fill, showAll],
   );
   return { state, press };
 }

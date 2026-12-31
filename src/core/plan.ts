@@ -1,8 +1,10 @@
 import type { Column, Kind, PageRead, Student, Task } from "./types";
 
 export type Cell = { id: string; column: string; value: string; before: string; state: "new" | "same" | "blank" | "bad" };
-/** `file` is the row in the copied cells, or null when the student is not in the file. */
-export type Row = { no: string; id: string; name: string; file: number | null; cells: Cell[] };
+/** `file` is the row in the copied cells, or null when the student is not in the file. `called` is the name in that row. */
+export type Row = { no: string; id: string; name: string; file: number | null; called: string; cells: Cell[] };
+/** A row of the file that goes nowhere, counted from 1. */
+export type Skipped = { row: number; id: string; name: string };
 export type Problem = { id: string; who: string; column: string; value: string; max: number | null };
 
 /** `headings` are what the file calls each column, when it has a row of headings. */
@@ -10,18 +12,22 @@ type Filled = { kind: Kind; place: string; matched: boolean; columns: Column[]; 
 export type Plan =
   | { status: "other" | "no-class" | "empty" | "no-save-button" }
   | { status: "few"; shown: number; total: number; copied: number }
-  | { status: "columns"; kind: Kind; copied: number; ticked: string[] }
+  | { status: "columns"; kind: Kind; copied: number; ticked: string[]; headings: string[]; example: string[] }
   | { status: "rows"; copied: number; shown: number }
   | { status: "wrong-class" }
+  | { status: "order"; wrong: { no: string; called: string }[] }
   | { status: "duplicate"; id: string }
   | { status: "locked"; kind: Kind; column: string }
   | ({ status: "bad"; problems: Problem[] } & Filled)
-  | ({ status: "ready"; tasks: Task[]; same: number; unsaved: Task[]; extra: string[]; noId: number } & Filled);
+  | ({ status: "ready"; tasks: Task[]; same: number; unsaved: Task[]; extra: Skipped[]; noId: Skipped[]; otherNames: string[]; retry?: true } & Filled);
 
 const NUMBER = /^\d+(\.\d+)?$/;
 const clean = (cell: string) => cell.replace(/[๐-๙]/g, (digit) => String(digit.charCodeAt(0) - 0x0e50)).replace(/\s+/g, " ").trim();
 /** Excel drops the zeros in front of an ID. */
 const idKey = (id: string) => (/^\d+$/.test(id) ? id.replace(/^0+(?=\d)/, "") : "");
+
+const LETTER = /\p{L}/u;
+const plainName = (name: string) => name.replace(/^(เด็กชาย|เด็กหญิง|ด\.\s?ช\.|ด\.\s?ญ\.|นางสาว|น\.\s?ส\.|นาย|นาง)/, "").replace(/[\s.]/g, "");
 
 /** The column of the copied cells that holds student IDs, or -1. */
 function findIds(rows: string[][], width: number, students: Student[]): number {
@@ -71,7 +77,8 @@ export function makePlan(page: PageRead, copied: string): Plan {
   // Excel ends what it copies with a line break. Only an extra line is dropped, not a last student without a score.
   if (lines.length > students.length && lines[lines.length - 1] === "") lines.pop();
   const comma = kind !== "" && !copied.includes("\t") && copied.includes(",");
-  let rows = lines.map((line) => line.split(comma ? "," : "\t").map(clean));
+  const all = lines.map((line) => line.split(comma ? "," : "\t").map(clean));
+  let rows = all;
   const width = Math.max(...rows.map((row) => row.length));
   const anyText = columns.some(({ score }) => !score);
   const cellsOf = (row: string[]) => row.filter(Boolean);
@@ -79,25 +86,26 @@ export function makePlan(page: PageRead, copied: string): Plan {
 
   const idCol = findIds(rows, width, students);
   const matched = idCol >= 0;
+  const nameIn = (row: string[]) => row.slice(0, Math.max(idCol + 4, 4)).filter((cell) => LETTER.test(cell)).join(" ");
+  const skipped = (n: number): Skipped => ({ row: n, id: idCol >= 0 ? (all[n - 1][idCol] ?? "") : "", name: nameIn(all[n - 1]) });
   /** Where each row was in the file, counted from 1. */
   let at = rows.map((_, index) => index + 1);
-  let noId = 0;
+  let noId: Skipped[] = [];
   let heading: string[] = [];
   if (matched) {
     const first = rows.findIndex((row) => idKey(row[idCol] ?? ""));
     heading = rows.slice(0, first).findLast((row) => cellsOf(row).length > 1) ?? [];
-    noId = rows.slice(first).filter((row) => cellsOf(row).length && !idKey(row[idCol] ?? "")).length;
+    noId = at.slice(first).filter((n) => cellsOf(rows[n - 1]).length && !idKey(rows[n - 1][idCol] ?? "")).map(skipped);
     at = at.filter((n) => idKey(rows[n - 1][idCol] ?? ""));
   } else if (rows.length === students.length + 1 && cellsOf(rows[0]).length && !rows[0].some((cell) => NUMBER.test(cell))) {
     heading = rows[0];
     at = at.slice(1);
   }
-  const all = rows;
   rows = at.map((n) => all[n - 1]);
 
   const byId = new Map(students.map((student, index) => [idKey(student.id), index]));
   const rowOf = new Map<number, number>();
-  const extra: string[] = [];
+  const extra: Skipped[] = [];
   if (matched) {
     const seen = new Set<string>();
     for (const [index, row] of rows.entries()) {
@@ -105,7 +113,7 @@ export function makePlan(page: PageRead, copied: string): Plan {
       if (seen.has(id)) return { status: "duplicate", id: row[idCol] };
       seen.add(id);
       const student = byId.get(id);
-      if (student === undefined) extra.push(row[idCol]);
+      if (student === undefined) extra.push(skipped(at[index]));
       else rowOf.set(student, index);
     }
     if (extra.length && total > students.length) return { status: "few", shown: students.length, total, copied: rows.length };
@@ -121,9 +129,32 @@ export function makePlan(page: PageRead, copied: string): Plan {
   const free = Array.from({ length: width }, (_, col) => col).slice(idCol + 1);
   const from = anyText ? (matched ? free.slice(-columns.length) : free) : findScores(rows, width, idCol, columns.length, kind === "");
   if (!columns.length || !from.length || (kind ? from.length > columns.length : from.length !== columns.length)) {
-    return { status: "columns", kind, copied: from.length, ticked: columns.map(({ name }) => name) };
+    return {
+      status: "columns",
+      kind,
+      copied: from.length,
+      ticked: columns.map(({ name }) => name),
+      headings: from.map((col) => heading[col] ?? "").filter(Boolean),
+      example: from.map((col) => rows.find((row) => row[col])?.[col] ?? "").filter(Boolean),
+    };
   }
   const used = columns.slice(0, from.length);
+
+  // Without IDs, names in the file can still show that the order is wrong.
+  const called = (row: number) => rows[row].slice(0, from[0]).filter((cell) => LETTER.test(cell)).join(" ");
+  const otherNames: string[] = [];
+  if (!matched) {
+    const onPage = students.map(({ name }) => plainName(name));
+    const isSame = (a: string, b: string) => a.length > 1 && b.length > 1 && (a.startsWith(b) || b.startsWith(a));
+    const inFile = rows.map((_, row) => plainName(called(row)));
+    const numbers = students.map(({ no }, index) => no || String(index + 1));
+    const other = inFile.flatMap((name, row) => (name && !isSame(name, onPage[row]) ? [row] : []));
+    // A name that is spelled differently is only worth a look. One that belongs to someone else stops everything.
+    const wrong = other.filter((row) => onPage.includes(inFile[row]));
+    if (wrong.length) return { status: "order", wrong: wrong.map((row) => ({ no: numbers[row], called: called(row) })) };
+    // The same few words on every row are a class or a group, not names.
+    if (new Set(inFile.filter(Boolean)).size > rows.length / 2) otherNames.push(...other.map((row) => numbers[row]));
+  }
 
   const tasks: Task[] = [];
   const problems: Problem[] = [];
@@ -160,20 +191,20 @@ export function makePlan(page: PageRead, copied: string): Plan {
       tasks.push({ id: box.id, value, before: box.value, who: student.who });
       return { ...cell, before: equal ? "" : cell.before, state: "new" };
     });
-    return { no: student.no || String(index + 1), id: student.id, name: student.name, file: row === undefined ? null : at[row], cells };
+    return { no: student.no || String(index + 1), id: student.id, name: student.name, file: row === undefined ? null : at[row], called: row === undefined ? "" : called(row), cells };
   });
 
   if (locked) return { status: "locked", kind, column: locked };
   const filled: Filled = { kind, place, matched, columns: used, headings: used.map((_, col) => heading[from[col]] ?? ""), rows: list, more: total - students.length };
   if (problems.length) return { status: "bad", problems, ...filled };
   if (tasks.length && !kind && !page.canSave) return { status: "no-save-button" };
-  return { status: "ready", tasks, same, unsaved, extra, noId, ...filled };
+  return { status: "ready", tasks, same, unsaved, extra, noId, otherNames, ...filled };
 }
 
 /** A second try reads the page again. The scores from before the first try are still the old ones. */
-export function keepOld<Next extends Filled>(next: Next, first: Filled): Next {
+export function keepOld(next: Extract<Plan, { status: "ready" }>, first: Filled): Extract<Plan, { status: "ready" }> {
   const old = new Map(first.rows.flatMap(({ cells }) => cells.filter(({ state }) => state === "new").map(({ id, before }) => [id, before])));
-  return { ...next, rows: next.rows.map((row) => ({ ...row, cells: row.cells.map((cell) => ({ ...cell, before: old.get(cell.id) ?? cell.before })) })) };
+  return { ...next, retry: true, rows: next.rows.map((row) => ({ ...row, cells: row.cells.map((cell) => ({ ...cell, before: old.get(cell.id) ?? cell.before })) })) };
 }
 
 /** Whether filling took an old score away. SGS shows 9 as 9.0, which is the same. */

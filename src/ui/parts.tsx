@@ -19,8 +19,9 @@ export const Brand = ({ heading: Name = "strong" }: { heading?: "h1" | "strong" 
   </>
 );
 
-export const Settings = ({ onOpen }: { onOpen: () => void }) => (
-  <button type="button" class="ib" data-testid="settings" onClick={onOpen}>
+/** While SGS is saving, opening another page would close the small window before the scores are checked. */
+export const Settings = ({ busy, onOpen }: { busy: boolean; onOpen: () => void }) => (
+  <button type="button" class="ib" data-testid="settings" aria-disabled={busy} onClick={() => !busy && onOpen()}>
     <Sliders />
     ตั้งค่า
   </button>
@@ -54,6 +55,8 @@ export const Status = ({ tone, title, place, lines, help, jump }: Say & { jump?:
     )}
   </div>
 );
+
+export const isBusy = ({ step }: State) => step === "saving" || step === "showing";
 
 /** Without IDs the order is the only link between the file and SGS, so the teacher confirms it. */
 export const needsConfirm = (state: State) =>
@@ -92,22 +95,15 @@ export function Confirm({ state, on, set }: { state: State; on: boolean; set: (o
   );
 }
 
-/** After old scores were replaced, they can still be taken back. */
-export function CopyOld({ state, copy }: { state: State; copy: (text: string) => void }) {
-  const [done, setDone] = useState(false);
-  if (state.step !== "checked" || !replacedOld(state.plan)) return null;
-  const { plan } = state;
+/** After old scores were replaced, they can still be taken back. That matters most when the check did not finish. */
+export function CopyOld({ state, copy }: { state: State; copy: (text: string) => boolean }) {
+  const [done, setDone] = useState<boolean | null>(null);
+  const plan = state.step === "checked" ? state.plan : state.step === "unsure" ? state.tried : null;
+  useEffect(() => setDone(null), [plan]);
+  if (!plan || !replacedOld(plan)) return null;
   return (
-    <button
-      type="button"
-      class="out"
-      data-testid="copy-old"
-      onClick={() => {
-        copy(oldScores(plan));
-        setDone(true);
-      }}
-    >
-      {done ? "คัดลอกคะแนนเดิมแล้ว" : "คัดลอกคะแนนเดิม"}
+    <button type="button" class="out" data-testid="copy-old" onClick={() => setDone(copy(oldScores(plan)))}>
+      {done === null ? "คัดลอกคะแนนเดิม" : done ? "คัดลอกคะแนนเดิมแล้ว" : "คัดลอกไม่ได้ กดอีกครั้ง"}
     </button>
   );
 }
@@ -117,7 +113,7 @@ export function CopyOld({ state, copy }: { state: State; copy: (text: string) =>
  * For the same reason it says that it is off instead of being disabled.
  */
 export function MainButton({ state, action, off, press }: { state: State; action: Say["action"]; off: boolean; press: Press }) {
-  const busy = state.step === "saving" || state.step === "showing" || state.step === "reading";
+  const busy = isBusy(state) || state.step === "reading";
   if (!busy && !action) return null;
   return (
     <button

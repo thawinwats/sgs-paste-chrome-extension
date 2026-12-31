@@ -72,17 +72,19 @@ export function Roster({ state, hidden = false }: { state: State; hidden?: boole
               </td>
               <td>
                 <span class="who">{row.name || row.id}</span>
-                {plan.matched ? row.name && <small>{row.id}</small> : row.file && <small>แถวที่ {row.file} ในไฟล์</small>}
+                {plan.matched ? row.name && <small>{row.id}</small> : row.file && <small>{row.called ? `ในไฟล์: ${row.called}` : `แถวที่ ${row.file} ในไฟล์`}</small>}
               </td>
               {row.cells.some(({ value }) => value) ? (
                 row.cells.map(({ id, column, value, before, state: cell }) => {
                   const bad = cell === "bad" || wrong?.includes(id);
+                  const old = before && cell === "new";
                   return (
-                    <td key={column} class={bad ? "x" : ""}>
-                      {before && cell === "new" && (
+                    <td key={column} class={bad ? "x" : old && !wrong ? "old" : ""} data-box={id}>
+                      {old && (
                         <s>
                           <span class="sr">เดิม </span>
                           {before}
+                          <span class="sr"> เป็น </span>
                         </s>
                       )}
                       {value}

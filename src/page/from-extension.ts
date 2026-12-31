@@ -1,4 +1,5 @@
 import type { SgsPage } from "../core/use-sync";
+import { pasteInto } from "./clipboard";
 import { checkPage, fillPage, readPage, showAll } from "./in-page";
 
 async function activeTab(): Promise<number> {
@@ -33,7 +34,16 @@ export function fromExtension(): ExtensionPage {
     return () => chrome.tabs.onActivated.removeListener(back);
   };
   return {
-    clipboard: () => navigator.clipboard.readText(),
+    // The first way fails while the SGS page, not the panel, has the keyboard.
+    clipboard: () =>
+      navigator.clipboard.readText().catch(() => {
+        const had = document.activeElement as HTMLElement | null;
+        try {
+          return pasteInto(document.body);
+        } finally {
+          had?.focus();
+        }
+      }),
     read: async () => {
       const front = await activeTab();
       const inFront = await runIn(front, readPage);
@@ -58,6 +68,13 @@ export function fromExtension(): ExtensionPage {
         chrome.tabs.onUpdated.removeListener(updated);
         stop();
       };
+    },
+    onIcon: (back) => {
+      const heard = (message: unknown) => {
+        if (message === "icon") back();
+      };
+      chrome.runtime.onMessage.addListener(heard);
+      return () => chrome.runtime.onMessage.removeListener(heard);
     },
     onAway: (tell) => activated(() => void activeTab().then((front) => tell(sgs > 0 && front !== sgs))),
     tab: async () => sgs || activeTab(),

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { say } from "../core/say";
 import { type Job, type SgsPage, useSync } from "../core/use-sync";
-import { ask, copyInPage } from "../page/from-table";
-import { Brand, Confirm, CopyOld, MainButton, needsConfirm, SecondButton, Settings, Status, useConfirmReset } from "./parts";
+import { copyFrom } from "../page/clipboard";
+import { ask } from "../page/from-table";
+import { Brand, Confirm, CopyOld, isBusy, MainButton, needsConfirm, SecondButton, Settings, Status, useConfirmReset } from "./parts";
 import { Example, Roster } from "./roster";
 import { ScoreMarks } from "./score-marks";
 
@@ -12,16 +13,21 @@ export function TableBar({ page, job, onClose }: { page: SgsPage; job: Job | nul
   const { state, press } = useSync(page, job);
   const [sure, setSure] = useState(false);
   const bar = useRef<HTMLElement>(null);
+  const [leaving, setLeaving] = useState(false);
   const words = say(state, "table");
   const confirm = needsConfirm(state);
   useConfirmReset(state, setSure);
 
-  const busy = state.step === "saving" || state.step === "showing";
+  const busy = isBusy(state);
   const ready = state.step === "plan" && state.plan.status === "ready" && state.plan.tasks.length > 0;
+  const unsaved = state.step === "filled";
+  useEffect(() => setLeaving(false), [unsaved]);
   const close = useCallback(async () => {
+    // Closing takes away the reminder to save, so ask once.
+    if (unsaved && !leaving) return setLeaving(true);
     await page.keep(null);
     onClose();
-  }, [page, onClose]);
+  }, [page, onClose, unsaved, leaving]);
 
   // The bar comes last on the SGS page, so bring the keyboard to it. Reading the copied scores takes it away.
   const reading = state.step === "reading";
@@ -43,22 +49,28 @@ export function TableBar({ page, job, onClose }: { page: SgsPage; job: Job | nul
         <header class="hd">
           <Brand />
         </header>
-        <Status {...words} jump={jump} />
+        <Settings busy={busy} onOpen={() => void ask({ ask: "settings" })} />
+        <Status {...words} {...(leaving && { title: "คะแนนยังไม่ได้บันทึก ปิดแถบนี้หรือไม่" })} jump={jump} />
         {/* The scores are drawn over the page, where a screen reader cannot find them. */}
         <div class="sr">
           <Roster state={state} hidden />
         </div>
         {state.step === "plan" && state.plan.status === "empty" && <Example />}
         {confirm && <Confirm state={state} on={sure} set={setSure} />}
-        <CopyOld state={state} copy={(text) => copyInPage(bar.current?.getRootNode() as ShadowRoot, text)} />
+        <CopyOld state={state} copy={(text) => copyFrom(bar.current?.getRootNode() as ShadowRoot, text)} />
         <SecondButton second={words.second} press={press} />
         {!busy && (
           <button type="button" class="out" data-testid="close" onClick={() => void close()}>
-            {ready ? "ยกเลิก" : "ปิด"}
+            {leaving ? "ปิดเลย" : ready ? "ยกเลิก" : "ปิด"}
           </button>
         )}
-        <MainButton key="main" state={state} action={words.action} off={confirm && !sure} press={press} />
-        <Settings onOpen={() => void ask({ ask: "settings" })} />
+        {leaving ? (
+          <button type="button" class="main" data-testid="stay" onClick={() => setLeaving(false)}>
+            อยู่ต่อ
+          </button>
+        ) : (
+          <MainButton key="main" state={state} action={words.action} off={confirm && !sure} press={press} />
+        )}
       </section>
     </>
   );

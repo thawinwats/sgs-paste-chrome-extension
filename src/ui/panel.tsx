@@ -2,9 +2,12 @@ import { useEffect, useMemo, useState } from "preact/hooks";
 import { say } from "../core/say";
 import { openSettings } from "../core/settings";
 import { useSync } from "../core/use-sync";
+import { copyFrom } from "../page/clipboard";
 import { fromExtension } from "../page/from-extension";
-import { Brand, Confirm, CopyOld, MainButton, needsConfirm, SecondButton, Settings, Status, useConfirmReset } from "./parts";
+import { Brand, Confirm, CopyOld, isBusy, MainButton, needsConfirm, SecondButton, Settings, Status, useConfirmReset } from "./parts";
 import { Roster } from "./roster";
+
+const jump = (box: string) => document.querySelector(`[data-box="${box}"]`)?.scrollIntoView({ block: "center" });
 
 /** The side panel and the small window: the same content in two places. The small window closes on a click outside it. */
 export function Panel({ layout }: { layout: "panel" | "popup" }) {
@@ -21,9 +24,9 @@ export function Panel({ layout }: { layout: "panel" | "popup" }) {
     <div class="ui">
       <header class="hd">
         <Brand heading="h1" />
-        <Settings onOpen={() => void page.tab().then(openSettings)} />
+        <Settings busy={isBusy(state)} onOpen={() => void page.tab().then(openSettings)} />
       </header>
-      <Status {...words} />
+      <Status {...words} jump={jump} />
       <Roster state={state} />
       <div class="gap" />
       <div class="ft">
@@ -33,7 +36,7 @@ export function Panel({ layout }: { layout: "panel" | "popup" }) {
           </button>
         )}
         {ask && <Confirm state={state} on={sure} set={setSure} />}
-        <CopyOld state={state} copy={(text) => void navigator.clipboard.writeText(text)} />
+        <CopyOld state={state} copy={(text) => copyFrom(document.body, text)} />
         <SecondButton second={words.second} press={press} />
         <MainButton key="main" state={state} action={words.action} off={ask && !sure} press={press} />
       </div>

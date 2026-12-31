@@ -22,7 +22,8 @@ export default defineBackground(() => {
     // Chrome opens the panel only straight after the click, so there is no time to look up the layout.
     // The panel is turned off for the layout on the table, and then this fails.
     const isPanel = await chrome.sidePanel.open({ tabId: id }).then(() => true, () => false);
-    if (isPanel) return;
+    // A panel that was open already gets no click of its own. A new one is not listening yet.
+    if (isPanel) return void chrome.runtime.sendMessage("icon").catch(() => {});
     await chrome.storage.session.remove(key(id));
     // Chrome allows no extension on its own pages, such as a new tab.
     await openOnTable(id).catch(() => openSettings(id, true));

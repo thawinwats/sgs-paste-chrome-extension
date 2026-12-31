@@ -91,14 +91,14 @@ describe("matching by student ID", () => {
   test("says who is not in the group, and who has no score", () => {
     open(page);
     const result = ready("90001\t11\t1\n90099\t12\t2\n90003\t\t");
-    expect(result).toMatchObject({ extra: ["90099"], tasks: [{ value: "11" }, { value: "1" }] });
+    expect(result).toMatchObject({ extra: [{ row: 2, id: "90099" }], tasks: [{ value: "11" }, { value: "1" }] });
     expect(result.rows.map(({ file }) => file)).toEqual([1, null, 3]);
     expect(words(result)).toMatch(/มี 1 คนในไฟล์ที่ไม่อยู่ในกลุ่มนี้.*90099.*เลขที่ 2 ไม่อยู่ในไฟล์.*เลขที่ 3 ไม่มีคะแนน/);
   });
 
   test("tells about a row without an ID", () => {
     open(page);
-    expect(words(ready("90001\t11\t1\n\t12\t2\n90003\t13\t3"))).toContain("ข้าม 1 แถว");
+    expect(words(ready("90001\t11\t1\n\t12\t2\n90003\t13\t3"))).toContain("ข้ามแถวที่ 2 เพราะไม่มีเลขประจำตัว");
   });
 
   test("a class on two pages of SGS", () => {
@@ -254,6 +254,16 @@ describe("filling and checking", () => {
     const result = ready("เลขประจำตัว\tชื่อ\tเก็บ 1\n90001\tก\t11\n90003\tค\t13");
     expect(result).toMatchObject({ place: "ค00001 วิชาตัวอย่าง · กลุ่ม 1", headings: ["เก็บ 1"] });
     expect(words(result)).toContain("เลขที่ 2 ไม่อยู่ในไฟล์");
+  });
+
+  test("names in a file without IDs give away a wrong order", () => {
+    open(one);
+    const [a, b, c] = [1, 2, 3].map((n) => `นักเรียนตัวอย่าง ${n}`);
+    expect(plan(`${a}\t11\n${c}\t13\n${b}\t12`)).toMatchObject({ status: "order", wrong: [{ no: "2" }, { no: "3" }] });
+    // Spelled differently, and with a title: only worth a look.
+    expect(plan(`ด.ช.${a}\t11\nชื่ออื่น\t12\n${c}\t13`)).toMatchObject({ status: "ready", otherNames: ["2"] });
+    // The class on every row is not a name.
+    expect(plan("ม.1/1\t11\nม.1/1\t12\nม.1/1\t13")).toMatchObject({ status: "ready", otherNames: [] });
   });
 
   test("success still names who was left out", () => {

@@ -23,7 +23,9 @@ async function goBack() {
 function Options() {
   const [layout, choose] = useState<Layout | null>(null);
   const [saved, setSaved] = useState(false);
+  const [shortcut, setShortcut] = useState("");
   useEffect(() => void getLayout().then(choose), []);
+  useEffect(() => void chrome.commands.getAll().then((all) => setShortcut(all.find(({ name }) => name === "_execute_action")?.shortcut ?? "")), []);
   if (!layout) return null;
 
   const pick = async (next: Layout) => {
@@ -67,7 +69,7 @@ function Options() {
         </p>
         {from > 0 && (
           <button type="button" class="main" data-testid="back" onClick={goBack}>
-            {blocked ? "กลับไปแท็บเดิม" : "กลับไปหน้า SGS"}
+            กลับไปแท็บเดิม
           </button>
         )}
       </div>
@@ -82,10 +84,21 @@ function Options() {
             เครื่องมืออื่นของ Math Now<span>แปลงคะแนนเต็ม รูปเป็น PDF</span>
           </a>
         </li>
+        {shortcut && (
+          <li>
+            ปุ่มลัดแทนการกดไอคอน<span>{shortcut}</span>
+          </li>
+        )}
+        <li>
+          <a href="https://github.com/thawinwats/sgs-paste-chrome-extension/issues" target="_blank" rel="noreferrer">
+            แจ้งปัญหา<span>เปิด GitHub ทุกคนมองเห็น อย่าใส่ข้อมูลนักเรียน</span>
+          </a>
+        </li>
         <li>
           รุ่น<span>{chrome.runtime.getManifest().version}</span>
         </li>
       </ul>
+      <p class="note">SGS QuickSync ไม่ใช่โปรแกรมของ สพฐ. หรือผู้ดูแลระบบ SGS</p>
     </main>
   );
 }

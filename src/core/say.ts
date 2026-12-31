@@ -1,4 +1,4 @@
-import type { Plan, Row } from "./plan";
+import type { Plan, Row, Skipped } from "./plan";
 import type { Layout } from "./settings";
 import type { Notice, State } from "./use-sync";
 
@@ -16,6 +16,7 @@ export type Say = {
   help?: true;
 };
 
+const FIXED = { label: "แก้แล้ว อ่านอีกครั้ง", does: "read" } as const;
 const READ = { label: "อ่านคะแนนที่คัดลอก", does: "read" } as const;
 const some = (list: string[], unit = "คน") => (list.length > 4 ? `${list.slice(0, 4).join(", ")} และอีก ${list.length - 4} ${unit}` : list.join(", "));
 const has = (row: Row) => row.cells.some(({ value }) => value);
@@ -25,7 +26,12 @@ const NOTICES: Record<Notice, string> = {
   changed: "หน้า SGS เปลี่ยนไประหว่างนี้ ยังไม่ได้กรอกอะไร ตรวจแล้วกดอีกครั้ง",
   "not-all": "SGS ยังแสดงไม่ครบ ลองเปลี่ยนจำนวนต่อหน้าใน SGS เอง",
   "same-copy": "ยังเป็นคะแนนชุดเดิม ถ้าจะกรอกชุดใหม่ ให้คัดลอกจากไฟล์อีกครั้งก่อน",
+  still: "ตรวจแล้ว ยังเหมือนเดิม",
+  "not-saved": "ตรวจแล้ว ยังไม่ได้กดบันทึกใน SGS",
 };
+/** The small window closes when the teacher clicks in SGS, so its own buttons are gone by then. */
+const press = (layout: Layout, button: string) => (layout === "popup" ? "กดไอคอน SGS QuickSync อีกครั้ง" : `กด “${button}”`);
+const whoIs = ({ row, id, name }: Skipped) => `แถวที่ ${row} ${[name, id && `(${id})`].filter(Boolean).join(" ")}`.trim();
 const showRest = ({ rows, more }: Extract<Plan, { status: "ready" }>) => (more > 0 ? ({ label: `แสดงครบ ${rows.length + more} คน`, does: "show-all" } as const) : undefined);
 const SLOW: Line = { tone: "warn", text: "SGS ยังตอบช้า อย่าเพิ่งปิดหน้านี้" };
 
@@ -49,7 +55,7 @@ function sayPlan(plan: Plan, layout: Layout): Say {
         help: true,
       };
     case "no-class":
-      return { title: "เลือกวิชาและกลุ่มใน SGS ก่อน", lines: [{ text: "เมื่อรายชื่อนักเรียนขึ้นแล้ว กด “อ่านคะแนนที่คัดลอก”" }], action: READ };
+      return { title: "เลือกวิชาและกลุ่มใน SGS ก่อน", lines: [{ text: `เมื่อรายชื่อนักเรียนขึ้นแล้ว ${press(layout, READ.label)}` }], action: READ };
     case "empty":
       return { title: "คัดลอกคะแนนจากไฟล์ก่อน", lines: [{ text: "เปิด Excel หรือ Google Sheets เลือกคะแนนทั้งห้อง แล้วคัดลอก" }], action: READ, help: true };
     case "no-save-button":
@@ -61,16 +67,17 @@ function sayPlan(plan: Plan, layout: Layout): Say {
         action: { label: `แสดงครบ ${plan.total} คน`, does: "show-all" },
       };
     case "columns": {
-      const { copied, ticked, kind } = plan;
+      const { copied, ticked, kind, headings, example } = plan;
+      const found: Line = { text: headings.length ? `ในไฟล์: ${headings.join(", ")}` : `แถวแรกในไฟล์: ${example.join(", ")}` };
       const off = Math.abs(copied - ticked.length);
       if (!copied) return { title: "ไม่พบช่องคะแนนในที่คัดลอกมา", lines: [{ text: "เลือกให้ถึงช่องคะแนน แล้วคัดลอกใหม่" }], action: READ };
-      if (kind) return { title: `คัดลอกมา ${copied} ช่อง แต่หน้านี้มี ${ticked.length} ข้อ`, lines: [{ text: "คัดลอกเฉพาะคะแนนรายข้อ เริ่มจากข้อ 1" }], action: READ };
+      if (kind) return { title: `คัดลอกมา ${copied} ช่อง แต่หน้านี้มี ${ticked.length} ข้อ`, lines: [found, { text: "คัดลอกเฉพาะคะแนนรายข้อ เริ่มจากข้อ 1" }], action: READ };
       const now = ticked.length ? `ติ๊กหัวช่องใน SGS ไว้ ${ticked.length} ช่อง คือ ${ticked.join(", ")}` : "ยังไม่ได้ติ๊กหัวช่องใน SGS";
       const fix = copied > ticked.length ? "ติ๊กช่องใน SGS เพิ่ม หรือคัดลอกเฉพาะช่องที่จะกรอก" : "เอาติ๊กช่องที่ไม่ใช้ออก";
       return {
         title: copied > ticked.length ? `เลือกช่องใน SGS อีก ${off} ช่อง` : `เลือกช่องใน SGS เกินมา ${off} ช่อง`,
-        lines: [{ text: `คัดลอกมา ${copied} ช่อง แต่${now}` }, { text: `${fix} คะแนนจะลงช่องจากซ้ายไปขวา` }],
-        action: { label: "แก้แล้ว ตรวจอีกครั้ง", does: "again" },
+        lines: [{ text: `คัดลอกมา ${copied} ช่อง แต่${now}` }, found, { text: `${fix} แล้ว${press(layout, FIXED.label)}` }],
+        action: FIXED,
       };
     }
     case "rows":
@@ -82,8 +89,18 @@ function sayPlan(plan: Plan, layout: Layout): Say {
     case "wrong-class":
       return {
         title: "ไฟล์นี้ไม่ใช่ของกลุ่มที่เปิดอยู่",
-        lines: [{ tone: "err", text: "ไม่มีเลขประจำตัวในไฟล์ตรงกับหน้า SGS เลย เปิดวิชาและกลุ่มให้ตรงกับไฟล์" }],
-        action: { label: "แก้แล้ว ตรวจอีกครั้ง", does: "again" },
+        lines: [{ tone: "err", text: "ไม่มีเลขประจำตัวในไฟล์ตรงกับหน้า SGS เลย" }, { text: `เปิดกลุ่มให้ตรงกับไฟล์ หรือคัดลอกจากไฟล์ของกลุ่มนี้ แล้ว${press(layout, FIXED.label)}` }],
+        action: FIXED,
+      };
+    case "order":
+      return {
+        tone: "err",
+        title: "ลำดับในไฟล์ไม่ตรงกับ SGS",
+        lines: [
+          ...plan.wrong.slice(0, 3).map(({ no, called }): Line => ({ tone: "err", text: `เลขที่ ${no} ใน SGS ตรงกับแถวของ ${called} ในไฟล์` })),
+          { text: `${plan.wrong.length > 3 ? `และอีก ${plan.wrong.length - 3} คน ` : ""}คัดลอกเลขประจำตัวมาด้วย จะจับคู่ให้เอง หรือเรียงไฟล์ตามเลขที่ใน SGS` },
+        ],
+        action: READ,
       };
     case "duplicate":
       return { title: "มีเลขประจำตัวซ้ำในไฟล์", lines: [{ tone: "err", text: `เลขประจำตัว ${plan.id} มีมากกว่าหนึ่งแถว แก้ในไฟล์ แล้วคัดลอกใหม่` }], action: READ };
@@ -101,10 +118,11 @@ function sayPlan(plan: Plan, layout: Layout): Say {
         action: { label: "แก้แล้ว ตรวจอีกครั้ง", does: "again" },
       };
     case "bad": {
+      const unit = plan.kind ? "ข้อ" : "ช่อง";
       const lines = plan.problems.slice(0, 3).map(({ id, who, column, value, max }): Line => ({
         tone: "err",
         box: id,
-        text: max === null ? `${who} ช่อง ${column} เป็น “${value}” ซึ่งใส่เป็นคะแนนไม่ได้` : `${who} ช่อง ${column} ได้ ${value} แต่คะแนนเต็ม ${max}`,
+        text: max === null ? `${who} ${unit} ${column} เป็น “${value}” ซึ่งใส่เป็นคะแนนไม่ได้` : `${who} ${unit} ${column} ได้ ${value} แต่คะแนนเต็ม ${max}`,
       }));
       return {
         tone: "err",
@@ -115,7 +133,7 @@ function sayPlan(plan: Plan, layout: Layout): Say {
       };
     }
     case "ready": {
-      const { tasks, rows, same, extra, noId, matched } = plan;
+      const { tasks, rows, same, extra, noId, otherNames, matched } = plan;
       if (!tasks.length && plan.unsaved.length) return sayUnsaved(plan.unsaved.length, layout);
       if (!tasks.length) {
         return {
@@ -133,27 +151,28 @@ function sayPlan(plan: Plan, layout: Layout): Say {
       const replaced = rows.flatMap(({ no, cells }) => cells.filter(({ state, before }) => state === "new" && before).map((cell) => ({ no, ...cell })));
       const old = [...new Set(replaced.map(({ no }) => no))];
       const lines: Line[] = [];
-      if (extra.length) lines.push({ tone: "warn", text: `เลขประจำตัว ${some(extra)} ไม่มีในหน้า SGS จะข้าม${extra.length > 1 ? "คนเหล่านี้" : "คนนี้"}` });
+      if (extra.length) lines.push({ tone: "warn", text: `${some(extra.map(whoIs))} ไม่มีในหน้า SGS จะข้าม${extra.length > 1 ? "คนเหล่านี้" : "คนนี้"}` });
       if (!matched) lines.push({ tone: "warn", text: "ไฟล์นี้ไม่มีเลขประจำตัว จะใส่ตามลำดับแถว ตรวจสองคนนี้กับไฟล์ก่อน" });
-      if (matched && !extra.length) lines.push({ text: "จับคู่ด้วยเลขประจำตัวแล้ว" });
+      if (otherNames.length) lines.push({ tone: "warn", text: `ชื่อในไฟล์ไม่เหมือนใน SGS ที่เลขที่ ${some(otherNames)} ตรวจว่าเป็นคนเดียวกัน` });
       if (missing.length) lines.push({ tone: "warn", text: `เลขที่ ${some(missing)} ไม่อยู่ในไฟล์ ตรวจว่าพิมพ์เลขประจำตัวผิดหรือไม่` });
       if (blank.length) lines.push({ text: `เลขที่ ${some(blank)} ไม่มีคะแนน จะไม่เปลี่ยน` });
       // On the table the scores are already drawn in their columns.
       if (layout !== "table" && !plan.kind && plan.columns.length > 1 && !plan.headings.some(Boolean)) lines.push({ text: `คะแนนลงช่อง ${plan.columns.map(({ name }) => name).join(", ")} จากซ้ายไปขวา` });
-      if (noId) lines.push({ tone: "warn", text: `ข้าม ${noId} แถวในไฟล์ที่ไม่มีเลขประจำตัว` });
+      if (noId.length) lines.push({ tone: "warn", text: `ข้าม${some(noId.map(whoIs), "แถว")} เพราะไม่มีเลขประจำตัว` });
       if (replaced.length) {
         // The other layouts show the old score beside the new one in the list.
         const each = replaced.map(({ no, before, value }) => `เลขที่ ${no}: ${before} เป็น ${value}`);
         const where = layout === "table" ? some(each, "ช่อง") : `ที่เลขที่ ${some(old)}`;
-        lines.push({ tone: "warn", text: `แทนคะแนนเดิม ${replaced.length} ช่อง ${where}`, box: replaced[0].id });
+        lines.unshift({ tone: "warn", text: `แทนคะแนนเดิม ${replaced.length} ช่อง ${where}`, box: replaced[0].id });
       }
+      if (matched && !lines.some(({ tone }) => tone)) lines.unshift({ text: "จับคู่ด้วยเลขประจำตัวแล้ว" });
       return {
         tone: extra.length ? "warn" : undefined,
         place: plan.place,
         second: showRest(plan),
         title: extra.length ? `มี ${extra.length} คนในไฟล์ที่ไม่อยู่ในกลุ่มนี้` : `พร้อมกรอก ${tasks.length} ช่อง ให้ ${people} คน`,
         lines: [...lines, ...more(plan.more)],
-        action: { label: extra.length ? `กรอก ${people} คนที่ตรงกัน` : plan.kind ? "กรอกคะแนน" : "กรอกและบันทึก", does: "fill" },
+        action: { label: extra.length ? `${plan.kind ? "กรอก" : "กรอกและบันทึก"} ${people} คนที่ตรงกัน` : plan.kind ? "กรอกคะแนน" : "กรอกและบันทึก", does: "fill" },
       };
     }
   }
@@ -165,7 +184,13 @@ export function say(state: State, layout: Layout): Say {
     case "reading":
       return { title: "กำลังอ่านหน้า SGS", lines: [] };
     case "blocked":
-      return { title: "ยังอ่านหน้านี้ไม่ได้", lines: [{ text: "เปิดหน้าบันทึกคะแนนใน SGS ปิด SGS QuickSync แล้วกดไอคอนอีกครั้ง" }], help: true };
+      return { title: "ยังอ่านหน้านี้ไม่ได้", lines: [{ text: "เปิดหน้าบันทึกคะแนนใน SGS แล้วกดไอคอน SGS QuickSync" }], help: true };
+    case "next":
+      return {
+        title: "เปิดกลุ่มใหม่แล้ว",
+        lines: [{ text: `คัดลอกคะแนนของกลุ่มนี้ แล้ว${press(layout, "อ่านคะแนนชุดต่อไป")}` }],
+        action: { label: "อ่านคะแนนชุดต่อไป", does: "next" },
+      };
     case "no-clipboard":
       return {
         tone: "err",
@@ -177,7 +202,7 @@ export function say(state: State, layout: Layout): Say {
     case "showing":
       return { title: "กำลังแสดงนักเรียนให้ครบ", lines: [state.slow ? SLOW : { text: "หน้า SGS จะโหลดใหม่หนึ่งครั้ง" }] };
     case "plan": {
-      const words = sayPlan(state.plan, layout);
+      const words = { help: state.plan.status === "ready" ? undefined : (true as const), ...sayPlan(state.plan, layout) };
       return state.notice ? { ...words, lines: [{ tone: "warn", text: NOTICES[state.notice] }, ...words.lines] } : words;
     }
     case "saving":
@@ -189,8 +214,10 @@ export function say(state: State, layout: Layout): Say {
           ...(layout === "popup" ? [{ tone: "warn", text: "อย่าเพิ่งคลิกที่อื่น หน้าต่างนี้จะปิดก่อนตรวจเสร็จ" } as const] : []),
         ],
       };
-    case "filled":
-      return { ...sayUnsaved(state.plan.tasks.length, layout), place: state.plan.place };
+    case "filled": {
+      const words = { ...sayUnsaved(state.plan.tasks.length, layout), place: state.plan.place };
+      return state.notice ? { ...words, lines: [{ text: NOTICES[state.notice] }, ...words.lines] } : words;
+    }
     case "checked": {
       const { wrong, plan } = state;
       const count = plan.tasks.length;
@@ -202,16 +229,18 @@ export function say(state: State, layout: Layout): Say {
           title: same ? `บันทึกครบแล้วทั้ง ${count + same} ช่อง` : `บันทึกครบ ${count} ช่อง`,
           lines: [
             { text: "อ่านกลับจาก SGS แล้ว ตรงกับไฟล์ทุกช่องที่กรอก" },
-            ...(extra.length ? [{ tone: "warn", text: `ยังไม่ได้ใส่คะแนนของเลขประจำตัว ${some(extra)} เพราะไม่อยู่ในกลุ่มนี้` } as const] : []),
-            ...(noId ? [{ tone: "warn", text: `ยังไม่ได้ใส่คะแนน ${noId} แถวในไฟล์ที่ไม่มีเลขประจำตัว` } as const] : []),
+            ...(extra.length ? [{ tone: "warn", text: `ยังไม่ได้ใส่คะแนนของ${some(extra.map(whoIs))} เพราะไม่อยู่ในกลุ่มนี้` } as const] : []),
+            ...(noId.length ? [{ tone: "warn", text: `ยังไม่ได้ใส่คะแนนของ${some(noId.map(whoIs), "แถว")} เพราะไม่มีเลขประจำตัว` } as const] : []),
             ...more(plan.more),
-            { text: "ชุดต่อไป: เปิดกลุ่มหรือช่องใหม่ใน SGS คัดลอกคะแนน แล้วกดปุ่มนี้" },
+            { text: `ชุดต่อไป: เปิดกลุ่มหรือช่องใหม่ใน SGS คัดลอกคะแนน แล้ว${press(layout, "อ่านคะแนนชุดต่อไป")}` },
           ],
           action: { label: "อ่านคะแนนชุดต่อไป", does: "next" },
         };
       }
       const who = plan.rows.filter(({ cells }) => cells.some(({ id }) => wrong.includes(id))).map(({ no }) => no);
       const rest = count - wrong.length;
+      const unit = plan.kind ? "ข้อ" : "ช่อง";
+      const byHand = plan.rows.flatMap(({ no, cells }) => cells.filter(({ id }) => wrong.includes(id)).map(({ column, value }) => `เลขที่ ${no} ${unit} ${column} = ${value}`));
       return {
         tone: "err",
         place: plan.place,
@@ -219,7 +248,9 @@ export function say(state: State, layout: Layout): Say {
         lines: [
           { tone: "err", text: `เลขที่ ${some(who)} คะแนนใน SGS ยังไม่ตรงกับไฟล์`, box: wrong[0] },
           ...(rest ? [{ text: `อีก ${rest} ช่องบันทึกแล้ว` }] : []),
+          ...(plan.retry ? [{ text: `ลองอีกครั้งแล้วยังไม่ได้ พิมพ์ใน SGS เอง: ${some(byHand, "ช่อง")}` }] : []),
         ],
+        help: true,
         action: { label: plan.kind ? `กรอก ${wrong.length} ช่องที่เหลือ` : `บันทึก ${wrong.length} ช่องที่เหลือ`, does: "fill" },
       };
     }
@@ -235,6 +266,7 @@ export function say(state: State, layout: Layout): Say {
                 : "โหลดหน้า SGS ใหม่ แล้วกดตรวจอีกครั้ง กรอกซ้ำได้ ไม่เสียหาย",
           },
         ],
+        help: true,
         action: { label: "ตรวจอีกครั้ง", does: "again" },
       };
   }

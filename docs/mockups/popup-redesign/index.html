@@ -1,0 +1,1224 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SGS QuickSync แบบใหม่</title>
+    <meta name="claude:search" content="Mockup board with three layouts for a Chrome extension that pastes a class of scores into a school grade page: a side panel, marks drawn on the page itself, and a small popup. Each has five clickable states on a zoomable canvas, with made-up students.">
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5f5f7;
+        --card: #fff;
+        --ink: #1d1d1f;
+        --sub: #63636a;
+        --line: rgba(0,0,0,.08);
+        --indigo: #4f46e5;
+        --deep: #4338ca;
+        --soft: #eef2ff;
+        --field: #c7d2fe;
+        --ring: #8b5cf6;
+        --amber: #92400e;
+        --rose: #be123c;
+        --green: #047857;
+        --ease: cubic-bezier(.25,1,.5,1);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        min-width: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        font:
+          400 14px/1.5 Inter,
+          Prompt,
+          sans-serif;
+        color: var(--ink);
+        background: #e4e4e9;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+        caret-color: var(--indigo);
+      }
+      ::selection {
+        background: #ddd6fe;
+      }
+      button,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        border: 0;
+        background: none;
+        padding: 0;
+        cursor: pointer;
+        text-align: inherit;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+      svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      :focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+      }
+
+      /* Board: a canvas like Figma. Screens sit at real size, the canvas moves and zooms. */
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+      .top {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        height: 60px;
+        padding: 0 16px;
+        background: #fff;
+        box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
+      }
+      .top h1 {
+        font-size: 16px;
+        font-weight: 800;
+        line-height: 1.4;
+        white-space: nowrap;
+      }
+      .top p {
+        flex: 1;
+        font-size: 13px;
+        color: #55555c;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .mb {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        flex: none;
+      }
+      .mb:hover,
+      .mb[aria-expanded="true"] {
+        background: #ededf0;
+      }
+      .seg {
+        display: flex;
+        flex: none;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 13px;
+        background: #ededf0;
+      }
+      .seg button {
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 44px;
+        border-radius: 10px;
+        color: #55555c;
+      }
+      .seg [aria-pressed="true"] {
+        background: #fff;
+        color: var(--pri, #4f46e5);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+      }
+      .list {
+        position: fixed;
+        z-index: 15;
+        top: 60px;
+        bottom: 0;
+        left: 0;
+        width: 248px;
+        padding: 16px 10px;
+        overflow-y: auto;
+        background: #fff;
+        box-shadow: 1px 0 0 rgba(0, 0, 0, 0.1);
+        visibility: hidden;
+        transform: translateX(-100%);
+        transition:
+          transform 0.25s var(--ease),
+          visibility 0.25s;
+      }
+      .open .list {
+        visibility: visible;
+        transform: none;
+      }
+      .list > b {
+        display: block;
+        padding: 4px 10px 6px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #55555c;
+      }
+      .list ul {
+        margin-bottom: 16px;
+      }
+      .list button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 40px;
+        padding: 4px 10px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.4;
+      }
+      .list button:hover {
+        background: var(--bg);
+      }
+      .list small {
+        margin-left: auto;
+        font-size: 13px;
+        font-weight: 500;
+        color: #63636a;
+      }
+      .cnv {
+        position: fixed;
+        inset: 60px 0 0;
+        overflow: hidden;
+        touch-action: none;
+        cursor: grab;
+        user-select: none;
+        -webkit-user-select: none;
+        background: #e4e4e9 radial-gradient(circle, rgba(0, 0, 0, 0.09) 1px, transparent 1.2px) 0 0/24px 24px;
+      }
+      .open .cnv {
+        left: 248px;
+      }
+      .cnv.moving,
+      .cnv.moving * {
+        cursor: grabbing !important;
+      }
+      .cnv.grabby,
+      .cnv.grabby * {
+        cursor: grab !important;
+      }
+      .cnv input,
+      .cnv textarea {
+        user-select: text;
+        -webkit-user-select: text;
+      }
+      #board {
+        position: absolute;
+        top: 0;
+        left: 0;
+        display: flex;
+        align-items: flex-start;
+        gap: 320px;
+        width: max-content;
+        padding: 80px;
+        transform-origin: 0 0;
+      }
+      .lane > h1 {
+        height: 380px;
+        display: flex;
+        align-items: flex-end;
+        padding-bottom: 40px;
+        font-weight: 800;
+        line-height: 1.3;
+        white-space: nowrap;
+      }
+      .sec {
+        width: max-content;
+        margin-bottom: 160px;
+        padding: 0 70px 70px;
+        border-radius: 40px;
+        background: rgba(255, 255, 255, 0.42);
+        box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.05);
+      }
+      .sh {
+        height: 300px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        width: 0;
+        white-space: nowrap;
+      }
+      .part {
+        font-weight: 800;
+        line-height: 1.35;
+      }
+      .why {
+        color: #55555c;
+        line-height: 1.5;
+      }
+      .far .why {
+        display: none;
+      }
+      .choose {
+        background: #ffe9a8;
+        box-shadow: inset 0 0 0 8px #f5b301;
+      }
+      .isnew {
+        background: #cdf3e1;
+        box-shadow: inset 0 0 0 8px #10b981;
+      }
+      .part i {
+        padding: 0 0.5em;
+        margin-right: 0.4em;
+        border-radius: 1em;
+        background: #1d1d1f;
+        color: #fff;
+        font-style: normal;
+      }
+      .isnew .part i {
+        background: #047857;
+      }
+      .list .choose,
+      .list .isnew {
+        box-shadow: none;
+      }
+      .cap .mk,
+      .list .mk {
+        flex: none;
+        padding: 0 0.6em;
+        border-radius: 1em;
+        background: #047857;
+        color: #fff;
+        font-style: normal;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .list .mk {
+        margin-left: auto;
+        font-size: 12px;
+      }
+      .list .choose .mk {
+        background: #1d1d1f;
+      }
+      .list .mk + small {
+        margin-left: 0;
+      }
+      section:has(> .cap .mk) .frame {
+        outline: 8px solid #10b981;
+        outline-offset: 6px;
+      }
+      .shot {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      /* One group per device on show, side by side. The one being viewed is lit. */
+      .devs {
+        display: flex;
+        align-items: flex-start;
+        gap: 120px;
+      }
+      .dv {
+        width: max-content;
+        padding: 40px 60px 60px;
+        border-radius: 40px;
+        background: rgba(255, 255, 255, 0.6);
+      }
+      .dv[hidden] {
+        display: none;
+      }
+      .dv.now {
+        background: #e4e7ff;
+        box-shadow: 0 0 0 calc(3px / var(--z, 1)) #4f46e5;
+      }
+      .dtag {
+        position: absolute;
+        z-index: 6;
+        top: 0;
+        left: 0;
+        padding: 5px 12px;
+        border-radius: 10px;
+        background: #fff;
+        color: #55555c;
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.5;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      .dtag.now {
+        background: #4f46e5;
+        color: #fff;
+        box-shadow: none;
+      }
+      .dtag.side {
+        padding: 12px 2px;
+        writing-mode: vertical-rl;
+        font-size: 13px;
+      }
+      .dtag[hidden] {
+        display: none;
+      }
+      .stage {
+        display: flex;
+        gap: 70px;
+      }
+      .stage:has(.optr) {
+        flex-direction: column;
+        gap: 50px;
+      }
+      .optr {
+        display: flex;
+        gap: 70px;
+      }
+      .cap {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        width: 0;
+        min-width: 100%;
+        height: 130px;
+        padding: 0 8px 14px;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+      .cap b {
+        flex: none;
+        padding: 0 0.5em;
+        border-radius: 0.5em;
+        background: #1d1d1f;
+        color: #fff;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .cap span {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .cap button {
+        flex: none;
+        padding: 0 6px;
+        line-height: inherit;
+        font-size: inherit;
+        font-weight: 600;
+        color: var(--deep);
+        white-space: nowrap;
+      }
+      .far .cap button {
+        display: none;
+      }
+      /* Zoomed out, a phone's label is too narrow for both: the device goes above, so the number stays readable */
+      .far [data-d="390"] .cap {
+        flex-wrap: wrap;
+        align-content: flex-end;
+        gap: 0 12px;
+      }
+      .far [data-d="390"] .cap b,
+      .far [data-d="390"] .cap .mk {
+        font-size: 0.7em;
+      }
+      .far [data-d="390"] .cap span {
+        flex: 0 0 100%;
+      }
+      .frame {
+        position: relative;
+        border-radius: 24px;
+        overflow: hidden;
+        background: var(--bg);
+        container-type: inline-size;
+        contain: strict;
+        cursor: default;
+        box-shadow:
+          0 0 0 1px rgba(0, 0, 0, 0.1),
+          0 20px 48px -16px rgba(20, 20, 40, 0.3);
+      }
+      .far .frame {
+        cursor: zoom-in;
+      }
+      .chosen .frame {
+        outline: 4px solid var(--indigo);
+        outline-offset: 4px;
+      }
+      .zm {
+        position: fixed;
+        right: 16px;
+        bottom: calc(16px + env(safe-area-inset-bottom));
+        z-index: 15;
+        display: flex;
+        padding: 4px;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow:
+          0 0 0 1px rgba(0, 0, 0, 0.08),
+          0 8px 24px -8px rgba(0, 0, 0, 0.3);
+      }
+      .zm button {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0 10px;
+        border-radius: 10px;
+        text-align: center;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .zm button:hover {
+        background: var(--bg);
+      }
+      #pct {
+        min-width: 60px;
+      }
+      @media (max-width: 1100px) {
+        .top p {
+          display: none;
+        }
+        .seg {
+          margin-left: auto;
+        }
+      }
+      @media (max-width: 899px) {
+        .open .cnv {
+          left: 0;
+        }
+        .list {
+          box-shadow: 0 0 40px rgba(0, 0, 0, 0.25);
+        }
+      }
+      @media (max-width: 700px) {
+        .top {
+          gap: 8px;
+          padding: 0 8px;
+        }
+        .top h1 {
+          display: none;
+        }
+      }
+
+      /* ---- SCREENS: your CSS. Screens size with @container, never @media: the frame is the device. ---- */
+      .app{position:relative;display:flex;flex-direction:column;height:100%}
+      .say p{text-wrap:pretty}
+      .br{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;background:#dfe1e6;flex:none}
+      .br span{flex:1;height:34px;display:flex;align-items:center;padding:0 16px;border-radius:17px;background:#fff;color:#55555c;font-size:14px}
+      .br b{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#9333ea;color:#fff}
+      .br svg,.hd svg{width:20px;height:20px}
+      .body{position:relative;flex:1;display:flex;min-height:0}
+      .sgs{flex:1;overflow:hidden;background:#fff;color:#223;font-size:13px}
+      .sgs h3{padding:10px 20px;background:#0f7f86;color:#fff;font-size:15px;font-weight:600}
+      .sgs p{padding:8px 20px;color:#444}
+      .sgs table{width:calc(100% - 40px);margin:0 20px;border-collapse:collapse;table-layout:fixed}
+      .sgs th{background:#d6efef;font-weight:600;text-align:left;padding:4px 8px;height:34px}
+      .sgs td{height:25px;padding:0 8px;border-bottom:1px solid #e3e6ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .sgs .in{vertical-align:middle;display:inline-grid;place-items:center;width:52px;height:20px;border:1px solid #9aa3ad;background:#fff;font-variant-numeric:tabular-nums}
+      .sgs .off{background:#eceef0;border-color:#cfd4d9}
+      .sgs .new{background:var(--soft);border:2px solid var(--indigo);color:var(--deep);font-weight:700}
+      .sgs .ok{background:#ecfdf5;border:2px solid #059669;color:var(--green);font-weight:700}
+      .sgs .no{background:#fff1f2;border:2px solid #e11d48;color:var(--rose);font-weight:700}
+      .sgs s{text-decoration:none;margin-left:6px;color:#55555c}
+      .sgs tr.hot td{background:#fff1f2}
+      .sgs td em{margin-left:8px;font-style:normal;font-weight:700;color:var(--rose)}
+      .ui{display:flex;flex-direction:column;background:#f5f5f7 radial-gradient(120% 220px at 0 0,#c7d2fe99,transparent) no-repeat;background-image:radial-gradient(90% 200px at 0 0,#c7d2feb0,transparent),radial-gradient(90% 200px at 100% 0,#f5d0feb0,transparent)}
+      .side{width:408px;flex:none;box-shadow:-1px 0 0 rgba(0,0,0,.14)}
+      .popw{position:absolute;right:20px;top:6px;width:400px;height:592px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.1),0 24px 60px -12px rgba(20,20,40,.45)}
+      .hd{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
+      .hd>b{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#9333ea;color:#fff}
+      .hd div{flex:1}.hd strong{display:block;font-size:16px;font-weight:800;line-height:1.35}.hd small{font-size:13px;color:#475569}
+      .say{padding:4px 16px 12px}
+      .say h2{font-size:20px;font-weight:800;line-height:1.4}
+      .say p{font-size:14px;color:#334155}
+      .say .warn{color:var(--amber);font-weight:600}
+      .say .err{color:var(--rose);font-weight:600}
+      .cardt{flex:1;margin:0 16px;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:16px}
+      .cardt table{width:100%;border-collapse:collapse;font-size:14px}
+      .cardt th{position:sticky;top:0;z-index:1;background:#fafafb;padding:8px 6px;font-size:13px;font-weight:600;color:#55555c;text-align:right;box-shadow:0 1px 0 var(--line)}
+      .cardt th small{display:block;font-size:12px;font-weight:500}
+      .cardt td{padding:0 6px;height:40px;border-top:1px solid rgba(0,0,0,.05);text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+      .cardt th:first-child,.cardt td:first-child{padding-left:14px;text-align:left}
+      .cardt th:nth-child(2),.cardt td:nth-child(2){text-align:left}
+      .cardt th:last-child,.cardt td:last-child{padding-right:14px}
+      .cardt td:nth-child(2){font-weight:500;line-height:1.3}
+      .cardt td small{display:block;font-size:12px;color:#63636a;font-weight:500}
+      .cardt s{margin-right:6px;font-weight:500;color:#63636a}
+      .cardt .hot td{background:#fff1f2}.cardt .hot .x{color:var(--rose)}
+      .cardt .na{color:#63636a;font-weight:500}
+      .cardt .tick{display:inline-block;vertical-align:-3px;margin-left:4px;width:16px;height:16px;color:#059669;stroke-width:2.6}
+      .ft{padding:12px 16px 16px;display:grid;gap:10px}
+      .main{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;background:var(--indigo);color:#fff;font-size:16px;font-weight:700;box-shadow:0 4px 10px -2px rgba(79,70,229,.3)}
+      .main:hover{background:var(--deep)}
+      .main:disabled{background:#d9dae0;color:#5b5b63;box-shadow:none;cursor:not-allowed}
+      .out{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;background:#fff;border:1px solid rgba(0,0,0,.14);font-weight:700}
+      .out:hover{background:#f5f5f7}
+      .ck{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;font-size:14px}
+      .ck i{width:22px;height:22px;flex:none;border-radius:6px;border:2px solid #8b8b95;background:#fff;display:grid;place-items:center;color:#fff}
+      .ck[aria-checked=true] i{background:var(--indigo);border-color:var(--indigo)}.ck svg{width:14px;height:14px;stroke-width:3.4}
+      .spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
+      .link{font-size:14px;font-weight:600;color:var(--deep);text-align:center;min-height:32px}
+      .bar{position:absolute;left:20px;right:20px;bottom:16px;display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.1),0 16px 44px -10px rgba(20,20,40,.45)}
+      .bar .hd{padding:0;flex:none;width:176px}.bar .say{flex:1;padding:0}.bar .say h2{font-size:18px}
+      .bar .ck{flex:none}
+      /* ---- end SCREENS CSS ---- */
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <button type="button" id="mb" class="mb" aria-expanded="true" aria-controls="list" aria-label="รายการหน้าจอ">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+      </button>
+      <h1>SGS QuickSync แบบใหม่</h1>
+      <p>ลากเพื่อเลื่อน บีบนิ้วหรือ Ctrl + ล้อเมาส์เพื่อซูม แตะจอเพื่อเข้าไปใช้งาน</p>
+      <div class="seg" role="group" data-multi aria-label="แสดงหรือซ่อนขนาดจอ เลือกได้หลายขนาด">
+        <button type="button" hidden data-w="390" aria-label="มือถือ" title="มือถือ">
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="7.5" y="4" width="9" height="16" rx="2" />
+            <path d="M11 17.2h2" />
+          </svg></button
+        ><button type="button" hidden data-w="834" aria-label="iPad แนวตั้ง" title="iPad แนวตั้ง">
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="5" y="2.5" width="14" height="19" rx="2" />
+            <path d="M10.5 18.7h3" />
+          </svg></button
+        ><button type="button" hidden data-w="1194" aria-label="iPad แนวนอน" title="iPad แนวนอน">
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="2.5" y="5" width="19" height="14" rx="2" />
+            <path d="M10.5 16.2h3" />
+          </svg></button
+        ><button type="button" data-w="1440" aria-label="คอม" title="คอม">
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="1.5" y="3" width="21" height="14" rx="2" />
+            <path d="M12 17v4M7.5 21h9" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <nav id="list" class="list" aria-label="หน้าจอทั้งหมด"></nav>
+    <main id="view" class="cnv"><div id="board"></div></main>
+    <div class="zm" role="group" aria-label="ซูม">
+      <button type="button" data-z="out" aria-label="ซูมออก">−</button
+      ><button type="button" data-z="1" id="pct" aria-label="ซูมเป็น 100%">100%</button
+      ><button type="button" data-z="in" aria-label="ซูมเข้า">+</button><button type="button" data-z="fit">เห็นทั้งหมด</button>
+    </div>
+    <script>
+      {
+        /* ---- SCREENS: your content ---- */
+        const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+        const base = () => ({ scr: "a", st: "ready", ok: false });
+        const zap = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>';
+        const tick = '<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
+        const spin = '<svg class="spin" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6-8.5"/></svg>';
+        const NAMES = "กานต์ ขวัญ คีตา จอม ฉัตร ชาลี ซัน ณิชา ดาว ต้นน้ำ ทิวา ธาร นที บัว ปลาย ผิง ฝน พีท ฟ้า ภูมิ มะลิ ยิ้ม รุ้ง ลม วิน".split(" ");
+        /* Made-up class. เลขที่ 5 has no score, เลขที่ 3 already has one in SGS, เลขที่ 8 is over the full score when st is "bad". */
+        const rows = (s) => NAMES.map((n, i) => ({ no: i + 1, id: 90001 + i, n: n + " ตัวอย่าง", old: i == 2 ? 12 : "", a: i == 4 ? "" : i == 7 && s.st == "bad" ? 27 : 14 + ((i * 7) % 12), b: i == 4 ? "" : 9 + ((i * 5) % 12), bad: i == 7 && s.st == "bad" }));
+        const hd = `<div class="hd"><b>${zap}</b><div><strong>SGS QuickSync</strong><small>โดย Math Now</small></div></div>`;
+        const SAY = {
+          ready: ["พร้อมกรอก 48 ช่อง ให้ 24 คน", "<p>จับคู่ด้วยเลขประจำตัวแล้ว เลขที่ 5 ไม่มีคะแนน จะไม่เปลี่ยน</p><p class='warn'>แทนคะแนนเดิม 1 ช่อง ที่เลขที่ 3</p>"],
+          noid: ["พร้อมกรอก 48 ช่อง ให้ 24 คน", "<p class='warn'>ไฟล์นี้ไม่มีเลขประจำตัว จะใส่ตามลำดับแถว ตรวจคนแรกและคนสุดท้ายกับไฟล์ก่อน</p><p>แทนคะแนนเดิม 1 ช่อง ที่เลขที่ 3</p>"],
+          bad: ["ยังไม่ได้กรอก มี 1 ช่องต้องแก้", "<p class='err'>เลขที่ 8 ช่อง 1 ได้ 27 แต่คะแนนเต็ม 25 แก้ในไฟล์ แล้วคัดลอกใหม่</p>"],
+          saving: ["กำลังบันทึก 48 ช่อง", "<p>หน้า SGS จะโหลดใหม่หนึ่งครั้ง แล้วเราจะตรวจทุกช่องให้</p>"],
+          done: ["บันทึกครบ 48 ช่อง", "<p>อ่านกลับจาก SGS แล้ว ตรงกับไฟล์ทุกช่อง</p>"],
+        };
+        const say = (s) => `<div class="say" role="status"><h2>${SAY[s.st][0]}</h2>${SAY[s.st][1]}</div>`;
+        const check = (s) => s.st == "noid" ? `<button type="button" class="ck" role="checkbox" aria-checked="${s.ok}" data-a="ok"><i>${s.ok ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>' : ""}</i>ลำดับในไฟล์ตรงกับ SGS</button>` : "";
+        const go = (s) =>
+          s.st == "bad" ? '<button type="button" class="main" data-a="to" data-v="ready">อ่านคะแนนที่คัดลอกใหม่</button>'
+          : s.st == "saving" ? `<button type="button" class="main" disabled>${spin}กำลังบันทึก</button>`
+          : s.st == "done" ? '<button type="button" class="main" data-a="to" data-v="ready">วางคะแนนชุดต่อไป</button>'
+          : `<button type="button" class="main" data-a="save" ${s.st == "noid" && !s.ok ? "disabled" : ""}>กรอกและบันทึก</button>`;
+        const ft = (s) => `<div class="ft">${check(s)}${go(s)}</div>`;
+        /* The student list in the panel and in the popup */
+        const roster = (s) => `<div class="cardt" data-keep="r"><table><thead><tr><th>เลขที่</th><th>นักเรียน</th><th>ช่อง 1<small>เต็ม 25</small></th><th>กลางภาค<small>เต็ม 20</small></th></tr></thead><tbody>${[...rows(s)].sort((x, y) => y.bad - x.bad).map((r) => {
+          const k = s.st == "done" ? tick : "";
+          return `<tr class="${r.bad ? "hot" : ""}"><td>${r.no}</td><td>${r.n}<small>${s.st == "noid" ? "แถวที่ " + r.no + " ในไฟล์" : r.id}</small></td>${r.a === "" ? '<td colspan="2" class="na">ไม่มีคะแนน</td>' : `<td class="${r.bad ? "x" : ""}">${r.old && s.st != "done" ? `<s>${r.old}</s>` : ""}${r.a}${k}</td><td>${r.b}${k}</td>`}</tr>`;
+        }).join("")}</tbody></table></div>`;
+        /* A plain stand-in for the SGS page. "on" draws the new scores in its own boxes. */
+        const sgs = (s, on) => {
+          const full = s.st == "done" || s.st == "saving";
+          const cell = (r, v, old, bad) => {
+            const shown = full || on ? v : old;
+            const c = v === "" ? "" : s.st == "done" ? (on ? "ok" : "") : on ? (bad ? "no" : "new") : "";
+            return `<span class="in ${c}">${shown}</span>${on && old && !full ? `<s>เดิม ${old}</s>` : ""}`;
+          };
+          return `<div class="sgs"><h3>หน้า SGS จำลอง ข้อมูลสมมติ</h3><p>บันทึกผลการเรียน ตลอดภาคเรียน · ค31101 คณิตศาสตร์ตัวอย่าง · กลุ่ม 1 · 25 รายการ</p><table><colgroup><col style="width:62px"><col style="width:110px"><col><col style="width:150px"><col style="width:120px"><col style="width:110px"></colgroup><thead><tr><th>เลขที่</th><th>เลขประจำตัว</th><th>ชื่อ-นามสกุล</th><th>1 (25)</th><th>กลางภาค (20)</th><th>ปลายภาค (20)</th></tr></thead><tbody>${rows(s).map((r) => `<tr class="${on && r.bad ? "hot" : ""}"><td>${r.no}</td><td>${r.id}</td><td>${r.n}${on && r.bad ? "<em>เกินคะแนนเต็ม 25</em>" : ""}</td><td>${cell(r, r.a, r.old, r.bad)}</td><td>${cell(r, r.b, "", false)}</td><td><span class="in off"></span></td></tr>`).join("")}</tbody></table></div>`;
+        };
+        const br = `<div class="br"><span>หน้า SGS (จำลอง)</span><b title="SGS QuickSync">${zap}</b></div>`;
+        const V = {
+          a: (s) => `${br}<div class="body">${sgs(s)}<aside class="ui side">${hd}${say(s)}${roster(s)}${ft(s)}</aside></div>`,
+          b: (s) => `${br}<div class="body">${sgs(s, true)}<div class="bar">${hd}${say(s)}${check(s)}${go(s)}</div></div>`,
+          c: (s) => `${br}<div class="body">${sgs(s)}<div class="ui popw">${hd}${say(s)}${roster(s)}${ft(s)}</div></div>`,
+        };
+        const pops = () => "";
+        const A = {
+          to: (s, v) => { s.st = v; s.ok = false; },
+          ok: (s) => { s.ok = !s.ok; },
+          save: (s) => {
+            s.st = "saving";
+            setTimeout(() => {
+              const f = frames.find((f) => f.s === s);
+              if (f && f.on && s.st == "saving") { s.st = "done"; draw(f); }
+            }, 1800);
+          },
+        };
+        const five = (k) => [["ตรวจก่อนกรอก", "ready"], ["ไฟล์ไม่มีเลขประจำตัว", "noid"], ["คะแนนเกินเต็ม", "bad"], ["กำลังบันทึก", "saving"], ["บันทึกครบ", "done"]].map(([t, st], i) => [`${k}${i + 1} ${t}`, { scr: k.toLowerCase(), st }]);
+        const S = [["เลือกแบบ", [["หน้าต่างส่วนเสริม", "A แผงข้าง (แนะนำ) · B บนตาราง SGS · C หน้าต่างเล็ก · กดปุ่มในจอได้", [...five("A"), ...five("B"), ...five("C")], 1]]]];
+        /* ---- end SCREENS content ---- */
+
+        /* ---- CANVAS: leave as is ---- */
+        let id = 0;
+        const fresh = (p) => ({ ...base(), ...structuredClone(p), id: "f" + id++ });
+        /* Redraw one frame, keeping focus, caret and scroll */
+        function draw(f) {
+          W = f.d;
+          const el = f.el,
+            a = el.contains(document.activeElement) && document.activeElement,
+            key = a && [a.dataset.in, a.dataset.a, a.dataset.v, a.selectionStart],
+            keep = {};
+          if (f.s.img) {
+            el.innerHTML = `<img class="shot" src="shots/${W}-${f.s.img}.webp" alt="${esc(f.box.getAttribute("aria-label"))}" draggable="false">`;
+            return;
+          }
+          el.querySelectorAll("[data-keep]").forEach((q) => (keep[q.dataset.keep] = [q.scrollTop, q.scrollLeft]));
+          el.innerHTML = `<div class="app">${V[f.s.scr](f.s)}${pops(f.s)}</div>`;
+          el.querySelectorAll("[data-keep]").forEach((q) => {
+            const k = keep[q.dataset.keep];
+            if (k) [q.scrollTop, q.scrollLeft] = k;
+          });
+          if (key) {
+            const t = [...el.querySelectorAll("[data-in],[data-a]")].find(
+              (q) => q.dataset.in == key[0] && q.dataset.a == key[1] && q.dataset.v == key[2]
+            );
+            if (t) {
+              t.focus({ preventScroll: true });
+              if (key[3] != null && t.setSelectionRange) t.setSelectionRange(key[3], key[3]);
+            }
+          }
+        }
+        const act = (f, a, v) => {
+          A[a](f.s, v);
+          draw(f);
+        };
+        /* Canvas: every screen at real size on one surface. Drag or scroll to move, pinch or Ctrl + scroll to zoom. */
+        const view = document.getElementById("view"),
+          board = document.getElementById("board"),
+          list = document.getElementById("list"),
+          frames = [];
+        /* Each device has its own copy of every screen. DEV holds the devices on show; W is the one being drawn or used. */
+        const DN = { 390: "มือถือ", 834: "iPad แนวตั้ง", 1194: "iPad", 1440: "คอม" },
+          HS = { 390: 844, 834: 1194, 1194: 834, 1440: 900 },
+          DS = [390, 834, 1194, 1440],
+          DEV = new Set([1440]);
+        let W = 1440,
+          X = 0,
+          Y = 0,
+          Z = 0.1,
+          on = null;
+        const lab = document.styleSheets[document.styleSheets.length - 1],
+          rule = (t) => {
+            lab.insertRule(t, lab.cssRules.length);
+            return lab.cssRules[lab.cssRules.length - 1].style;
+          },
+          rc = rule(".cap{font-size:14px}"),
+          rp = rule(".part{font-size:30px}"),
+          rw = rule(".why{font-size:16px}"),
+          rl = rule(".lane>h1{font-size:60px}"),
+          rd = rule(".dv{padding-left:84px}");
+        /* A choice: one row per option letter (A1 A2 A3), the options going down. Everything else is one row. */
+        const MARK = ["", "รอเลือก", "ใหม่", "แก้แล้ว"];
+        const mk = (t) => (t ? `<i class="mk">${t}</i>` : "");
+        const put = (stage, box, cap, pick) => {
+          const k = pick == 1 && (/^(?:แบบ )?([A-Z])\d* /.exec(cap) || [])[1];
+          if (!k) return stage.append(box);
+          let row = stage.querySelector(`[data-opt=${k}]`);
+          if (!row) {
+            row = document.createElement("div");
+            row.className = "optr";
+            row.dataset.opt = k;
+            stage.append(row);
+          }
+          row.append(box);
+        };
+        S.forEach(([lname, secs]) => {
+          const lane = document.createElement("div");
+          lane.className = "lane";
+          lane.innerHTML = `<h1>${lname}</h1>`;
+          board.append(lane);
+          list.insertAdjacentHTML("beforeend", `<b>${lname}</b>`);
+          const ul = document.createElement("ul");
+          list.append(ul);
+          for (const [name, why, screens, pick] of secs) {
+            const sec = document.createElement("div");
+            const tag = ["", "choose", "isnew", "isnew"][pick || 0];
+            sec.className = "sec " + tag;
+            sec.innerHTML = `<div class="sh"><h2 class="part">${pick ? `<i>${MARK[pick]}</i>` : ""}${name}</h2><p class="why">${why}</p></div><div class="devs">${DS.map((d) => `<div class="dv" data-d="${d}" hidden></div>`).join("")}</div>`;
+            lane.append(sec);
+            const li = document.createElement("li");
+            /* In the list too: "ใหม่" for the section, or how many of its screens are marked */
+            const some = [2, 3].flatMap((m) => {
+              const n = screens.filter((s) => s[2] == m).length;
+              return n ? `${MARK[m]} ${n}` : [];
+            });
+            li.innerHTML = `<button type="button" class="${tag}">${name}${mk(pick ? MARK[pick] : some.join(" · "))}<small>${screens.length}</small></button>`;
+            ul.append(li);
+            sec.count = () => (li.querySelector("small").textContent = screens.filter(([, p]) => !p.phone || DEV.has(390)).length);
+            li.firstChild.onclick = () => {
+              pickF(null);
+              fit(sec);
+              if (innerWidth < 900) menu(false);
+            };
+            /* One device's copy of the section, made the first time that device is shown */
+            sec.mk = (dv) => {
+              const d = +dv.dataset.d,
+                stage = (dv.stage = document.createElement("div"));
+              stage.className = "stage";
+              for (const [k, [cap, p, mark]] of screens.entries()) {
+                if (p.phone && d != 390) continue;
+                const box = document.createElement("section");
+                box.setAttribute("aria-label", `${DN[d]} · ${cap}`);
+                box.innerHTML = `<div class="cap"><b>${DN[d]}</b>${mk(mark && MARK[mark])}<span>${cap}</span><button type="button" ${p.img ? "hidden" : ""}>เริ่มใหม่</button></div><div class="frame"></div>`;
+                put(stage, box, cap, pick);
+                const f = { el: box.querySelector(".frame"), box, sec, d, k, on: false, s: fresh(p) };
+                frames.push(f);
+                box.addEventListener("pointerdown", () => (W = d), true);
+                box.querySelector(".cap button").onclick = () => {
+                  f.s = fresh(p);
+                  draw(f);
+                };
+                f.el.addEventListener("click", (e) => {
+                  const b = e.target.closest("[data-a]");
+                  if (b && !b.disabled) act(f, b.dataset.a, b.dataset.v);
+                });
+                f.el.addEventListener("input", (e) => {
+                  const d = e.target.dataset;
+                  if (!d.in) return;
+                  f.s[d.in] = e.target.value;
+                  if (d.re) draw(f);
+                });
+                f.el.addEventListener("keydown", (e) => {
+                  if (e.key == "Escape" && f.s.pop) {
+                    f.s.pop = "";
+                    draw(f);
+                  }
+                });
+              }
+            };
+          }
+        });
+        /* Draw the devices on show and take the others off the page; their screens keep their state */
+        function size() {
+          for (const sec of board.querySelectorAll(".sec")) {
+            sec.count();
+            for (const dv of sec.lastChild.children) {
+              const on = DEV.has(+dv.dataset.d);
+              if (on && !dv.stage) sec.mk(dv);
+              /* Only on a change: a screen put back on the page starts again */
+              if (on == !dv.firstChild) dv.replaceChildren(...(on ? [dv.stage] : []));
+              dv.hidden = !dv.querySelector(".frame");
+            }
+          }
+          for (const f of frames) {
+            const now = DEV.has(f.d);
+            if (now == f.on) continue;
+            f.on = now;
+            if (!now) f.el.replaceChildren();
+            else {
+              f.el.style.width = f.d + "px";
+              f.el.style.height = HS[f.d] + "px";
+              draw(f);
+            }
+          }
+          document.querySelectorAll(".seg button").forEach((b) => b.setAttribute("aria-pressed", DEV.has(+b.dataset.w)));
+          where();
+        }
+        /* Device names stay beside their group and inside the canvas. The device being viewed is lit: the opened screen's,
+   or else the group nearest the middle. */
+        let whereQ = 0;
+        const tags = document.createElement("div");
+        tags.setAttribute("aria-hidden", "true");
+        view.append(tags);
+        const at = (e) => {
+          const q = e.getBoundingClientRect(),
+            v = view.getBoundingClientRect();
+          return { l: q.left - v.left, r: q.right - v.left, t: q.top - v.top, b: q.bottom - v.top };
+        };
+        function where() {
+          whereQ ||= requestAnimationFrame(() => {
+            whereQ = 0;
+            const vw = view.clientWidth,
+              vh = view.clientHeight,
+              gs = [...board.querySelectorAll(".dv:not([hidden])")].filter((e) => e.offsetWidth).map((e) => ({ e, q: at(e) })),
+              o = on && at(on.box),
+              seen = o && o.r > 0 && o.l < vw && o.b > 0 && o.t < vh,
+              far = ({ q }) => Math.hypot(Math.max(q.l - vw / 2, 0, vw / 2 - q.r), Math.max(q.t - vh / 2, 0, vh / 2 - q.b)),
+              cur = (seen && gs.find((g) => g.e.contains(on.box))) || gs.reduce((a, g) => (a && far(a) <= far(g) ? a : g), null);
+            while (tags.children.length < gs.length) tags.append(document.createElement("div"));
+            [...tags.children].forEach((n, i) => {
+              const g = gs[i],
+                now = g == cur;
+              n.hidden = !g || g.q.b - g.q.t < 40 || g.q.r < (now ? 0 : 60) || g.q.l > vw || g.q.b < 0 || g.q.t > vh;
+              if (!g) return;
+              g.e.classList.toggle("now", now);
+              if (n.hidden) return;
+              n.className = "dtag" + (now ? " now" : "");
+              n.textContent = DN[g.e.dataset.d];
+              const w = n.offsetWidth,
+                h = n.offsetHeight;
+              let x = Math.max(Math.min(Math.max(g.q.l + 8, 8), g.q.r - w - 8), g.q.l, now ? 8 : -1e9),
+                y = Math.max(Math.min(Math.max(g.q.t + 8, 8), g.q.b - h - 8), g.q.t);
+              /* Never over the opened screen: down its left side if there is room, or above it */
+              if (now && seen && o.l < x + w + 4 && o.r > x) {
+                const side = o.l >= 34;
+                n.classList.toggle("side", side);
+                x = side ? o.l - 32 : Math.max(8, o.l);
+                y = Math.max(8, side ? o.t + 8 : o.t - h - 6);
+              }
+              n.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+            });
+          });
+        }
+        let labZ;
+        function paint() {
+          board.style.transform = `translate(${X}px,${Y}px) scale(${Z})`;
+          view.style.backgroundPosition = `${X}px ${Y}px`;
+          where();
+          if (labZ == Z) return;
+          labZ = Z;
+          board.style.setProperty("--z", Z);
+          const px = (n, max) => Math.min(n / Z, max) + "px";
+          rc.fontSize = px(13, 48);
+          rp.fontSize = px(17, 150);
+          rw.fontSize = px(13, 44);
+          rl.fontSize = px(22, 300);
+          rd.paddingLeft = px(84, 2400);
+          board.classList.toggle("far", Z < 0.3);
+          document.getElementById("pct").textContent = Math.round(Z * 100) + "%";
+        }
+        function zoom(z, cx = view.clientWidth / 2, cy = view.clientHeight / 2) {
+          z = Math.max(0.02, Math.min(2, z));
+          X = cx - ((cx - X) * z) / Z;
+          Y = cy - ((cy - Y) * z) / Z;
+          Z = z;
+          paint();
+        }
+        const rect = (el) => {
+          const r = el.getBoundingClientRect(),
+            v = view.getBoundingClientRect();
+          return [(r.left - v.left - X) / Z, (r.top - v.top - Y) / Z, r.width / Z, r.height / Z];
+        };
+        /* room for the zoom bar at the bottom */
+        const BAR = 76;
+        const fitZ = (w, h) => {
+          const m = innerWidth < 900 ? 12 : 32;
+          return Math.min(1, (view.clientWidth - 2 * m) / w, (view.clientHeight - m - BAR) / h);
+        };
+        /* Labels and the room for device names change size with the zoom, so later passes land exactly */
+        function fit(el) {
+          for (let i = 0; i < 5; i++) {
+            const [x, y, w, h] = rect(el);
+            Z = fitZ(w, h);
+            X = (view.clientWidth - w * Z) / 2 - x * Z;
+            Y = (view.clientHeight - BAR - h * Z) / 2 - y * Z;
+            paint();
+          }
+        }
+        const usable = () => Z >= 0.35 || Z >= fitZ(W, HS[W]) * 0.8;
+        const pickF = (f) => {
+          if (on) on.box.classList.remove("chosen");
+          on = f;
+          if (f) {
+            W = f.d;
+            f.box.classList.add("chosen");
+          }
+          where();
+        };
+        /* What the wheel or a finger scrolls inside the chosen screen, if it still can */
+        const inner = (t, dx, dy) => {
+          if (!on || !on.el.contains(t)) return;
+          for (let e = t; e && e != on.el; e = e.parentElement) {
+            const o = getComputedStyle(e),
+              v = Math.abs(dy) >= Math.abs(dx);
+            if (
+              v &&
+              /auto|scroll/.test(o.overflowY) &&
+              e.scrollHeight > e.clientHeight + 1 &&
+              (dy < 0 ? e.scrollTop > 0 : e.scrollTop + e.clientHeight < e.scrollHeight - 1)
+            )
+              return e;
+            if (
+              !v &&
+              /auto|scroll/.test(o.overflowX) &&
+              e.scrollWidth > e.clientWidth + 1 &&
+              (dx < 0 ? e.scrollLeft > 0 : e.scrollLeft + e.clientWidth < e.scrollWidth - 1)
+            )
+              return e;
+          }
+        };
+        view.addEventListener(
+          "wheel",
+          (e) => {
+            e.preventDefault();
+            const k = e.deltaMode ? 16 : 1,
+              dx = (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX) * k,
+              dy = (e.shiftKey && !e.deltaX ? 0 : e.deltaY) * k,
+              v = view.getBoundingClientRect();
+            if (e.ctrlKey || e.metaKey)
+              return zoom(Z * Math.exp(-Math.max(-50, Math.min(50, dy)) * 0.01), e.clientX - v.left, e.clientY - v.top);
+            const s = inner(e.target, dx, dy);
+            if (s) {
+              s.scrollTop += dy / Z;
+              s.scrollLeft += dx / Z;
+              return;
+            }
+            X -= dx;
+            Y -= dy;
+            paint();
+          },
+          { passive: false }
+        );
+        const pts = new Map();
+        let moved = false,
+          start,
+          pinch,
+          space = false;
+        view.addEventListener("pointerdown", (e) => {
+          if (e.button > 1) return;
+          if (!pts.size) moved = false;
+          pts.set(e.pointerId, [e.clientX, e.clientY]);
+          start = [e.clientX, e.clientY];
+          if (pts.size == 2) pinch = null;
+        });
+        addEventListener("pointermove", (e) => {
+          const p = pts.get(e.pointerId);
+          if (!p) return;
+          const dx = e.clientX - p[0],
+            dy = e.clientY - p[1];
+          if (pts.size == 2) {
+            pts.set(e.pointerId, [e.clientX, e.clientY]);
+            const [a, b] = [...pts.values()],
+              v = view.getBoundingClientRect(),
+              d = Math.hypot(a[0] - b[0], a[1] - b[1]),
+              mx = (a[0] + b[0]) / 2 - v.left,
+              my = (a[1] + b[1]) / 2 - v.top;
+            if (pinch) {
+              X += mx - pinch[1];
+              Y += my - pinch[2];
+              zoom((Z * d) / pinch[0], mx, my);
+            }
+            pinch = [d, mx, my];
+            moved = true;
+            return;
+          }
+          if (!moved) {
+            if (
+              Math.hypot(e.clientX - start[0], e.clientY - start[1]) < 6 ||
+              (e.pointerType == "mouse" && !space && e.target.closest?.("input,textarea,select"))
+            )
+              return;
+            moved = true;
+            view.classList.add("moving");
+          }
+          pts.set(e.pointerId, [e.clientX, e.clientY]);
+          const s = e.pointerType != "mouse" && inner(e.target, -dx, -dy);
+          if (s) {
+            s.scrollTop -= dy / Z;
+            s.scrollLeft -= dx / Z;
+            return;
+          }
+          X += dx;
+          Y += dy;
+          paint();
+        });
+        const up = (e) => {
+          pts.delete(e.pointerId);
+          pinch = null;
+          if (!pts.size) view.classList.remove("moving");
+        };
+        addEventListener("pointerup", up);
+        addEventListener("pointercancel", up);
+        /* A drag is never a tap. Far out, a tap opens the screen; close up, it uses it. */
+        view.addEventListener(
+          "click",
+          (e) => {
+            if (moved) {
+              moved = false;
+              e.preventDefault();
+              e.stopPropagation();
+              return;
+            }
+            const f = frames.find((f) => f.box.contains(e.target));
+            if (f) W = f.d;
+            if (f && e.detail && !usable()) {
+              e.preventDefault();
+              e.stopPropagation();
+              pickF(f);
+              fit(f.box);
+              return;
+            }
+            pickF(f || null);
+          },
+          true
+        );
+        view.addEventListener(
+          "mousedown",
+          (e) => {
+            if (!usable() && e.target.closest(".frame")) e.preventDefault();
+          },
+          true
+        );
+        /* The browser scrolls a focused field into view: undo that, and move the canvas only when the field is off screen */
+        view.addEventListener("scroll", () => {
+          if (!view.scrollLeft && !view.scrollTop) return;
+          view.scrollLeft = view.scrollTop = 0;
+          const a = document.activeElement;
+          if (!view.contains(a) || a == view) return;
+          const v = view.getBoundingClientRect(),
+            q = a.getBoundingClientRect(),
+            cx = (q.left + q.right) / 2,
+            cy = (q.top + q.bottom) / 2;
+          if (cx < v.left || cx > v.right || cy < v.top || cy > v.bottom) {
+            X += (v.left + v.right) / 2 - cx;
+            Y += (v.top + v.bottom) / 2 - cy;
+            paint();
+          }
+        });
+        let gz;
+        for (const t of ["gesturestart", "gesturechange"])
+          view.addEventListener(t, (e) => {
+            e.preventDefault();
+            if (pts.size) return;
+            if (t == "gesturestart") gz = Z;
+            else {
+              const v = view.getBoundingClientRect();
+              zoom(gz * e.scale, e.clientX - v.left, e.clientY - v.top);
+            }
+          });
+        addEventListener("keydown", (e) => {
+          if (e.target.closest?.("input,textarea,select")) return;
+          if (e.key == " " && !e.target.closest?.("button")) {
+            space = true;
+            view.classList.add("grabby");
+            e.preventDefault();
+          }
+          if (e.metaKey || e.ctrlKey) return;
+          if (e.key == "+" || e.key == "=") zoom(Z * 1.25);
+          if (e.key == "-") zoom(Z / 1.25);
+          if (e.key == "0") fit(board);
+          if (e.key == "1") zoom(1);
+        });
+        addEventListener("keyup", (e) => {
+          if (e.key == " ") {
+            space = false;
+            view.classList.remove("grabby");
+          }
+        });
+        const near = () => {
+          const v = view.getBoundingClientRect(),
+            cx = v.left + v.width / 2,
+            cy = v.top + v.height / 2;
+          return frames
+            .filter((f) => f.on && f.el.offsetWidth)
+            .map((f) => {
+              const r = f.el.getBoundingClientRect();
+              return [Math.hypot(Math.max(r.left - cx, 0, cx - r.right), Math.max(r.top - cy, 0, cy - r.bottom)), f];
+            })
+            .sort((a, b) => a[0] - b[0])[0]?.[1];
+        };
+        /* Devices are filters: several can be on, one always is. The view stays on the same screen, on the device just added. */
+        document.querySelector(".seg").onclick = (e) => {
+          const b = e.target.closest("button");
+          if (!b) return;
+          const w = +b.dataset.w,
+            f = on || near(),
+            had = on,
+            add = !DEV.has(w);
+          if (!add && DEV.size == 1) return;
+          if (f) W = f.d;
+          const close = usable();
+          add ? DEV.add(w) : DEV.delete(w);
+          size();
+          const d = add ? w : DEV.has(f?.d) ? f.d : DS.find((x) => DEV.has(x)),
+            mine = frames.filter((x) => x.sec == f?.sec && x.d == d),
+            g = mine.find((x) => x.k == f.k) || mine[0];
+          if (had || close) pickF(g || null);
+          labZ = 0;
+          paint();
+          close && g ? fit(g.box) : fit(board);
+        };
+        function menu(o) {
+          document.body.classList.toggle("open", o);
+          document.getElementById("mb").setAttribute("aria-expanded", o);
+        }
+        document.getElementById("mb").onclick = () => menu(!document.body.classList.contains("open"));
+        document.querySelector(".zm").onclick = (e) => {
+          const z = e.target.closest("button")?.dataset.z;
+          if (z == "in") zoom(Z * 1.25);
+          if (z == "out") zoom(Z / 1.25);
+          if (z == "1") zoom(1);
+          if (z == "fit") fit(board);
+        };
+        menu(innerWidth >= 900);
+        size();
+        paint();
+        innerWidth < 900 ? fit(frames[0].box) : fit(board);
+      }
+    </script>
+  </body>
+</html>

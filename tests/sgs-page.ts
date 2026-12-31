@@ -35,5 +35,5 @@ export function sgsPage({ kind, students, total = students, ticked = [], first =
   });
   return `<div id="ctl00_PageContent_UpdatePanel1"><table><tbody><tr><td>${TITLES[kind]}</td></tr></tbody></table>
 <b><span id="ctl00_PageContent_TblTranscriptsPagination__TotalItems">${total}</span></b> รายการ
-<table id="scores"><tbody><tr class="tch"><th>ห้อง</th><th>เลขที่</th><th>เลขประจำตัว</th><th>ชื่อ-นามสกุล</th>${heads.join("")}</tr>${rows.join("")}</tbody></table></div>`;
+<table id="scores"><tbody><tr class="tch"><th>ห้อง</th><th>เลขที่</th><th>เลขประจำตัว</th><th>ชื่อ-นามสกุล</th>${heads.join("")}</tr>${rows.join("")}</tbody></table><input type="image" id="ctl00_PageContent_TblTranscripts${kind}SaveButton"></div>`;
 }

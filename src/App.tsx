@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { type Message, messageFor } from "./utils/messageFor";
+import { type CheckResult, checkSaved } from "./utils/checkSaved";
+import { type Message, messageFor, messageForCheck } from "./utils/messageFor";
 import { pasteIntoSgs } from "./utils/pasteIntoSgs";
 import { findCurrent } from "./utils/findCurrent";
 import { FEATURES, type FeatureKey } from "./constant";
@@ -8,6 +9,7 @@ import {
 	CheckCircle2,
 	CircleAlert,
 	ClipboardPaste,
+	LoaderCircle,
 	MonitorCheck,
 	Sparkles,
 	Zap,
@@ -76,7 +78,19 @@ function App() {
 				func: pasteIntoSgs,
 				args: [copied],
 			});
-			return messageFor(frame.result ?? { status: "no-students" });
+			const result = frame.result ?? { status: "no-students" };
+			if (result.status !== "saving") return messageFor(result);
+
+			setMessage(messageFor(result));
+			let check: CheckResult | null = null;
+			for (const end = Date.now() + 60_000; Date.now() < end && (check?.status ?? "waiting") === "waiting"; ) {
+				await new Promise((resolve) => setTimeout(resolve, 250));
+				// This fails for a moment while SGS loads the page again.
+				check = await chrome.scripting
+					.executeScript({ target: { tabId: tab.id ?? 0 }, func: checkSaved, args: [result.expected] })
+					.then(([frame]) => frame.result ?? null, () => null);
+			}
+			return messageForCheck(check, result.expected.length, result.more);
 		} catch {
 			return { kind: "error", text: "กรอกในหน้านี้ไม่ได้ โหลดหน้า SGS ใหม่ แล้วเปิดส่วนเสริมอีกครั้ง" };
 		}
@@ -188,7 +202,7 @@ function App() {
 				<div className="mt-6 space-y-3">
 					<button
 						type="button"
-						disabled={!currentTab}
+						disabled={!currentTab || message?.kind === "wait"}
 						onClick={async () => setMessage(await paste())}
 						className={`group relative w-full overflow-hidden rounded-2xl py-4 transition-all duration-300 shadow-md active:scale-95 ${
 							currentTab
@@ -200,7 +214,12 @@ function App() {
 							{message?.kind === "ok" ? (
 								<>
 									<CheckCircle2 className="w-5 h-5" />
-									<span>เริ่ม Sync แล้ว</span>
+									<span>Sync เรียบร้อย</span>
+								</>
+							) : message?.kind === "wait" ? (
+								<>
+									<LoaderCircle className="w-5 h-5 animate-spin" />
+									<span>กำลังบันทึก</span>
 								</>
 							) : (
 								<>
@@ -219,7 +238,9 @@ function App() {
 							message
 								? message.kind === "error"
 									? "bg-red-50 p-3 font-semibold text-red-700"
-									: "bg-green-50 p-3 font-semibold text-green-800"
+									: message.kind === "wait"
+										? "bg-amber-50 p-3 font-semibold text-amber-900"
+										: "bg-green-50 p-3 font-semibold text-green-800"
 								: ""
 						}`}
 					>

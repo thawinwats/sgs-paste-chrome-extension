@@ -1,7 +1,11 @@
-/** What happened, for the popup to say. Nothing is written unless `status` is "started" or "done". */
+/** One box that was filled, so that it can be read again after SGS has saved. */
+export type Expected = { id: string; who: string; value: string; row: number; column: string };
+
+/** What happened, for the popup to say. Nothing is written unless `status` is "saving" or "done". */
 export type PasteResult =
-  | { status: "started" | "done"; boxes: number; same: number; seconds: number }
-  | { status: "busy" }
+  | { status: "saving"; expected: Expected[]; same: number; more: number }
+  | { status: "done"; boxes: number; same: number; more: number }
+  | { status: "no-save-button" }
   | { status: "no-students" }
   | { status: "empty" }
   | { status: "no-column" }
@@ -17,15 +21,10 @@ export type PasteResult =
  *
  * Everything is checked before the first box is written.
  */
-export function pasteIntoSgs(copied: string, pauseMs = 300): PasteResult {
+export function pasteIntoSgs(copied: string): PasteResult {
   type Column = { field: string; name: string };
   type Student = { prefix: string; who: string };
-  type Task = { id: string; who: string; value: string };
-
-  const BANNER_ID = "sgs-quicksync-status";
-  const running = document.getElementById(BANNER_ID);
-  if (running?.dataset.running === "true") return { status: "busy" };
-  running?.remove();
+  type Task = { box: HTMLInputElement; who: string; value: string; row: number; column: string };
 
   /** The student's number, ID and name: the cells before the boxes. Totals after them change while filling. */
   const whoIs = (box: Element) => {
@@ -108,98 +107,27 @@ export function pasteIntoSgs(copied: string, pauseMs = 300): PasteResult {
       const old = box.value.trim();
       const equal = isScore ? old !== "" && Number(old) === Number(value) : old === value;
       if (equal && box.value === box.defaultValue) same++;
-      else tasks.push({ id: box.id, who: student.who, value });
+      else tasks.push({ box, who: student.who, value, row: at + 1, column: name });
     }
   }
 
-  // The popup closes as soon as the teacher clicks anywhere, so progress is shown on the page.
-  const banner = document.createElement("div");
-  banner.id = BANNER_ID;
-  banner.dataset.running = "true";
-  banner.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:2147483647";
-  const root = banner.attachShadow({ mode: "open" });
-  const style = document.createElement("style");
-  style.textContent = `
-    div{width:320px;box-sizing:border-box;padding:16px;border-radius:16px;background:#fff;color:#1e293b;
-      border:1px solid #cbd5e1;box-shadow:0 8px 24px #0003;font:14px/1.6 "Sarabun","Noto Sans Thai",Tahoma,sans-serif}
-    b{display:block;font-size:16px}
-    p{margin:4px 0 12px}
-    button{min-height:40px;padding:0 16px;border:0;border-radius:10px;background:#4f46e5;color:#fff;
-      font:inherit;font-weight:700;cursor:pointer}
-    button:focus-visible{outline:3px solid #a5b4fc}`;
-  const card = document.createElement("div");
-  card.setAttribute("role", "status");
-  const title = document.createElement("b");
-  const text = document.createElement("p");
-  const button = document.createElement("button");
-  button.type = "button";
-  card.append(title, text, button);
-  root.append(style, card);
-  document.documentElement.append(banner);
+  const more = total - students.length;
+  if (!tasks.length) return { status: "done", boxes: 0, same, more };
 
-  let stopped = false;
-  const stayOnPage = (event: BeforeUnloadEvent) => {
-    event.preventDefault();
-    event.returnValue = "";
-  };
-  const finish = (heading: string, message: string) => {
-    banner.dataset.running = "false";
-    window.removeEventListener("beforeunload", stayOnPage);
-    title.textContent = heading;
-    text.textContent = message;
-    button.textContent = "ปิด";
-    button.onclick = () => banner.remove();
-  };
-  const finishAll = () => {
-    const kept = same ? ` (อีก ${same} ช่องตรงอยู่แล้ว)` : "";
-    const rest = total > students.length ? ` ยังมีนักเรียนอีก ${total - students.length} คนที่ไม่ได้แสดงในหน้านี้` : "";
-    const next = kind ? "กดปุ่มบันทึกของ SGS ก่อนออกจากหน้านี้" : "โหลดหน้าใหม่ แล้วดูว่าคะแนนอยู่ครบ";
-    finish(`กรอกแล้ว ${tasks.length} ช่อง`, `${next}${kept}${rest}`);
-  };
-  /** False when the page now shows someone else in that box, for example after changing class. */
-  const write = ({ id, who, value }: Task) => {
-    const box = document.getElementById(id) as HTMLInputElement | null;
-    if (!box || box.disabled || whoIs(box) !== who) return false;
-    box.focus();
+  const save = document.querySelector<HTMLElement>('[id$="_TblTranscriptsSaveButton"]');
+  if (!kind && !save) return { status: "no-save-button" };
+
+  for (const { box, value } of tasks) {
     box.value = value;
-    // SGS saves a score when its box reports a change. Setting the value alone does not report one.
-    box.dispatchEvent(new Event("change", { bubbles: true }));
-    box.blur();
-    return true;
-  };
-  const pageChanged = (done: number) =>
-    finish(`หยุดแล้ว กรอกไป ${done} จาก ${tasks.length} ช่อง`, "หน้า SGS เปลี่ยนไประหว่างกรอก ตรวจวิชาและกลุ่ม แล้ววางใหม่");
-
-  // The other two pages are saved with the SGS button, so their boxes need no pause between them.
-  if (kind || !tasks.length) {
-    const done = tasks.findIndex((task) => !write(task));
-    if (done < 0) finishAll();
-    else pageChanged(done);
-    return { status: "done", boxes: done < 0 ? tasks.length : done, same, seconds: 0 };
+    // The traits and reading pages work out their result from this. The score page would save every
+    // box in its own request, and refuses some when they come together, so it is saved once below.
+    if (kind) box.dispatchEvent(new Event("change", { bubbles: true }));
   }
+  if (kind) return { status: "done", boxes: tasks.length, same, more };
 
-  window.addEventListener("beforeunload", stayOnPage);
-  button.textContent = "หยุด";
-  button.onclick = () => {
-    stopped = true;
-  };
-  const fill = async () => {
-    for (const [done, task] of tasks.entries()) {
-      if (stopped) {
-        finish(`หยุดแล้ว กรอกไป ${done} จาก ${tasks.length} ช่อง`, "ช่องที่กรอกไปแล้วยังอยู่ วางใหม่เพื่อกรอกต่อได้");
-        return;
-      }
-      if (!write(task)) {
-        pageChanged(done);
-        return;
-      }
-      title.textContent = `กำลังกรอก ${done + 1} จาก ${tasks.length} ช่อง`;
-      text.textContent = "อย่าเปลี่ยนวิชา กลุ่ม หรือปิดแท็บนี้จนกว่าจะเสร็จ";
-      // SGS is shared by schools across the country, so scores go in one at a time.
-      await new Promise((resolve) => setTimeout(resolve, pauseMs));
-    }
-    finishAll();
-  };
-  void fill();
-  return { status: "started", boxes: tasks.length, same, seconds: Math.ceil((tasks.length * pauseMs) / 1000) };
+  // Saving loads the page again. The mark tells checkSaved whether this is still the old page.
+  tasks[0].box.dataset.sgsQuicksync = "saving";
+  // Answer the popup first, because the click takes this page away.
+  setTimeout(() => save?.click(), 50);
+  return { status: "saving", same, more, expected: tasks.map(({ box, ...task }) => ({ id: box.id, ...task })) };
 }

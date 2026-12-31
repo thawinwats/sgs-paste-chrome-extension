@@ -8,12 +8,12 @@ const fresh = (): Record<string, SgsPage> => ({
   "/none": { kind: "", students: 0, ticked: [] },
 });
 let pages = fresh();
-/** SGS drops this box on the first save when the address has ?drop. */
+/** With ?slow=15 the page loads again only after 15 seconds. SGS drops this box on the first save when the address has ?drop. */
 const DROPPED = ["7_S1", "7_Midterm"];
 let drops = 0;
 
 const script = `
-  const send = (body) => fetch(location.href, { method: "POST", body: JSON.stringify(body) }).then(() => location.reload());
+  const send = (body) => fetch(location.href, { method: "POST", body: JSON.stringify(body) }).then(() => setTimeout(() => location.reload(), Number(new URLSearchParams(location.search).get("slow") ?? 0) * 1000));
   const CheckValue = () => {}, changed = () => {};
   const check = (on, field) => document.querySelectorAll('input[id$="_' + field + '"]').forEach((box) => (box.disabled = !on));
   document.querySelector('[id$="SaveButton"]')?.addEventListener("click", () => send({ boxes: [...document.querySelectorAll('input[id*="_ctl"][type=text]')].map((box) => [box.id.split("_ctl").pop(), box.value]) }));

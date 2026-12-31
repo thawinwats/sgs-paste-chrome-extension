@@ -1,7 +1,7 @@
 import type { SgsPage } from "../core/use-sync";
 import { checkPage, fillPage, readPage, showAll } from "./in-page";
 
-export async function activeTab(): Promise<number> {
+async function activeTab(): Promise<number> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   return tab?.id ?? 0;
 }
@@ -11,6 +11,8 @@ export type ExtensionPage = SgsPage & {
   /** Calls back with whether the SGS page we read is behind another tab. */
   onAway(tell: (away: boolean) => void): () => void;
   goBack(): Promise<unknown>;
+  /** The SGS tab, or the one in front when there is none. */
+  tab(): Promise<number>;
 };
 
 /** Reaches the open SGS page from the side panel or the small window. */
@@ -58,6 +60,7 @@ export function fromExtension(): ExtensionPage {
       };
     },
     onAway: (tell) => activated(() => void activeTab().then((front) => tell(sgs > 0 && front !== sgs))),
+    tab: async () => sgs || activeTab(),
     goBack: () => chrome.tabs.update(sgs, { active: true }),
   };
 }

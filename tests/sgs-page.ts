@@ -34,6 +34,7 @@ export function sgsPage({ kind, students, total = students, ticked = [], first =
     return `<tr><td class="ttc">7</td><td class="ttc">${no}</td><td class="ttc">${String(90000 + no)}</td><td class="ttc">นักเรียนตัวอย่าง ${no}</td>${boxes.join("")}<td class="ttc"><span class="percent">0%</span></td></tr>`;
   });
   return `<div id="ctl00_PageContent_UpdatePanel1"><table><tbody><tr><td>${TITLES[kind]}</td></tr></tbody></table>
+รายวิชา <select id="ctl00_PageContent_ClassSubjectIDFilter"><option>ค00001 วิชาตัวอย่าง</option></select> กลุ่ม <select id="ctl00_PageContent_ClassSectionNoFilter"><option>1</option></select>
 <b><span id="ctl00_PageContent_TblTranscriptsPagination__TotalItems">${total}</span></b> รายการ <input type="text" id="ctl00_PageContent_TblTranscriptsPagination__PageSize" value="10"><input type="image" id="ctl00_PageContent_TblTranscriptsPagination__PageSizeButton">
 <table id="scores"><tbody><tr class="tch"><th>ห้อง</th><th>เลขที่</th><th>เลขประจำตัว</th><th>ชื่อ-นามสกุล</th>${heads.join("")}</tr>${rows.join("")}</tbody></table><input type="image" id="ctl00_PageContent_TblTranscripts${kind}SaveButton"></div>`;
 }

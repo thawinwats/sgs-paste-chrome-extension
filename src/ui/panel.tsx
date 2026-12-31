@@ -2,17 +2,17 @@ import { useEffect, useMemo, useState } from "preact/hooks";
 import { say } from "../core/say";
 import { openSettings } from "../core/settings";
 import { useSync } from "../core/use-sync";
-import { activeTab, fromExtension } from "../page/from-extension";
-import { Brand, Confirm, MainButton, needsConfirm, Settings, Status, useConfirmReset } from "./parts";
+import { fromExtension } from "../page/from-extension";
+import { Brand, Confirm, CopyOld, MainButton, needsConfirm, SecondButton, Settings, Status, useConfirmReset } from "./parts";
 import { Roster } from "./roster";
 
 /** The side panel and the small window: the same content in two places. The small window closes on a click outside it. */
-export function Panel({ closes = false }: { closes?: boolean }) {
+export function Panel({ layout }: { layout: "panel" | "popup" }) {
   const page = useMemo(fromExtension, []);
   const { state, press } = useSync(page);
   const [sure, setSure] = useState(false);
   const [away, setAway] = useState(false);
-  const words = say(state, closes);
+  const words = say(state, layout);
   const ask = needsConfirm(state);
   useConfirmReset(state, setSure);
   useEffect(() => page.onAway(setAway), [page]);
@@ -20,12 +20,8 @@ export function Panel({ closes = false }: { closes?: boolean }) {
   return (
     <div class="ui">
       <header class="hd">
-        <Brand />
-        <Settings
-          onOpen={async () => {
-            await openSettings(await activeTab());
-          }}
-        />
+        <Brand heading="h1" />
+        <Settings onOpen={() => void page.tab().then(openSettings)} />
       </header>
       <Status {...words} />
       <Roster state={state} />
@@ -36,8 +32,10 @@ export function Panel({ closes = false }: { closes?: boolean }) {
             กลับไปหน้า SGS
           </button>
         )}
-        {ask && <Confirm on={sure} set={setSure} />}
-        <MainButton state={state} action={words.action} off={ask && !sure} press={press} />
+        {ask && <Confirm state={state} on={sure} set={setSure} />}
+        <CopyOld state={state} copy={(text) => void navigator.clipboard.writeText(text)} />
+        <SecondButton second={words.second} press={press} />
+        <MainButton key="main" state={state} action={words.action} off={ask && !sure} press={press} />
       </div>
     </div>
   );

@@ -12,8 +12,6 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@fontsource/inter": "^6.0.2",
-    "@fontsource/prompt": "^6.0.2",
     "preact": "^11.3.0"
   },
   "devDependencies": {

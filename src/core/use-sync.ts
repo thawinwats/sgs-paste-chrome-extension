@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
-import { makePlan, type Plan } from "./plan";
+import { keepOld, makePlan, type Plan } from "./plan";
 import type { CheckResult, PageRead, Task } from "./types";
 
 export type Ready = Extract<Plan, { status: "ready" }>;
+/** Why pressing the button did not do what the teacher expected. */
+export type Notice = "changed" | "not-all" | "same-copy";
 export type State =
-  | { step: "reading" | "blocked" | "showing" }
-  | { step: "plan"; plan: Plan }
-  | { step: "saving" | "filled"; plan: Ready }
+  | { step: "reading" | "blocked" | "no-clipboard" }
+  | { step: "showing"; slow?: boolean }
+  | { step: "plan"; plan: Plan; notice?: Notice }
+  | { step: "saving"; plan: Ready; slow?: boolean }
+  | { step: "filled"; plan: Ready }
   | { step: "checked"; plan: Ready; wrong: string[] }
   | { step: "unsure"; why: "changed" | "slow" };
 
@@ -15,6 +19,7 @@ export type Job = { copied: string; plan?: Ready };
 
 /** How a layout reaches the SGS page. */
 export type SgsPage = {
+  /** Fails when the browser does not let us read it. */
   clipboard(): Promise<string>;
   read(): Promise<PageRead | null>;
   fill(tasks: Task[], save: boolean): Promise<boolean>;
@@ -25,6 +30,8 @@ export type SgsPage = {
   onLoad?(back: () => void): () => void;
 };
 
+/** After this long, say that SGS is slow and that nothing is wrong yet. */
+const SLOW = 10_000;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function useSync(page: SgsPage, job: Job | null = null) {
@@ -43,29 +50,18 @@ export function useSync(page: SgsPage, job: Job | null = null) {
     return read && makePlan(read, copied.current);
   }, [page]);
 
-  /** Reads the page again, with the scores that were copied. */
-  const again = useCallback(async () => {
-    const mine = ++run.current;
-    const next = await plan();
-    if (mine === run.current) show(next ? { step: "plan", plan: next } : { step: "blocked" });
-  }, [plan, show]);
-
-  const read = useCallback(async () => {
-    copied.current = await page.clipboard().catch(() => "");
-    await page.keep(null);
-    await again();
-  }, [page, again]);
-
   /** Waits for SGS to load the page again, then compares every box. */
   const verify = useCallback(
     async (ready: Ready) => {
       const mine = ++run.current;
       let check: CheckResult | null = null;
-      for (const end = Date.now() + 60_000; Date.now() < end; ) {
+      const start = Date.now();
+      while (Date.now() < start + 60_000) {
         // This fails for a moment while SGS loads the page.
         check = await page.check(ready.tasks);
         if (mine !== run.current) return;
         if (check && check.status !== "waiting") break;
+        if (Date.now() > start + SLOW && !("slow" in now.current)) show({ step: "saving", plan: ready, slow: true });
         await wait(250);
       }
       await page.keep(null);
@@ -96,14 +92,47 @@ export function useSync(page: SgsPage, job: Job | null = null) {
     [page, show],
   );
 
+  /** Reads the page again, with the scores that were copied. */
+  const again = useCallback(
+    async (notice?: Notice) => {
+      const mine = ++run.current;
+      const next = await plan();
+      if (mine !== run.current) return;
+      if (next?.status === "ready" && !next.tasks.length && next.unsaved.length) {
+        // Typed in already, but not saved. Mark the page once more and go on waiting for the teacher.
+        const ready = { ...next, tasks: next.unsaved, unsaved: [] };
+        await page.keep({ copied: copied.current, plan: ready });
+        if (await page.fill(ready.tasks, false)) return mine === run.current ? watch(ready) : undefined;
+        await page.keep(null);
+      }
+      if (mine === run.current) show(next ? { step: "plan", plan: next, notice } : { step: "blocked" });
+    },
+    [page, plan, watch, show],
+  );
+
+  const read = useCallback(async () => {
+    const { current } = now;
+    // These ask the teacher to change something in SGS, so the same scores are expected.
+    const sgsWasWrong = current.step !== "checked" && !(current.step === "plan" && !["no-class", "no-save-button", "other"].includes(current.plan.status));
+    const mine = ++run.current;
+    show({ step: "reading" });
+    const text = await page.clipboard().catch(() => null);
+    if (mine !== run.current) return;
+    if (text === null) return show({ step: "no-clipboard" });
+    const isSame = text !== "" && text === copied.current && !sgsWasWrong;
+    copied.current = text;
+    await page.keep(null);
+    await again(isSame ? "same-copy" : undefined);
+  }, [page, again, show]);
+
   const fill = useCallback(async () => {
     run.current++;
     let ready = now.current.step === "plan" ? now.current.plan : null;
     if (now.current.step === "checked") {
       // Fill what SGS missed. The page has loaded since, so work out again what is still different.
       const next = await plan();
-      if (next?.status !== "ready" || !next.tasks.length) return show(next ? { step: "plan", plan: next } : { step: "blocked" });
-      ready = next;
+      if (next?.status !== "ready" || !next.tasks.length) return again();
+      ready = keepOld(next, now.current.plan);
     }
     if (ready?.status !== "ready") return;
     const save = !ready.kind;
@@ -112,27 +141,33 @@ export function useSync(page: SgsPage, job: Job | null = null) {
     if (!(await page.fill(ready.tasks, save))) {
       // The page changed since it was read, and nothing was written.
       await page.keep(null);
-      return again();
+      return again("changed");
     }
     await (save ? verify(ready) : watch(ready));
   }, [page, plan, again, verify, watch, show]);
 
   const showAll = useCallback(async () => {
-    if (now.current.step !== "plan" || now.current.plan.status !== "few") return;
-    const { shown, total } = now.current.plan;
+    const open = now.current.step === "plan" ? now.current.plan : null;
+    if (open?.status !== "few" && open?.status !== "ready") return;
+    const [shown, total] = open.status === "few" ? [open.shown, open.total] : [open.rows.length, open.rows.length + open.more];
     const mine = ++run.current;
     show({ step: "showing" });
     await page.keep({ copied: copied.current });
     if (await page.showAll(total)) {
-      for (const end = Date.now() + 30_000; Date.now() < end; ) {
+      const start = Date.now();
+      while (Date.now() < start + 30_000) {
         await wait(300);
+        if (Date.now() > start + SLOW && !("slow" in now.current)) show({ step: "showing", slow: true });
         const read = await page.read();
         if (mine !== run.current) return;
-        if (read?.status === "ok" && read.students.length > shown) break;
+        if (read?.status === "ok" && read.students.length > shown) {
+          await page.keep(null);
+          return again();
+        }
       }
     }
     await page.keep(null);
-    await again();
+    await again("not-all");
   }, [page, again, show]);
 
   useEffect(() => {
@@ -140,7 +175,7 @@ export function useSync(page: SgsPage, job: Job | null = null) {
     else if (job?.plan) {
       show({ step: "saving", plan: job.plan });
       void verify(job.plan);
-    } else if (job) void page.keep(null).then(again);
+    } else if (job) void page.keep(null).then(() => again());
     else void read();
     const stop = page.onLoad?.(() => {
       const { current } = now;
@@ -157,7 +192,7 @@ export function useSync(page: SgsPage, job: Job | null = null) {
 
   const press = useCallback(
     (does: "read" | "fill" | "again" | "show-all" | "next") =>
-      void { read, next: read, again, fill, "show-all": showAll }[does](),
+      void { read, next: read, again: () => again(), fill, "show-all": showAll }[does](),
     [read, again, fill, showAll],
   );
   return { state, press };

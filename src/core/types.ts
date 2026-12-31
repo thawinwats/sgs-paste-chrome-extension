@@ -7,11 +7,11 @@ export type Column = { field: string; name: string; score: boolean; max: number 
 export type Box = { id: string; value: string; saved: string; locked: boolean; max: number | null };
 export type Student = { no: string; id: string; name: string; who: string; boxes: Box[] };
 
-/** What the open page holds. On the score page, `columns` are only the ticked ones. */
+/** What the open page holds. On the score page, `columns` are only the ticked ones. `place` is the open subject and group. */
 export type PageRead =
   | { status: "other" }
   | { status: "no-class" }
-  | { status: "ok"; kind: Kind; columns: Column[]; students: Student[]; total: number; canSave: boolean };
+  | { status: "ok"; kind: Kind; place: string; columns: Column[]; students: Student[]; total: number; canSave: boolean };
 
 /** One box to fill. `who` is the student's row as it was read, so that a changed page is noticed. */
 export type Task = { id: string; value: string; before: string; who: string };

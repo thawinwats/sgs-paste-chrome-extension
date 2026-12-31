@@ -19,6 +19,7 @@ export default defineUnlistedScript({
     // The page's own styles must not reach the bar.
     host.style.cssText = "all:initial;position:absolute;left:0;top:0;width:0;height:0;z-index:2147483647";
     const root = host.attachShadow({ mode: "open" });
+    host.lang = "th";
     // Typing in the bar is not for SGS.
     for (const type of ["keydown", "keyup", "keypress"]) root.addEventListener(type, (event) => event.stopPropagation());
     const style = document.createElement("style");

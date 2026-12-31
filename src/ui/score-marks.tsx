@@ -21,14 +21,21 @@ function marksOf(state: State): Mark[] {
     }));
 }
 
+/** The old score goes beside the box, but never over the next one. */
+function hasNext(id: string, right: number) {
+  const row = id.slice(0, id.lastIndexOf("_") + 1);
+  return [...document.querySelectorAll(`input[type="text"][id^="${row}"]`)].some((box) => {
+    const { left, width } = box.getBoundingClientRect();
+    return width > 0 && left >= right && left < right + 56;
+  });
+}
+
 function place(mark: Mark): Place[] {
   const box = document.getElementById(mark.id);
   if (!box) return [];
   const { left, top, right, width, height } = box.getBoundingClientRect();
   if (!width) return [];
-  // The old score goes beside the box, but never over the next one.
-  const next = document.elementFromPoint(right + 50, top + height / 2);
-  return [{ ...mark, x: left + scrollX, y: top + scrollY, width, height, roomForOld: !!mark.old && next?.tagName !== "INPUT" }];
+  return [{ ...mark, x: left + scrollX, y: top + scrollY, width, height, roomForOld: !!mark.old && !hasNext(mark.id, right) }];
 }
 
 /** The new scores, drawn over SGS's boxes. The boxes themselves stay as they are until the teacher fills them. */
@@ -39,7 +46,9 @@ export function ScoreMarks({ state }: { state: State }) {
     const update = () => setPlaces(marks.flatMap(place));
     update();
     let frame = 0;
-    const later = () => {
+    const later = (event?: unknown) => {
+      // The marks are part of the page and move with it.
+      if (event instanceof Event && event.type === "scroll" && event.target === document) return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(update);
     };

@@ -1,4 +1,4 @@
 import { Panel } from "../../ui/panel";
 import { start } from "../../ui/start";
 
-start(<Panel closes />);
+start(<Panel layout="popup" />);

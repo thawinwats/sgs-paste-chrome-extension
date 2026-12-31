@@ -25,7 +25,7 @@ export default defineBackground(() => {
     if (isPanel) return;
     await chrome.storage.session.remove(key(id));
     // Chrome allows no extension on its own pages, such as a new tab.
-    await openOnTable(id).catch(() => openSettings(id));
+    await openOnTable(id).catch(() => openSettings(id, true));
   });
 
   // Saving loads the SGS page again and takes our bar away. Put it back, so that it can check the scores.

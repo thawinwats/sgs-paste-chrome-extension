@@ -9,6 +9,6 @@ export async function getLayout(): Promise<Layout> {
 }
 export const setLayout = (layout: Layout) => chrome.storage.local.set({ layout });
 
-/** Opens the settings page, which can then bring the teacher back to this tab. */
-export const openSettings = (tabId?: number) =>
-  chrome.tabs.create({ url: chrome.runtime.getURL(`/options.html${tabId ? `?from=${tabId}` : ""}`), openerTabId: tabId });
+/** Opens the settings page, which can then bring the teacher back to this tab. `blocked` says that Chrome does not let us work there. */
+export const openSettings = (tabId?: number, blocked = false) =>
+  chrome.tabs.create({ url: chrome.runtime.getURL(`/options.html${tabId ? `?from=${tabId}${blocked ? "&blocked" : ""}` : ""}`), openerTabId: tabId });

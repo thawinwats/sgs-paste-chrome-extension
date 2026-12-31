@@ -5,8 +5,6 @@
     "": {
       "name": "sgs-paste-chrome-extension",
       "dependencies": {
-        "@fontsource/inter": "^6.0.2",
-        "@fontsource/prompt": "^6.0.2",
         "preact": "^11.3.0",
       },
       "devDependencies": {
@@ -89,10 +87,6 @@
     "@eslint/object-schema": ["@eslint/object-schema@2.1.7", "", {}, "sha512-VtAOaymWVfZcmZbp6E2mympDIHvyjXs/12LqWYjVw6qjrfF+VK+fyG33kChz3nnK+SU5/NeHOqrTEHS8sXO3OA=="],
 
     "@eslint/plugin-kit": ["@eslint/plugin-kit@0.4.1", "", { "dependencies": { "@eslint/core": "^0.17.0", "levn": "^0.4.1" } }, "sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA=="],
-
-    "@fontsource/inter": ["@fontsource/inter@6.0.2", "", {}, "sha512-lQb2D94cYgDZBCXDv8N9LUyogl7BaUOoCsn1moNssfGnNXQ0tb237OOjIor8CbF4j6i0QGPwn1pLi501eKofog=="],
-
-    "@fontsource/prompt": ["@fontsource/prompt@6.0.2", "", {}, "sha512-Okl5bG9xPi1hIMYeiK88O073bZd3wqNejpPRK8t3NkYEvUPIeYMgKB6HPiI6RK60r6rJVbrMPfFS2tJRoyRLtg=="],
 
     "@humanfs/core": ["@humanfs/core@0.19.2", "", { "dependencies": { "@humanfs/types": "^0.15.0" } }, "sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA=="],
 

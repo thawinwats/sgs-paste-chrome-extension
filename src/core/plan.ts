@@ -3,9 +3,10 @@ import type { Column, Kind, PageRead, Student, Task } from "./types";
 export type Cell = { id: string; column: string; value: string; before: string; state: "new" | "same" | "blank" | "bad" };
 /** `file` is the row in the copied cells, or null when the student is not in the file. */
 export type Row = { no: string; id: string; name: string; file: number | null; cells: Cell[] };
-export type Problem = { who: string; column: string; value: string; max: number | null };
+export type Problem = { id: string; who: string; column: string; value: string; max: number | null };
 
-type Filled = { kind: Kind; matched: boolean; columns: Column[]; rows: Row[]; more: number };
+/** `headings` are what the file calls each column, when it has a row of headings. */
+type Filled = { kind: Kind; place: string; matched: boolean; columns: Column[]; headings: string[]; rows: Row[]; more: number };
 export type Plan =
   | { status: "other" | "no-class" | "empty" | "no-save-button" }
   | { status: "few"; shown: number; total: number; copied: number }
@@ -13,9 +14,9 @@ export type Plan =
   | { status: "rows"; copied: number; shown: number }
   | { status: "wrong-class" }
   | { status: "duplicate"; id: string }
-  | { status: "locked"; column: string }
+  | { status: "locked"; kind: Kind; column: string }
   | ({ status: "bad"; problems: Problem[] } & Filled)
-  | ({ status: "ready"; tasks: Task[]; same: number; unsaved: number; extra: string[]; noId: number } & Filled);
+  | ({ status: "ready"; tasks: Task[]; same: number; unsaved: Task[]; extra: string[]; noId: number } & Filled);
 
 const NUMBER = /^\d+(\.\d+)?$/;
 const clean = (cell: string) => cell.replace(/[๐-๙]/g, (digit) => String(digit.charCodeAt(0) - 0x0e50)).replace(/\s+/g, " ").trim();
@@ -63,7 +64,7 @@ function findScores(rows: string[][], width: number, idCol: number, want: number
 /** Works out what goes where. Nothing is written here, and anything unclear stops the whole class. */
 export function makePlan(page: PageRead, copied: string): Plan {
   if (page.status !== "ok") return { status: page.status };
-  const { kind, columns, students, total } = page;
+  const { kind, place, columns, students, total } = page;
 
   // Blank lines and cells are kept: they are students or items without a score.
   const lines = copied.replace(/\r/g, "").split("\n");
@@ -81,11 +82,14 @@ export function makePlan(page: PageRead, copied: string): Plan {
   /** Where each row was in the file, counted from 1. */
   let at = rows.map((_, index) => index + 1);
   let noId = 0;
+  let heading: string[] = [];
   if (matched) {
     const first = rows.findIndex((row) => idKey(row[idCol] ?? ""));
+    heading = rows.slice(0, first).findLast((row) => cellsOf(row).length > 1) ?? [];
     noId = rows.slice(first).filter((row) => cellsOf(row).length && !idKey(row[idCol] ?? "")).length;
     at = at.filter((n) => idKey(rows[n - 1][idCol] ?? ""));
   } else if (rows.length === students.length + 1 && cellsOf(rows[0]).length && !rows[0].some((cell) => NUMBER.test(cell))) {
+    heading = rows[0];
     at = at.slice(1);
   }
   const all = rows;
@@ -126,7 +130,7 @@ export function makePlan(page: PageRead, copied: string): Plan {
   let locked = "";
   let same = 0;
   /** Traits and reading marks that are typed in already, but wait for the teacher to press Save. */
-  let unsaved = 0;
+  const unsaved: Task[] = [];
   const list = students.map((student, index): Row => {
     const row = rowOf.get(index);
     const cells = used.map(({ name, score }, col): Cell => {
@@ -140,7 +144,7 @@ export function makePlan(page: PageRead, copied: string): Plan {
       }
       if (score && (!(kind ? /^\d+$/ : NUMBER).test(value) || (box.max !== null && Number(value) > box.max))) {
         const isScore = NUMBER.test(value);
-        problems.push({ who: student.no ? `เลขที่ ${student.no}` : `แถวที่ ${index + 1}`, column: name, value, max: isScore ? box.max : null });
+        problems.push({ id: box.id, who: student.no ? `เลขที่ ${student.no}` : `แถวที่ ${index + 1}`, column: name, value, max: isScore ? box.max : null });
         return { ...cell, state: "bad" };
       }
       // Skip only what SGS itself loaded: a value typed since then may not be saved yet.
@@ -150,7 +154,7 @@ export function makePlan(page: PageRead, copied: string): Plan {
         return { ...cell, state: "same" };
       }
       if (equal && kind) {
-        unsaved++;
+        unsaved.push({ id: box.id, value, before: box.value, who: student.who });
         return { ...cell, state: "same" };
       }
       tasks.push({ id: box.id, value, before: box.value, who: student.who });
@@ -159,9 +163,22 @@ export function makePlan(page: PageRead, copied: string): Plan {
     return { no: student.no || String(index + 1), id: student.id, name: student.name, file: row === undefined ? null : at[row], cells };
   });
 
-  if (locked) return { status: "locked", column: locked };
-  const filled: Filled = { kind, matched, columns: used, rows: list, more: total - students.length };
+  if (locked) return { status: "locked", kind, column: locked };
+  const filled: Filled = { kind, place, matched, columns: used, headings: used.map((_, col) => heading[from[col]] ?? ""), rows: list, more: total - students.length };
   if (problems.length) return { status: "bad", problems, ...filled };
   if (tasks.length && !kind && !page.canSave) return { status: "no-save-button" };
   return { status: "ready", tasks, same, unsaved, extra, noId, ...filled };
 }
+
+/** A second try reads the page again. The scores from before the first try are still the old ones. */
+export function keepOld<Next extends Filled>(next: Next, first: Filled): Next {
+  const old = new Map(first.rows.flatMap(({ cells }) => cells.filter(({ state }) => state === "new").map(({ id, before }) => [id, before])));
+  return { ...next, rows: next.rows.map((row) => ({ ...row, cells: row.cells.map((cell) => ({ ...cell, before: old.get(cell.id) ?? cell.before })) })) };
+}
+
+/** Whether filling took an old score away. SGS shows 9 as 9.0, which is the same. */
+export const replacedOld = ({ rows }: Filled) =>
+  rows.some(({ cells }) => cells.some(({ value, before }) => value && before && value !== before && Number(value) !== Number(before)));
+
+/** The scores SGS had before, as cells that can be pasted into a file or read by us again. */
+export const oldScores = ({ rows }: Filled) => rows.map(({ id, cells }) => [...(id ? [id] : []), ...cells.map(({ before }) => before)].join("\t")).join("\n");

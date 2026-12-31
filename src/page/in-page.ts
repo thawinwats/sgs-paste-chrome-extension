@@ -72,9 +72,17 @@ export function readPage(): PageRead {
     return { no: before.pop() ?? "", id, name: name < 0 ? "" : cells.slice(name).join(" "), who: cells.join(" "), boxes };
   });
 
+  // Names the open class, so that the teacher sees where the scores will go.
+  const chosen = (name: string) => {
+    const list = document.querySelector<HTMLSelectElement>(`select[id$="${name}"]`);
+    const words = list?.selectedOptions[0]?.text.replace(/\s+/g, " ").trim() ?? "";
+    return /^[-\s]*(any|please select|กรุณาเลือก|ทั้งหมด)?[-\s]*$/i.test(words) ? "" : words;
+  };
+  const group = chosen("ClassSectionNoFilter");
   return {
     status: "ok",
     kind,
+    place: [chosen("ClassSubjectIDFilter"), /^\d/.test(group) ? `กลุ่ม ${group}` : group].filter(Boolean).join(" · "),
     columns,
     students,
     total: Math.max(students.length, Number(document.querySelector('[id$="Pagination__TotalItems"]')?.textContent) || 0),

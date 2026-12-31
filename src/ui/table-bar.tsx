@@ -1,42 +1,63 @@
-import { useState } from "preact/hooks";
+import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { say } from "../core/say";
 import { type Job, type SgsPage, useSync } from "../core/use-sync";
-import { ask } from "../page/from-table";
-import { Brand, Confirm, MainButton, needsConfirm, Settings, Status, useConfirmReset } from "./parts";
+import { ask, copyInPage } from "../page/from-table";
+import { Brand, Confirm, CopyOld, MainButton, needsConfirm, SecondButton, Settings, Status, useConfirmReset } from "./parts";
+import { Example, Roster } from "./roster";
 import { ScoreMarks } from "./score-marks";
+
+const jump = (box: string) => document.getElementById(box)?.scrollIntoView({ block: "center", inline: "nearest" });
 
 export function TableBar({ page, job, onClose }: { page: SgsPage; job: Job | null; onClose: () => void }) {
   const { state, press } = useSync(page, job);
   const [sure, setSure] = useState(false);
-  const words = say(state);
+  const bar = useRef<HTMLElement>(null);
+  const words = say(state, "table");
   const confirm = needsConfirm(state);
   useConfirmReset(state, setSure);
 
   const busy = state.step === "saving" || state.step === "showing";
-  const finished = state.step === "filled" || (state.step === "checked" && !state.wrong.length);
+  const ready = state.step === "plan" && state.plan.status === "ready" && state.plan.tasks.length > 0;
+  const close = useCallback(async () => {
+    await page.keep(null);
+    onClose();
+  }, [page, onClose]);
+
+  // The bar comes last on the SGS page, so bring the keyboard to it. Reading the copied scores takes it away.
+  const reading = state.step === "reading";
+  useEffect(() => {
+    const root = bar.current?.getRootNode() as ShadowRoot | undefined;
+    if (!reading && !root?.activeElement) bar.current?.focus({ preventScroll: true });
+  }, [reading]);
+
+  // Bring the first score that needs the teacher into view.
+  const first = state.step === "checked" ? state.wrong[0] : state.step === "plan" && state.plan.status === "bad" ? state.plan.problems[0].id : "";
+  useEffect(() => {
+    if (first) jump(first);
+  }, [first]);
+
   return (
     <>
       <ScoreMarks state={state} />
-      <section class="bar" aria-label="SGS QuickSync">
+      <section class="bar" aria-label="SGS QuickSync" tabIndex={-1} ref={bar} onKeyDown={({ key }) => key === "Escape" && !busy && void close()}>
         <header class="hd">
           <Brand />
         </header>
-        <Status {...words} />
-        {confirm && <Confirm on={sure} set={setSure} />}
+        <Status {...words} jump={jump} />
+        {/* The scores are drawn over the page, where a screen reader cannot find them. */}
+        <div class="sr">
+          <Roster state={state} hidden />
+        </div>
+        {state.step === "plan" && state.plan.status === "empty" && <Example />}
+        {confirm && <Confirm state={state} on={sure} set={setSure} />}
+        <CopyOld state={state} copy={(text) => copyInPage(bar.current?.getRootNode() as ShadowRoot, text)} />
+        <SecondButton second={words.second} press={press} />
         {!busy && (
-          <button
-            type="button"
-            class="out"
-            data-testid="close"
-            onClick={async () => {
-              await page.keep(null);
-              onClose();
-            }}
-          >
-            {finished ? "ปิด" : "ยกเลิก"}
+          <button type="button" class="out" data-testid="close" onClick={() => void close()}>
+            {ready ? "ยกเลิก" : "ปิด"}
           </button>
         )}
-        <MainButton state={state} action={words.action} off={confirm && !sure} press={press} />
+        <MainButton key="main" state={state} action={words.action} off={confirm && !sure} press={press} />
         <Settings onOpen={() => void ask({ ask: "settings" })} />
       </section>
     </>

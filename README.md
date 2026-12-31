@@ -11,8 +11,8 @@
 | หน้าใน SGS | ก่อนกรอก | บันทึก |
 | --- | --- | --- |
 | บันทึกผลการเรียน | ติ๊กหัวช่องให้เท่ากับจำนวนช่องคะแนนที่คัดลอกมา | ส่วนเสริมกดบันทึกของ SGS ให้ แล้วตรวจทุกช่อง |
-| บันทึก คุณลักษณะอันพึงประสงค์ | ไม่ต้องติ๊กหัวช่อง เริ่มจากข้อ 1 | ครูกดบันทึกของ SGS เอง |
-| บันทึก การอ่าน คิดวิเคราะห์ และเขียน | ไม่ต้องติ๊กหัวช่อง เริ่มจากข้อ 1 | ครูกดบันทึกของ SGS เอง |
+| บันทึก คุณลักษณะอันพึงประสงค์ | ไม่ต้องติ๊กหัวช่อง เริ่มจากข้อ 1 | ครูกดบันทึกของ SGS เอง แล้วส่วนเสริมตรวจทุกช่อง |
+| บันทึก การอ่าน คิดวิเคราะห์ และเขียน | ไม่ต้องติ๊กหัวช่อง เริ่มจากข้อ 1 | ครูกดบันทึกของ SGS เอง แล้วส่วนเสริมตรวจทุกช่อง |
 
 ## วิธีติดตั้ง
 
@@ -26,10 +26,15 @@
 1. เข้า SGS เปิดหน้าที่จะกรอก แล้วเลือกวิชาและกลุ่ม
 2. ถ้าเป็นหน้าบันทึกผลการเรียน ให้ติ๊กหัวช่องที่จะใส่คะแนน
 3. ใน Excel หรือ Google Sheets ลากเลือกตั้งแต่เลขประจำตัวถึงคะแนนช่องสุดท้าย แล้วคัดลอก มีชื่ออยู่ตรงกลางได้
-4. กดไอคอน SGS QuickSync แล้วตรวจคะแนนของแต่ละคน
+4. กดไอคอน SGS QuickSync หรือกด `Alt+Shift+S` แล้วตรวจว่าวิชา กลุ่ม และคะแนนของแต่ละคนถูกต้อง
 5. กด **กรอกและบันทึก** แล้วรอจนขึ้นว่า **บันทึกครบ** หน้า SGS จะโหลดใหม่หนึ่งครั้ง
+6. ถ้ามีชุดต่อไป ให้เปิดกลุ่มหรือช่องใหม่ใน SGS คัดลอกคะแนน แล้วกด **อ่านคะแนนชุดต่อไป**
 
-ลำดับนักเรียนในไฟล์ไม่ต้องตรงกับ SGS เพราะจับคู่ด้วยเลขประจำตัว ถ้าไฟล์ไม่มีเลขประจำตัวก็ใช้ได้ คะแนนจะลงตามลำดับแถว และต้องยืนยันก่อนว่าลำดับตรงกัน
+หน้าคุณลักษณะฯ และหน้าการอ่านฯ ปุ่มจะเป็น **กรอกคะแนน** กรอกแล้วคะแนนยังไม่ถูกบันทึก ให้กดปุ่มบันทึกของ SGS ที่มีกรอบสีม่วงก่อนออกจากหน้านั้น
+
+ถ้าคัดลอกแถวหัวตารางมาด้วย ส่วนเสริมจะแสดงชื่อช่องในไฟล์ไว้ใต้ชื่อช่องของ SGS ให้เทียบกัน
+
+ลำดับนักเรียนในไฟล์ไม่ต้องตรงกับ SGS เพราะจับคู่ด้วยเลขประจำตัว ถ้าไฟล์ไม่มีเลขประจำตัวก็ใช้ได้ คะแนนจะลงตามลำดับแถว และต้องยืนยันก่อนว่าคนแรกและคนสุดท้ายตรงกับไฟล์
 
 ## เลือกแบบที่ชอบได้
 
@@ -37,7 +42,7 @@
 
 - **แผงข้าง** (ค่าเริ่มต้น): เห็นรายชื่อคู่กับหน้า SGS และเปิดค้างไว้ได้
 - **บนตาราง SGS**: เห็นคะแนนใหม่ในช่องของ SGS ก่อนบันทึก
-- **หน้าต่างเล็ก**: เปิดจากไอคอน และจะปิดเมื่อคลิกที่หน้า SGS
+- **หน้าต่างเล็ก**: เปิดจากไอคอน และจะปิดเมื่อคลิกที่หน้า SGS ต้องกดไอคอนอีกครั้งเพื่อตรวจ
 
 ## ส่วนเสริมตรวจอะไรให้ก่อนกรอก
 
@@ -52,7 +57,7 @@
 
 ## ข้อควรระวัง
 
-- คะแนนที่กรอกจะแทนคะแนนเดิมในช่องนั้น ส่วนเสริมจะบอกก่อนว่าแทนกี่ช่อง ของใคร
+- คะแนนที่กรอกจะแทนคะแนนเดิมในช่องนั้น ส่วนเสริมจะบอกก่อนว่าแทนกี่ช่อง ของใคร และหลังบันทึกจะมีปุ่ม **คัดลอกคะแนนเดิม** ให้เก็บไว้ในไฟล์ได้
 - ช่องที่เว้นว่างไว้ในไฟล์ จะไม่เปลี่ยนคะแนนเดิม
 
 ## คำถามที่พบบ่อย
@@ -62,6 +67,12 @@
 
 **ขึ้นว่า “ยังอ่านหน้านี้ไม่ได้”**
 Chrome ให้ส่วนเสริมอ่านเฉพาะแท็บที่กดไอคอน ปิดแผงข้าง ไปที่แท็บ SGS แล้วกดไอคอนอีกครั้ง
+
+**ขึ้นว่า “อ่านคะแนนที่คัดลอกไม่ได้”**
+คลิกในส่วนเสริมหนึ่งครั้ง แล้วกดปุ่มอีกครั้ง ถ้ายังไม่ได้ ให้คัดลอกจากไฟล์ใหม่
+
+**เปลี่ยนปุ่มลัด `Alt+Shift+S` ได้ไหม**
+ได้ พิมพ์ `chrome://extensions/shortcuts` ในช่องที่อยู่ของ Chrome แล้วตั้งปุ่มใหม่
 
 **ปิดส่วนเสริมระหว่างบันทึกได้ไหม**
 รอจนขึ้นว่าบันทึกครบก่อน ถ้าเผลอปิด ให้โหลดหน้า SGS ใหม่ แล้วเปิดส่วนเสริมเพื่อตรวจอีกครั้ง
@@ -88,7 +99,7 @@ Chrome ให้ส่วนเสริมอ่านเฉพาะแท็�
 
 SGS QuickSync is a free Chrome extension for Thai teachers. It pastes scores copied from Excel or Google Sheets into SGS (Secondary Grading System), the online grading system used by Thai secondary schools. It is not an official SGS product.
 
-It fills three SGS pages: course scores, desirable characteristics, and reading, analytical thinking and writing. It matches students by ID, or by row order when the copied cells have no IDs, and shows every score before it fills anything. On the score page it presses SGS's save button and reads the page again to check each score. Teachers choose between a side panel, a bar on the SGS page and a popup. Scores go only into the open SGS page.
+It fills three SGS pages: course scores, desirable characteristics, and reading, analytical thinking and writing. It matches students by ID, or by row order when the copied cells have no IDs, and shows every score before it fills anything. On the score page it presses SGS's save button and reads the page again to check each score. On the other two pages the teacher presses Save, and the extension then checks. `Alt+Shift+S` opens it. Teachers choose between a side panel, a bar on the SGS page and a popup. Scores go only into the open SGS page.
 
 ### Development
 
@@ -103,7 +114,7 @@ bun run check
 bun run build
 ```
 
-`bun tests/sgs-server.ts` starts a made-up SGS at http://localhost:4173 (also `/ten`, `/q` and `/?drop`), so you never need real students.
+`bun tests/sgs-server.ts` starts a made-up SGS at http://localhost:4173 (also `/ten`, `/q`, `/?drop` and `/?slow=15`), so you never need real students.
 
 To try your build, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select `build/chrome-mv3`. After a change, build again and press the reload icon on the extension's card.
 

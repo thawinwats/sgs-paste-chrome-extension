@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
-import { makePlan, type Plan } from "../src/core/plan";
+import { keepOld, makePlan, oldScores, type Plan, replacedOld } from "../src/core/plan";
 import { say } from "../src/core/say";
 import { checkPage, fillPage, readPage, showAll } from "../src/page/in-page";
 import { boxId, type SgsPage, sgsPage } from "./sgs-page";
@@ -48,7 +48,7 @@ function ready(copied: string): Extract<Plan, { status: "ready" }> {
 /** Where each score would go: the end of the box's name and the score. */
 const goes = (copied: string) => Object.fromEntries(ready(copied).tasks.map(({ id, value }) => [id.split("_ctl").pop(), value]));
 const words = (result: Plan) => {
-  const { title, lines } = say({ step: "plan", plan: result });
+  const { title, lines } = say({ step: "plan", plan: result }, "panel");
   return [title, ...lines.map(({ text }) => text)].join(" | ");
 };
 
@@ -93,7 +93,7 @@ describe("matching by student ID", () => {
     const result = ready("90001\t11\t1\n90099\t12\t2\n90003\t\t");
     expect(result).toMatchObject({ extra: ["90099"], tasks: [{ value: "11" }, { value: "1" }] });
     expect(result.rows.map(({ file }) => file)).toEqual([1, null, 3]);
-    expect(words(result)).toMatch(/มี 1 คนในไฟล์ที่ไม่อยู่ในกลุ่มนี้.*90099.*เลขที่ 2, 3 ไม่มีคะแนน/);
+    expect(words(result)).toMatch(/มี 1 คนในไฟล์ที่ไม่อยู่ในกลุ่มนี้.*90099.*เลขที่ 2 ไม่อยู่ในไฟล์.*เลขที่ 3 ไม่มีคะแนน/);
   });
 
   test("tells about a row without an ID", () => {
@@ -177,7 +177,7 @@ describe("stops before filling", () => {
   test("a locked column, no save button, and a page that is not for scores", () => {
     open(one);
     box("", 1, "S1").disabled = true;
-    expect(plan("1\n2\n3")).toEqual({ status: "locked", column: "1" });
+    expect(plan("1\n2\n3")).toEqual({ status: "locked", kind: "", column: "1" });
     open(one);
     document.querySelector('[id$="SaveButton"]')?.remove();
     expect(plan("1\n2\n3")).toEqual({ status: "no-save-button" });
@@ -210,7 +210,7 @@ describe("filling and checking", () => {
     await Bun.sleep(60);
     const check = checkPage(first.tasks);
     expect(check).toEqual({ status: "checked", wrong: [boxId("", 1, "S1")] });
-    expect(say({ step: "checked", plan: first, wrong: [boxId("", 1, "S1")] })).toMatchObject({
+    expect(say({ step: "checked", plan: first, wrong: [boxId("", 1, "S1")] }, "panel")).toMatchObject({
       title: "SGS ไม่ได้บันทึก 1 จาก 3 ช่อง",
       lines: [{ text: expect.stringContaining("เลขที่ 2") }, { text: "อีก 2 ช่องบันทึกแล้ว" }],
     });
@@ -245,8 +245,37 @@ describe("filling and checking", () => {
     open({ kind: "Q", students: 3 });
     fillPage(ready("90001\t3\n90002\t2\n90003\t1").tasks, false);
     const result = ready("90001\t3\n90002\t2\n90003\t1");
-    expect(result).toMatchObject({ tasks: [], unsaved: 3 });
+    expect(result).toMatchObject({ tasks: [], unsaved: [{ value: "3" }, { value: "2" }, { value: "1" }] });
     expect(words(result)).toMatch(/กรอกแล้ว 3 ช่อง ยังไม่ได้บันทึก/);
+  });
+
+  test("names the open class, the headings in the file and a student who is missing", () => {
+    open(one);
+    const result = ready("เลขประจำตัว\tชื่อ\tเก็บ 1\n90001\tก\t11\n90003\tค\t13");
+    expect(result).toMatchObject({ place: "ค00001 วิชาตัวอย่าง · กลุ่ม 1", headings: ["เก็บ 1"] });
+    expect(words(result)).toContain("เลขที่ 2 ไม่อยู่ในไฟล์");
+  });
+
+  test("success still names who was left out", () => {
+    open(one);
+    const plan = ready("90001\t11\n90099\t12");
+    const { title, lines } = say({ step: "checked", plan, wrong: [] }, "panel");
+    expect(title).toBe("บันทึกครบ 1 ช่อง");
+    expect(lines.map(({ text }) => text).join()).toContain("90099");
+  });
+
+  test("the old scores survive a second try and can be copied", async () => {
+    open({ ...one, saved: { "0_S1": "5.0", "1_S1": "6.0" } });
+    dropped = ["1_S1"];
+    const first = ready("11\n12\n13");
+    expect(say({ step: "plan", plan: first }, "table").lines.map(({ text }) => text).join()).toContain("เลขที่ 1: 5.0 เป็น 11");
+    fillPage(first.tasks, true);
+    await Bun.sleep(60);
+    const second = keepOld(ready("11\n12\n13"), first);
+    expect(second.tasks).toHaveLength(1);
+    expect(replacedOld(second)).toBe(true);
+    expect(oldScores(second)).toBe("90001\t5.0\n90002\t6.0\n90003\t");
+    expect(say({ step: "checked", plan: second, wrong: [] }, "panel").title).toBe("บันทึกครบแล้วทั้ง 3 ช่อง");
   });
 
   test("a blank first item moves nothing", () => {

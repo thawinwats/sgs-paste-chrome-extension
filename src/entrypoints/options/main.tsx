@@ -1,17 +1,20 @@
 import { useEffect, useState } from "preact/hooks";
 import { DEFAULT_LAYOUT, getLayout, type Layout, setLayout } from "../../core/settings";
 import { LayoutPicture } from "../../ui/layout-picture";
-import { Brand } from "../../ui/parts";
+import { Brand, GUIDE } from "../../ui/parts";
 import { start } from "../../ui/start";
 
 const LAYOUTS: { id: Layout; name: string; about: string }[] = [
   { id: "panel", name: "แผงข้าง", about: "เห็นรายชื่อคู่กับหน้า SGS และเปิดค้างไว้ระหว่างบันทึก" },
   { id: "table", name: "บนตาราง SGS", about: "เห็นคะแนนใหม่ในช่องของ SGS ก่อนบันทึก หน้าจอกว้างเต็มที่" },
-  { id: "popup", name: "หน้าต่างเล็ก", about: "เปิดจากไอคอนเหมือนเดิม แต่จะปิดเมื่อคลิกที่หน้า SGS" },
+  { id: "popup", name: "หน้าต่างเล็ก", about: "เปิดจากไอคอนเหมือนเดิม แต่จะปิดเมื่อคลิกที่หน้า SGS ต้องกดไอคอนอีกครั้งเพื่อตรวจ" },
 ];
-const from = Number(new URLSearchParams(location.search).get("from"));
+const query = new URLSearchParams(location.search);
+const from = Number(query.get("from"));
+/** The icon was pressed on a page that Chrome keeps for itself. */
+const blocked = query.has("blocked");
 
-/** Closes the settings and brings the SGS page back in front. */
+/** Closes the settings and brings the tab the teacher came from back in front. */
 async function goBack() {
   await chrome.tabs.update(from, { active: true }).catch(() => {});
   window.close();
@@ -33,6 +36,11 @@ function Options() {
       <header class="hd">
         <Brand />
       </header>
+      {blocked && (
+        <p class="why" role="status" data-testid="blocked">
+          เปิดหน้าบันทึกคะแนนใน SGS ก่อน แล้วกดไอคอนอีกครั้ง
+        </p>
+      )}
       <h1>ตั้งค่า</h1>
       <fieldset>
         <legend>เลือกแบบที่ใช้ตรวจคะแนนก่อนกรอก</legend>
@@ -54,18 +62,18 @@ function Options() {
       <div class="rowx">
         <p role="status" data-testid="saved" class={saved ? "good" : ""}>
           {saved
-            ? `บันทึกแล้ว ครั้งต่อไปจะใช้แบบ “${LAYOUTS.find(({ id }) => id === layout)?.name}”`
+            ? `บันทึกแล้ว กลับไปหน้า SGS แล้วกดไอคอน SGS QuickSync เพื่อเปิดแบบ “${LAYOUTS.find(({ id }) => id === layout)?.name}”`
             : "เปลี่ยนได้ทุกเมื่อ ทุกแบบตรวจและบันทึกคะแนนเหมือนกัน"}
         </p>
         {from > 0 && (
           <button type="button" class="main" data-testid="back" onClick={goBack}>
-            กลับไปหน้า SGS
+            {blocked ? "กลับไปแท็บเดิม" : "กลับไปหน้า SGS"}
           </button>
         )}
       </div>
       <ul class="about">
         <li>
-          <a href="https://math-now-th.vercel.app/sgs-paste" target="_blank" rel="noreferrer">
+          <a href={GUIDE} target="_blank" rel="noreferrer">
             วิธีใช้<span>เปิดคู่มือบนเว็บ Math Now</span>
           </a>
         </li>

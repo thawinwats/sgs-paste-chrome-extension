@@ -1,30 +1,30 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
-import { keepOld, makePlan, onlyEmpty, type Plan, type Ready } from "./plan";
+import { isClear, keepOld, makePlan, onlyEmpty, type Plan, type Ready } from "./plan";
+import { getWay, type Way } from "./settings";
 import type { CheckResult, PageRead, Task } from "./types";
 
 /** Why pressing the button did not do what the teacher expected. */
-export type Notice = "changed" | "not-all" | "same-copy" | "still" | "not-saved";
+export type Notice = "changed" | "not-all" | "same-copy" | "still";
 export type State =
   | { step: "reading" | "blocked" | "no-clipboard" | "next" }
   | { step: "showing"; slow?: boolean }
   | { step: "plan"; plan: Plan; notice?: Notice }
   | { step: "saving"; plan: Ready; slow?: boolean }
-  | { step: "filled"; plan: Ready; notice?: Notice }
   | { step: "checked"; plan: Ready; wrong: string[] }
   | { step: "unsure"; why: "changed" | "slow"; tried: Ready };
 
 /** These screens ask the teacher to change SGS or to copy again, and either can be the answer. */
 const EITHER = ["columns", "wrong-class"];
 
-/** What has to survive when SGS loads the page again under the layout on the table. */
-export type Job = { copied: string; plan?: Ready };
+/** What has to survive when SGS loads the page again under the layout on the table. `go` is for scores that go in without a look. */
+export type Job = { copied: string; plan?: Ready; go?: boolean };
 
 /** How a layout reaches the SGS page. */
 export type SgsPage = {
   /** Fails when the browser does not let us read it. */
   clipboard(): Promise<string>;
   read(): Promise<PageRead | null>;
-  fill(tasks: Task[], save: boolean): Promise<boolean>;
+  fill(tasks: Task[]): Promise<boolean>;
   check(tasks: Task[]): Promise<CheckResult | null>;
   showAll(total: number): Promise<boolean>;
   keep(job: Job | null): Promise<void>;
@@ -77,45 +77,34 @@ export function useSync(page: SgsPage, job: Job | null = null) {
     [page, show],
   );
 
-  /**
-   * On the traits and reading pages the teacher presses Save, whenever that is. The scores can be
-   * checked once the page they were typed into is gone. Until then they are not saved, so never give up.
-   */
-  const watch = useCallback(
-    async (ready: Ready, notice?: Notice) => {
-      const mine = ++run.current;
-      show({ step: "filled", plan: ready, notice });
-      for (;;) {
-        await wait(1000);
-        if (mine !== run.current) return;
-        const check = await page.check(ready.tasks);
-        if (mine !== run.current) return;
-        if (!check || check.status === "waiting") continue;
-        if (check.status === "checked") await page.keep(null);
-        return show(check.status === "checked" ? { step: "checked", plan: ready, wrong: check.wrong } : { step: "unsure", why: "changed", tried: ready });
-      }
+  const save = useCallback(
+    async (ready: Ready) => {
+      run.current++;
+      show({ step: "saving", plan: ready });
+      await page.keep({ copied: copied.current, plan: ready });
+      if (await page.fill(ready.tasks)) return verify(ready).then(() => true);
+      // The page changed since it was read, and nothing was written.
+      await page.keep(null);
+      return false;
     },
-    [page, show],
+    [page, verify, show],
   );
 
-  /** Reads the page again, with the scores that were copied. */
+  /** Reads the page again, with the scores that were copied. `go` puts them in at once when nothing needs an answer. */
   const again = useCallback(
-    async (notice?: Notice) => {
+    async (notice?: Notice, go = false) => {
       const mine = ++run.current;
       const next = await plan();
       if (mine !== run.current) return;
-      if (next?.status === "ready" && !next.tasks.length && next.unsaved.length) {
-        // Typed in already, but not saved. Mark the page once more and go on waiting for the teacher.
-        const ready = { ...next, tasks: next.unsaved, unsaved: [] };
-        await page.keep({ copied: copied.current, plan: ready });
-        if (await page.fill(ready.tasks, false)) return mine === run.current ? watch(ready, notice && "not-saved") : undefined;
-        await page.keep(null);
-      }
       // A plan that can go ahead needs no word about a check, unless something else happened.
       if (notice === "still" && next?.status === "ready") notice = undefined;
+      if (go && next && isClear(next)) {
+        if (await save(next)) return;
+        return again("changed");
+      }
       if (mine === run.current) show(next ? { step: "plan", plan: next, notice } : { step: "blocked" });
     },
-    [page, plan, watch, show],
+    [plan, save, show],
   );
 
   /** `asked` is false when only the icon was pressed, which can mean that the teacher just wants to look. */
@@ -135,11 +124,11 @@ export function useSync(page: SgsPage, job: Job | null = null) {
     const isSame = text !== "" && text === copied.current && !sgsWasWrong;
     copied.current = text;
     await page.keep(null);
-    await again(asked && isSame ? (EITHER.includes(status) ? "still" : "same-copy") : undefined);
+    const go = !isSame && (await getWay()) === "now";
+    await again(asked && isSame ? (EITHER.includes(status) ? "still" : "same-copy") : undefined, go);
   }, [page, again, show]);
 
   const fill = useCallback(async (keepsOld = false) => {
-    run.current++;
     let ready = now.current.step === "plan" ? now.current.plan : null;
     if (now.current.step === "checked") {
       // Fill what SGS missed. The page has loaded since, so work out again what is still different.
@@ -148,16 +137,8 @@ export function useSync(page: SgsPage, job: Job | null = null) {
       ready = keepOld(next, now.current.plan);
     } else if (keepsOld && ready?.status === "ready") ready = onlyEmpty(ready);
     if (ready?.status !== "ready" || !ready.tasks.length) return;
-    const save = !ready.kind;
-    show({ step: "saving", plan: ready });
-    await page.keep({ copied: copied.current, plan: ready });
-    if (!(await page.fill(ready.tasks, save))) {
-      // The page changed since it was read, and nothing was written.
-      await page.keep(null);
-      return again("changed");
-    }
-    await (save ? verify(ready) : watch(ready));
-  }, [page, plan, again, verify, watch, show]);
+    if (!(await save(ready))) await again("changed");
+  }, [plan, again, save]);
 
   /** Reads the page again after the teacher asked for it, and says so when nothing has changed. */
   const recheck = useCallback(async () => {
@@ -174,7 +155,8 @@ export function useSync(page: SgsPage, job: Job | null = null) {
     const [shown, total] = open.status === "few" ? [open.shown, open.total] : [open.rows.length, open.rows.length + open.more];
     const mine = ++run.current;
     show({ step: "showing" });
-    await page.keep({ copied: copied.current });
+    const go = (await getWay()) === "now";
+    await page.keep({ copied: copied.current, go });
     if (await page.showAll(total)) {
       const start = Date.now();
       while (Date.now() < start + 30_000) {
@@ -184,7 +166,7 @@ export function useSync(page: SgsPage, job: Job | null = null) {
         if (mine !== run.current) return;
         if (read?.status === "ok" && read.students.length > shown) {
           await page.keep(null);
-          return again();
+          return again(undefined, go);
         }
       }
     }
@@ -192,12 +174,19 @@ export function useSync(page: SgsPage, job: Job | null = null) {
     await again("not-all");
   }, [page, again, show]);
 
+  const [way, setWay] = useState<Way>("check");
   useEffect(() => {
-    if (job?.plan?.kind) void watch(job.plan);
-    else if (job?.plan) {
+    void getWay().then(setWay);
+    const changed = ({ way }: { [key: string]: chrome.storage.StorageChange }) => way && setWay(way.newValue === "now" ? "now" : "check");
+    chrome.storage.local.onChanged.addListener(changed);
+    return () => chrome.storage.local.onChanged.removeListener(changed);
+  }, []);
+
+  useEffect(() => {
+    if (job?.plan) {
       show({ step: "saving", plan: job.plan });
       void verify(job.plan);
-    } else if (job) void page.keep(null).then(() => again());
+    } else if (job) void page.keep(null).then(() => again(undefined, job.go));
     else void read();
     const stop = page.onLoad?.(() => {
       const { current } = now;
@@ -209,7 +198,7 @@ export function useSync(page: SgsPage, job: Job | null = null) {
         });
     });
     const stopIcon = page.onIcon?.(() => {
-      if (!["reading", "saving", "showing", "filled"].includes(now.current.step)) void read(false);
+      if (!["reading", "saving", "showing"].includes(now.current.step)) void read(false);
     });
     return () => {
       run.current++;
@@ -225,5 +214,5 @@ export function useSync(page: SgsPage, job: Job | null = null) {
       void { read: () => read(), next: () => read(), again: recheck, fill: () => fill(keepsOld), "show-all": showAll }[does](),
     [read, recheck, fill, showAll],
   );
-  return { state, press };
+  return { state, press, way };
 }

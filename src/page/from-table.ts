@@ -13,7 +13,7 @@ export const fromTable = (root: ShadowRoot): SgsPage => ({
     return pasteInto(root);
   },
   read: async () => readPage(),
-  fill: async (tasks, save) => fillPage(tasks, save),
+  fill: async (tasks) => fillPage(tasks),
   check: async (tasks) => checkPage(tasks),
   showAll: async (total) => showAll(total),
   keep: async (job) => void (await ask({ ask: "keep", job })),

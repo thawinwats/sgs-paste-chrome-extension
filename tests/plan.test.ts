@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
-import { keepOld, makePlan, onlyEmpty, oldScores, type Plan, replacedOld } from "../src/core/plan";
+import { isClear, keepOld, makePlan, onlyEmpty, oldScores, type Plan, replacedOld } from "../src/core/plan";
 import { say } from "../src/core/say";
 import { checkPage, fillPage, readPage, showAll } from "../src/page/in-page";
 import { boxId, type SgsPage, sgsPage } from "./sgs-page";
@@ -193,7 +193,7 @@ describe("filling and checking", () => {
   test("fills all at once, saves once and reads the page again", async () => {
     open(one);
     const { tasks } = ready("11\n12\n13");
-    expect(fillPage(tasks, true)).toBe(true);
+    expect(fillPage(tasks)).toBe(true);
     expect([0, 1, 2].map((row) => box("", row, "S1").value)).toEqual(["11", "12", "13"]);
     expect(checkPage(tasks)).toEqual({ status: "waiting" });
     await Bun.sleep(60);
@@ -207,7 +207,7 @@ describe("filling and checking", () => {
     open(one);
     dropped = ["1_S1"];
     const first = ready("11\n12\n13");
-    fillPage(first.tasks, true);
+    fillPage(first.tasks);
     await Bun.sleep(60);
     const check = checkPage(first.tasks);
     expect(check).toEqual({ status: "checked", wrong: [boxId("", 1, "S1")] });
@@ -223,31 +223,43 @@ describe("filling and checking", () => {
     const { tasks } = ready("11\n12\n13");
     open({ ...one, first: 50 });
     await Bun.sleep(1);
-    expect(fillPage(tasks, true)).toBe(false);
+    expect(fillPage(tasks)).toBe(false);
     expect(checkPage(tasks)).toEqual({ status: "changed" });
     open(one);
     box("", 2, "S1").value = "5";
-    expect(fillPage(tasks, true)).toBe(false);
+    expect(fillPage(tasks)).toBe(false);
     expect(box("", 0, "S1").value).toBe("");
   });
 
-  test.each(["Q", "L"] as const)("the %s page leaves saving to the teacher", async (kind) => {
+  test.each(["Q", "L"] as const)("the %s page is saved and checked too", async (kind) => {
     open({ kind, students: 3 });
     // The first student has no marks, and the first item of the third is blank.
     const { tasks } = ready("90001\t\t\n90002\t3\t2\n90003\t\t1");
-    expect(fillPage(tasks, false)).toBe(true);
-    await Bun.sleep(60);
-    expect(changes).toEqual([`01_${kind}1`, `01_${kind}2`, `02_${kind}2`]);
-    expect(saves).toBe(0);
+    expect(fillPage(tasks)).toBe(true);
     expect(checkPage(tasks)).toEqual({ status: "waiting" });
+    expect(changes).toEqual([`01_${kind}1`, `01_${kind}2`, `02_${kind}2`]);
+    await Bun.sleep(60);
+    expect(saves).toBe(1);
+    expect(checkPage(tasks)).toEqual({ status: "checked", wrong: [] });
   });
 
-  test("marks waiting for the teacher to press Save are not filled again", async () => {
-    open({ kind: "Q", students: 3 });
-    fillPage(ready("90001\t3\n90002\t2\n90003\t1").tasks, false);
-    const result = ready("90001\t3\n90002\t2\n90003\t1");
-    expect(result).toMatchObject({ tasks: [], unsaved: [{ value: "3" }, { value: "2" }, { value: "1" }] });
-    expect(words(result)).toMatch(/กรอกแล้ว 3 ช่อง ยังไม่ได้บันทึก/);
+  test("scores go in without a look only when there is nothing to answer", () => {
+    const three = "90001\t11\n90002\t12\n90003\t13";
+    open(one);
+    expect(isClear(plan(three))).toBe(true);
+    // No IDs, a student of another group, over the full score, another heading, nothing new.
+    expect(isClear(plan("11\n12\n13"))).toBe(false);
+    expect(isClear(plan(`${three}\n90099\t9`))).toBe(false);
+    expect(isClear(plan(three.replace("12", "26")))).toBe(false);
+    expect(isClear(plan(`เลขประจำตัว\tปลายภาค\n${three}`))).toBe(false);
+    open({ ...one, saved: { "1_S1": "6.0" } });
+    expect(isClear(plan(three))).toBe(false);
+    open({ ...one, saved: { "0_S1": "11.0", "1_S1": "12.0", "2_S1": "13.0" } });
+    expect(isClear(plan(three))).toBe(false);
+  });
+
+  test("the buttons say so when scores go in without a look", () => {
+    expect(say({ step: "next" }, "panel", false, "now")).toMatchObject({ lines: [{ text: "คัดลอกคะแนนของกลุ่มนี้ แล้วกด “ลงคะแนนชุดต่อไป”" }], action: { label: "ลงคะแนนชุดต่อไป" } });
   });
 
   test("names the open class, the headings in the file and a student who is missing", () => {
@@ -292,7 +304,7 @@ describe("filling and checking", () => {
     dropped = ["1_S1"];
     const first = ready("11\n12\n13");
     expect(say({ step: "plan", plan: first }, "table").lines.map(({ text }) => text).join()).toContain("เลขที่ 1: 5.0 เป็น 11");
-    fillPage(first.tasks, true);
+    fillPage(first.tasks);
     await Bun.sleep(60);
     const second = keepOld(ready("11\n12\n13"), first);
     expect(second.tasks).toHaveLength(1);
@@ -307,7 +319,7 @@ describe("filling and checking", () => {
     const first = onlyEmpty(ready("11\n12\n13"));
     expect(first.tasks.map(({ value }) => value)).toEqual(["12", "13"]);
     expect(say({ step: "plan", plan: first }, "panel").title).toBe("พร้อมกรอก 2 ช่อง ให้ 2 คน");
-    fillPage(first.tasks, true);
+    fillPage(first.tasks);
     await Bun.sleep(60);
     const second = keepOld(ready("11\n12\n13"), first);
     expect(second.tasks.map(({ value }) => value)).toEqual(["13"]);

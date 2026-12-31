@@ -86,15 +86,15 @@ export function readPage(): PageRead {
     columns,
     students,
     total: Math.max(students.length, Number(document.querySelector('[id$="Pagination__TotalItems"]')?.textContent) || 0),
-    canSave: !!document.querySelector('[id$="_TblTranscriptsSaveButton"]'),
+    canSave: !!document.querySelector('[id*="TblTranscripts"][id$="SaveButton"]'),
   };
 }
 
 /**
- * Fills the boxes, and on the score page presses SGS's own save button. Nothing is written when any
+ * Fills the boxes and presses SGS's own save button. Nothing is written when any
  * box no longer belongs to the student it was read for.
  */
-export function fillPage(tasks: Task[], save: boolean): boolean {
+export function fillPage(tasks: Task[]): boolean {
   const squeeze = (text: string | null) => (text ?? "").replace(/\s+/g, "");
   const isRowOf = (box: Element, who: string) => {
     for (let row = box.closest("tr"); row; row = row.parentElement?.closest("tr") ?? null) {
@@ -104,8 +104,9 @@ export function fillPage(tasks: Task[], save: boolean): boolean {
     return false;
   };
   const boxes = tasks.map(({ id }) => document.getElementById(id) as HTMLInputElement | null);
-  const button = document.querySelector<HTMLElement>('[id$="_TblTranscriptsSaveButton"]');
-  if (save && !button) return false;
+  const button = document.querySelector<HTMLElement>('[id*="TblTranscripts"][id$="SaveButton"]');
+  if (!button) return false;
+  const isScores = button.id.endsWith("_TblTranscriptsSaveButton");
   for (const [at, { who, before }] of tasks.entries()) {
     const box = boxes[at];
     if (!box || box.disabled || box.value !== before || !isRowOf(box, who)) return false;
@@ -115,18 +116,12 @@ export function fillPage(tasks: Task[], save: boolean): boolean {
     box.value = value;
     // The traits and reading pages work out their result from this. The score page would save every
     // box in its own request, and refuses some when they come together, so it is saved once below.
-    if (!save) box.dispatchEvent(new Event("change", { bubbles: true }));
+    if (!isScores) box.dispatchEvent(new Event("change", { bubbles: true }));
   }
   // Saving loads the page again. The mark tells checkPage whether this is still the old page.
   if (boxes[0]) boxes[0].dataset.sgsQuicksync = "saving";
   // Answer first, because the click takes this page away.
-  if (save) setTimeout(() => button?.click(), 50);
-  else {
-    // Only the teacher saves these pages, so show where.
-    const theirs = document.querySelector<HTMLElement>('[id*="TblTranscripts"][id$="SaveButton"]');
-    theirs?.scrollIntoView?.({ block: "center" });
-    if (theirs) theirs.style.cssText += ";outline:3px solid #4f46e5;outline-offset:3px";
-  }
+  setTimeout(() => button.click(), 50);
   return true;
 }
 

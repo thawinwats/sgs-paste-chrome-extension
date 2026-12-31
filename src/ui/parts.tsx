@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { oldScores, onlyEmpty, replacedOld, replacing } from "../core/plan";
+import { needsConfirm, oldScores, onlyEmpty, replacedOld, replacing } from "../core/plan";
 import type { Say } from "../core/say";
 import type { State } from "../core/use-sync";
 import { Alert, Sliders, Spin, Tick, Zap } from "./icons";
@@ -58,16 +58,6 @@ export const Status = ({ tone, title, place, lines, help, jump }: Say & { jump?:
 
 export const isBusy = ({ step }: State) => step === "saving" || step === "showing";
 
-/**
- * Without IDs the order is the only link between the file and SGS, so the teacher confirms it.
- * The same goes for a file whose names or headings do not fit.
- */
-function needsConfirm(state: State): boolean {
-  if (state.step !== "plan" || state.plan.status !== "ready" || !state.plan.tasks.length) return false;
-  const { matched, otherNames, clash, rows } = state.plan;
-  return !matched || clash.length > 0 || otherNames.length > rows.length / 2;
-}
-
 export type How = "empty" | "replace";
 
 /** What the teacher has to answer before filling, and the plan as those answers make it. */
@@ -81,7 +71,7 @@ export function useAnswers(state: State) {
     setSure(false);
     setHow(null);
   }, [scores]);
-  const confirm = needsConfirm(state);
+  const confirm = !!plan && needsConfirm(plan);
   const old = plan ? replacing(plan).length : 0;
   const seen: State = plan && how === "empty" ? { step: "plan", plan: onlyEmpty(plan) } : state;
   return { sure, setSure, how, setHow, confirm, old, empty: plan ? plan.tasks.length - old : 0, seen, off: (confirm && !sure) || (old > 0 && !how) };
@@ -162,7 +152,7 @@ export function MainButton({ state, action, off, press }: { state: State; action
   return (
     <button
       type="button"
-      class={!busy && action?.quiet ? "out" : "main"}
+      class="main"
       data-testid="main"
       aria-disabled={busy || off}
       aria-describedby={off ? "sure" : undefined}

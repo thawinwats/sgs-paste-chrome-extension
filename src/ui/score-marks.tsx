@@ -7,7 +7,7 @@ type Place = Mark & { x: number; y: number; width: number; height: number; roomF
 function marksOf(state: State): Mark[] {
   const plan = "plan" in state ? state.plan : null;
   if (plan?.status !== "ready" && plan?.status !== "bad") return [];
-  const filled = state.step === "saving" || state.step === "filled" || state.step === "checked";
+  const filled = state.step === "saving" || state.step === "checked";
   const wrong = state.step === "checked" ? state.wrong : [];
   return plan.rows
     .flatMap(({ cells }) => cells)

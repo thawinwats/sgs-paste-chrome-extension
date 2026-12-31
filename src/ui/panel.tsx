@@ -12,10 +12,10 @@ const jump = (box: string) => document.querySelector(`[data-box="${box}"]`)?.scr
 /** The side panel and the small window: the same content in two places. The small window closes on a click outside it. */
 export function Panel({ layout }: { layout: "panel" | "popup" }) {
   const page = useMemo(fromExtension, []);
-  const { state, press } = useSync(page);
+  const { state, press, way } = useSync(page);
   const [away, setAway] = useState(false);
   const answers = useAnswers(state);
-  const words = say(answers.seen, layout, answers.how === "replace");
+  const words = say(answers.seen, layout, answers.how === "replace", way);
   useEffect(() => page.onAway(setAway), [page]);
 
   return (

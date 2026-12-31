@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { DEFAULT_LAYOUT, getLayout, type Layout, setLayout } from "../../core/settings";
+import { DEFAULT_LAYOUT, DEFAULT_WAY, getLayout, getWay, type Layout, setLayout, setWay, type Way } from "../../core/settings";
 import { LayoutPicture } from "../../ui/layout-picture";
 import { Brand, GUIDE } from "../../ui/parts";
 import { start } from "../../ui/start";
@@ -8,6 +8,10 @@ const LAYOUTS: { id: Layout; name: string; about: string }[] = [
   { id: "panel", name: "แผงข้าง", about: "เห็นรายชื่อคู่กับหน้า SGS และเปิดค้างไว้ระหว่างบันทึก" },
   { id: "table", name: "บนตาราง SGS", about: "เห็นคะแนนใหม่ในช่องของ SGS ก่อนบันทึก หน้าจอกว้างเต็มที่" },
   { id: "popup", name: "หน้าต่างเล็ก", about: "เปิดจากไอคอนเหมือนเดิม แต่จะปิดเมื่อคลิกที่หน้า SGS ต้องกดไอคอนอีกครั้งเพื่อตรวจ" },
+];
+const WAYS: { id: Way; name: string; about: string }[] = [
+  { id: "check", name: "ตรวจก่อน", about: "เห็นคะแนนของทุกคนก่อน แล้วค่อยกดกรอกและบันทึก" },
+  { id: "now", name: "ลงคะแนนเลย", about: "กดไอคอนครั้งเดียว กรอกและบันทึกทันที จะหยุดถามเมื่อมีอะไรไม่ตรง เช่น คะแนนเกินเต็ม ไม่มีเลขประจำตัว หรือมีคะแนนเดิม" },
 ];
 const query = new URLSearchParams(location.search);
 const from = Number(query.get("from"));
@@ -22,15 +26,22 @@ async function goBack() {
 
 function Options() {
   const [layout, choose] = useState<Layout | null>(null);
+  const [way, chooseWay] = useState<Way | null>(null);
   const [saved, setSaved] = useState(false);
   const [shortcut, setShortcut] = useState("");
   useEffect(() => void getLayout().then(choose), []);
+  useEffect(() => void getWay().then(chooseWay), []);
   useEffect(() => void chrome.commands.getAll().then((all) => setShortcut(all.find(({ name }) => name === "_execute_action")?.shortcut ?? "")), []);
-  if (!layout) return null;
+  if (!layout || !way) return null;
 
   const pick = async (next: Layout) => {
     choose(next);
     await setLayout(next);
+    setSaved(true);
+  };
+  const pickWay = async (next: Way) => {
+    chooseWay(next);
+    await setWay(next);
     setSaved(true);
   };
   return (
@@ -45,7 +56,7 @@ function Options() {
       )}
       <h1>ตั้งค่า</h1>
       <fieldset>
-        <legend>เลือกแบบที่ใช้ตรวจคะแนนก่อนกรอก</legend>
+        <legend>เลือกที่แสดงคะแนนและผลตรวจ</legend>
         <div class="lays">
           {LAYOUTS.map(({ id, name, about }) => (
             <label key={id} class="lay" data-testid={`layout-${id}`}>
@@ -61,11 +72,27 @@ function Options() {
           ))}
         </div>
       </fieldset>
+      <fieldset>
+        <legend>เลือกว่าจะตรวจก่อน หรือลงคะแนนเลย</legend>
+        <div class="lays">
+          {WAYS.map(({ id, name, about }) => (
+            <label key={id} class="lay" data-testid={`way-${id}`}>
+              <input type="radio" name="way" checked={way === id} onChange={() => pickWay(id)} />
+              <b>
+                <i />
+                {name}
+                {id === DEFAULT_WAY && <small>ค่าเริ่มต้น</small>}
+              </b>
+              <span>{about}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <div class="rowx">
         <p role="status" data-testid="saved" class={saved ? "good" : ""}>
           {saved
-            ? `บันทึกแล้ว กลับไปหน้า SGS แล้วกดไอคอน SGS QuickSync เพื่อเปิดแบบ “${LAYOUTS.find(({ id }) => id === layout)?.name}”`
-            : "เปลี่ยนได้ทุกเมื่อ ทุกแบบตรวจและบันทึกคะแนนเหมือนกัน"}
+            ? `บันทึกแล้ว กลับไปหน้า SGS แล้วกดไอคอน SGS QuickSync ได้เลย`
+            : "เปลี่ยนได้ทุกเมื่อ ทุกแบบบันทึกแล้วตรวจกับ SGS ให้ทุกช่อง"}
         </p>
         {from > 0 && (
           <button type="button" class="main" data-testid="back" onClick={goBack}>

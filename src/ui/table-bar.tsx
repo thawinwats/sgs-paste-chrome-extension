@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import { useCallback, useEffect, useRef } from "preact/hooks";
 import { say } from "../core/say";
 import { type Job, type SgsPage, useSync } from "../core/use-sync";
 import { copyFrom } from "../page/clipboard";
@@ -17,22 +17,17 @@ function jump(id: string) {
 }
 
 export function TableBar({ page, job, onClose }: { page: SgsPage; job: Job | null; onClose: () => void }) {
-  const { state, press } = useSync(page, job);
+  const { state, press, way } = useSync(page, job);
   const bar = useRef<HTMLElement>(null);
-  const [leaving, setLeaving] = useState(false);
   const answers = useAnswers(state);
-  const words = say(answers.seen, "table", answers.how === "replace");
+  const words = say(answers.seen, "table", answers.how === "replace", way);
 
   const busy = isBusy(state);
   const ready = state.step === "plan" && state.plan.status === "ready" && state.plan.tasks.length > 0;
-  const unsaved = state.step === "filled";
-  useEffect(() => setLeaving(false), [unsaved]);
   const close = useCallback(async () => {
-    // Closing takes away the reminder to save, so ask once.
-    if (unsaved && !leaving) return setLeaving(true);
     await page.keep(null);
     onClose();
-  }, [page, onClose, unsaved, leaving]);
+  }, [page, onClose]);
 
   // The bar comes last on the SGS page, so bring the keyboard to it. Reading the copied scores takes it away.
   const reading = state.step === "reading";
@@ -50,11 +45,11 @@ export function TableBar({ page, job, onClose }: { page: SgsPage; job: Job | nul
   return (
     <>
       <ScoreMarks state={answers.seen} />
-      <section class="bar" aria-label="SGS QuickSync" tabIndex={-1} ref={bar} onKeyDown={({ key }) => key === "Escape" && !busy && (leaving ? setLeaving(false) : void close())}>
+      <section class="bar" aria-label="SGS QuickSync" tabIndex={-1} ref={bar} onKeyDown={({ key }) => key === "Escape" && !busy && void close()}>
         <header class="hd">
           <Brand />
         </header>
-        <Status {...words} {...(leaving && { title: "คะแนนยังไม่ได้บันทึก ปิดแถบนี้หรือไม่" })} jump={jump} />
+        <Status {...words} jump={jump} />
         {/* The scores are drawn over the page, where a screen reader cannot find them. */}
         <div class="sr">
           <Roster state={answers.seen} hidden />
@@ -65,16 +60,10 @@ export function TableBar({ page, job, onClose }: { page: SgsPage; job: Job | nul
         <SecondButton second={words.second} press={press} />
         {!busy && (
           <button type="button" class="out" data-testid="close" onClick={() => void close()}>
-            {leaving ? "ปิดเลย" : ready ? "ยกเลิก" : "ปิด"}
+            {ready ? "ยกเลิก" : "ปิด"}
           </button>
         )}
-        {leaving ? (
-          <button type="button" class="main" data-testid="stay" onClick={() => setLeaving(false)}>
-            อยู่ต่อ
-          </button>
-        ) : (
-          <MainButton key="main" state={state} action={words.action} off={answers.off} press={(does) => press(does, answers.how === "empty")} />
-        )}
+        <MainButton key="main" state={state} action={words.action} off={answers.off} press={(does) => press(does, answers.how === "empty")} />
         <Settings busy={busy} onOpen={() => void ask({ ask: "settings" })} />
       </section>
     </>

@@ -54,7 +54,7 @@ export function fromExtension(): ExtensionPage {
       const behind = sgs && sgs !== front ? await runIn(sgs, readPage) : null;
       return behind ?? inFront;
     },
-    fill: async (tasks, save) => (await runIn(sgs, fillPage, tasks, save)) ?? false,
+    fill: async (tasks) => (await runIn(sgs, fillPage, tasks)) ?? false,
     check: (tasks) => runIn(sgs, checkPage, tasks),
     showAll: async (total) => (await runIn(sgs, showAll, total)) ?? false,
     keep: async () => {},

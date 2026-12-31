@@ -11,8 +11,8 @@
 | หน้าใน SGS | ก่อนกรอก | บันทึก |
 | --- | --- | --- |
 | บันทึกผลการเรียน | ติ๊กหัวช่องให้เท่ากับจำนวนช่องคะแนนที่คัดลอกมา | ส่วนเสริมกดบันทึกของ SGS ให้ แล้วตรวจทุกช่อง |
-| บันทึก คุณลักษณะอันพึงประสงค์ | ไม่ต้องติ๊กหัวช่อง เริ่มจากข้อ 1 | ครูกดบันทึกของ SGS เอง แล้วส่วนเสริมตรวจทุกช่อง |
-| บันทึก การอ่าน คิดวิเคราะห์ และเขียน | ไม่ต้องติ๊กหัวช่อง เริ่มจากข้อ 1 | ครูกดบันทึกของ SGS เอง แล้วส่วนเสริมตรวจทุกช่อง |
+| บันทึก คุณลักษณะอันพึงประสงค์ | ไม่ต้องติ๊กหัวช่อง เริ่มจากข้อ 1 | ส่วนเสริมกดบันทึกของ SGS ให้ แล้วตรวจทุกช่อง |
+| บันทึก การอ่าน คิดวิเคราะห์ และเขียน | ไม่ต้องติ๊กหัวช่อง เริ่มจากข้อ 1 | ส่วนเสริมกดบันทึกของ SGS ให้ แล้วตรวจทุกช่อง |
 
 ## วิธีติดตั้ง
 
@@ -30,7 +30,7 @@
 5. กด **กรอกและบันทึก** แล้วรอจนขึ้นว่า **บันทึกครบ** หน้า SGS จะโหลดใหม่หนึ่งครั้ง
 6. ถ้ามีชุดต่อไป ให้เปิดกลุ่มหรือช่องใหม่ใน SGS คัดลอกคะแนน แล้วกด **อ่านคะแนนชุดต่อไป**
 
-หน้าคุณลักษณะฯ และหน้าการอ่านฯ ปุ่มจะเป็น **กรอกคะแนน** กรอกแล้วคะแนนยังไม่ถูกบันทึก ให้กดปุ่มบันทึกของ SGS ที่มีกรอบสีม่วงก่อนออกจากหน้านั้น
+ถ้าไม่ต้องการดูคะแนนก่อนทุกครั้ง เลือก **ลงคะแนนเลย** ในหน้าตั้งค่า แล้วกดไอคอนครั้งเดียว ส่วนเสริมจะกรอก บันทึก และตรวจให้ทันที แต่จะหยุดถามก่อนเมื่อมีอะไรไม่ตรง เช่น คะแนนเกินคะแนนเต็ม มีนักเรียนที่ไม่อยู่ในกลุ่ม ไฟล์ไม่มีเลขประจำตัว หรือช่องมีคะแนนเดิมอยู่
 
 ถ้าคัดลอกแถวหัวตารางมาด้วย ส่วนเสริมจะแสดงชื่อช่องในไฟล์ไว้ใต้ชื่อช่องของ SGS ให้เทียบกัน
 
@@ -102,7 +102,7 @@ Chrome ให้ส่วนเสริมอ่านเฉพาะแท็�
 
 SGS QuickSync is a free Chrome extension for Thai teachers. It pastes scores copied from Excel or Google Sheets into SGS (Secondary Grading System), the online grading system used by Thai secondary schools. It is not an official SGS product.
 
-It fills three SGS pages: course scores, desirable characteristics, and reading, analytical thinking and writing. It matches students by ID, or by row order when the copied cells have no IDs, and shows every score before it fills anything. On the score page it presses SGS's save button and reads the page again to check each score. On the other two pages the teacher presses Save, and the extension then checks. `Alt+Shift+S` opens it. Teachers choose between a side panel, a bar on the SGS page and a popup. Scores go only into the open SGS page.
+It fills three SGS pages: course scores, desirable characteristics, and reading, analytical thinking and writing. It matches students by ID, or by row order when the copied cells have no IDs, and shows every score before it fills anything, unless the teacher chose to fill at once in the settings. It then presses SGS's save button and reads the page again to check each score. `Alt+Shift+S` opens it. Teachers choose between a side panel, a bar on the SGS page and a popup. Scores go only into the open SGS page.
 
 ### Development
 

@@ -1,5 +1,5 @@
 import { type Plan, replacing, type Row, type Skipped } from "./plan";
-import type { Layout } from "./settings";
+import type { Layout, Way } from "./settings";
 import type { Notice, State } from "./use-sync";
 
 /** `box` is the box in SGS that the line is about. */
@@ -11,7 +11,7 @@ export type Say = {
   title: string;
   place?: string;
   lines: Line[];
-  action?: { label: string; does: Does; quiet?: true };
+  action?: { label: string; does: Does };
   second?: { label: string; does: Does };
   help?: true;
 };
@@ -38,24 +38,12 @@ const NOTICES: Record<Notice, string> = {
   "not-all": "SGS ยังแสดงไม่ครบ ลองเปลี่ยนจำนวนต่อหน้าใน SGS เอง",
   "same-copy": "ยังเป็นคะแนนชุดเดิม ถ้าจะกรอกชุดใหม่ ให้คัดลอกจากไฟล์อีกครั้งก่อน",
   still: "ตรวจแล้ว ยังเหมือนเดิม",
-  "not-saved": "ตรวจแล้ว ยังไม่ได้กดบันทึกใน SGS",
 };
 /** The small window closes when the teacher clicks in SGS, and the bar goes when SGS `loads` another class. Their buttons are gone by then. */
 const press = (layout: Layout, button: string, loads = false) => (layout === "popup" || (loads && layout === "table") ? "กดไอคอน SGS QuickSync อีกครั้ง" : `กด “${button}”`);
 const whoIs = ({ row, id, name }: Skipped) => `แถวที่ ${row} ${[name, id && `(${id})`].filter(Boolean).join(" ")}`.trim();
 const showRest = ({ rows, more }: Extract<Plan, { status: "ready" }>) => (more > 0 ? ({ label: `แสดงครบ ${rows.length + more} คน`, does: "show-all" } as const) : undefined);
 const SLOW: Line = { tone: "warn", text: "SGS ยังตอบช้า อย่าเพิ่งปิดหน้านี้" };
-
-/** The marks are typed in, and only the teacher can save them. The small window cannot wait for that. */
-const sayUnsaved = (boxes: number, layout: Layout): Say => ({
-  tone: "warn",
-  title: `กรอกแล้ว ${boxes} ช่อง ยังไม่ได้บันทึก`,
-  lines: [
-    { tone: "warn", text: "กดปุ่มบันทึกของ SGS ที่มีกรอบสีม่วง ก่อนออกจากหน้านี้" },
-    { text: layout === "popup" ? "บันทึกแล้วกดไอคอน SGS QuickSync อีกครั้งเพื่อตรวจ" : "เมื่อครูกดบันทึกแล้ว เราจะตรวจทุกช่องให้เอง" },
-  ],
-  action: { label: "ตรวจอีกครั้ง", does: "again", quiet: true },
-});
 
 function sayPlan(plan: Plan, layout: Layout, replaces: boolean): Say {
   switch (plan.status) {
@@ -152,7 +140,6 @@ function sayPlan(plan: Plan, layout: Layout, replaces: boolean): Say {
     }
     case "ready": {
       const { tasks, rows, same, extra, noId, otherNames, clash, matched } = plan;
-      if (!tasks.length && plan.unsaved.length) return sayUnsaved(plan.unsaved.length, layout);
       if (!tasks.length) {
         return {
           tone: same ? "good" : undefined,
@@ -169,7 +156,7 @@ function sayPlan(plan: Plan, layout: Layout, replaces: boolean): Say {
       const replaced = replacing(plan);
       const old = [...new Set(replaced.map(({ no }) => no))];
       const lines: Line[] = [];
-      const fillLabel = plan.kind ? "กรอก" : "กรอกและบันทึก";
+      const fillLabel = "กรอกและบันทึก";
       for (const { heading, column } of clash) lines.push({ tone: "warn", text: `หัวช่องไม่ตรงกัน: “${heading}” ในไฟล์จะลงช่อง ${column} ใน SGS` });
       const typo = extra.length === 1 && missing.length === 1 ? rows.find(({ no }) => no === missing[0]) : undefined;
       if (typo) lines.push({ tone: "warn", text: `${whoIs(extra[0])} ไม่มีในหน้า SGS อาจเป็นเลขที่ ${typo.no} (${typo.id}) ที่พิมพ์เลขผิด จะข้ามไว้ก่อน` });
@@ -201,14 +188,25 @@ function sayPlan(plan: Plan, layout: Layout, replaces: boolean): Say {
         second: showRest(plan),
         title: extra.length ? `มี ${extra.length} คนในไฟล์ที่ไม่อยู่ในกลุ่มนี้` : `พร้อมกรอก ${tasks.length} ช่อง ให้ ${people} คน`,
         lines: [...lines, ...more(plan.more)],
-        action: { label: extra.length ? `${fillLabel} ${people} คนที่ตรงกัน` : replaces && replaced.length ? `${fillLabel} (แทน ${replaced.length} ช่อง)` : plan.kind ? "กรอกคะแนน" : fillLabel, does: "fill" },
+        action: { label: extra.length ? `${fillLabel} ${people} คนที่ตรงกัน` : replaces && replaced.length ? `${fillLabel} (แทน ${replaced.length} ช่อง)` : fillLabel, does: "fill" },
       };
     }
   }
 }
 
 /** What the teacher reads in every layout, and what the main button does. */
-export function say(state: State, layout: Layout, replaces = false): Say {
+export function say(state: State, layout: Layout, replaces = false, way: Way = "check"): Say {
+  const words = sayState(state, layout, replaces);
+  if (way === "check") return words;
+  // The buttons that read new scores put them in as well, so they say so.
+  return {
+    ...words,
+    lines: words.lines.map((line) => ({ ...line, text: line.text.replace("“อ่านคะแนน", "“ลงคะแนน") })),
+    action: words.action && { ...words.action, label: words.action.label.replace(/^อ่านคะแนน/, "ลงคะแนน").replace("อ่านอีกครั้ง", "ลงอีกครั้ง") },
+  };
+}
+
+function sayState(state: State, layout: Layout, replaces: boolean): Say {
   switch (state.step) {
     case "reading":
       return { title: "กำลังอ่านหน้า SGS", lines: [] };
@@ -243,10 +241,6 @@ export function say(state: State, layout: Layout, replaces = false): Say {
           ...(layout === "popup" ? [{ tone: "warn", text: "อย่าเพิ่งคลิกที่อื่น หน้าต่างนี้จะปิดก่อนตรวจเสร็จ" } as const] : []),
         ],
       };
-    case "filled": {
-      const words = { ...sayUnsaved(state.plan.tasks.length, layout), place: state.plan.place };
-      return state.notice ? { ...words, lines: [{ text: NOTICES[state.notice] }, ...words.lines] } : words;
-    }
     case "checked": {
       const { wrong, plan } = state;
       const count = plan.tasks.length;
@@ -286,7 +280,7 @@ export function say(state: State, layout: Layout, replaces = false): Say {
           ...(plan.retry ? [{ text: `ลองอีกครั้งแล้วยังไม่ได้ พิมพ์ใน SGS เอง: ${some(byHand, "ช่อง")}` }] : []),
         ],
         help: true,
-        action: { label: plan.kind ? `กรอก ${wrong.length} ช่องที่เหลือ` : `บันทึก ${wrong.length} ช่องที่เหลือ`, does: "fill" },
+        action: { label: `บันทึก ${wrong.length} ช่องที่เหลือ`, does: "fill" },
       };
     }
     case "unsure":
@@ -298,7 +292,7 @@ export function say(state: State, layout: Layout, replaces = false): Say {
           {
             text:
               state.why === "changed"
-                ? `กลับไปที่ ${state.tried.place || "วิชาและกลุ่มเดิม"} แล้วตรวจอีกครั้ง ${state.tried.kind ? "ถ้ายังไม่ได้กดบันทึกใน SGS คะแนนอาจหาย ต้องกรอกใหม่" : "ถ้า SGS ให้เข้าสู่ระบบใหม่ ให้เข้าก่อน"}`
+                ? `กลับไปที่ ${state.tried.place || "วิชาและกลุ่มเดิม"} แล้วตรวจอีกครั้ง ถ้า SGS ให้เข้าสู่ระบบใหม่ ให้เข้าก่อน`
                 : layout === "table"
                   ? "โหลดหน้า SGS ใหม่ แล้วเราจะตรวจให้เอง กรอกซ้ำได้ ไม่เสียหาย"
                   : `โหลดหน้า SGS ใหม่ แล้ว${press(layout, "ตรวจอีกครั้ง")} กรอกซ้ำได้ ไม่เสียหาย`,

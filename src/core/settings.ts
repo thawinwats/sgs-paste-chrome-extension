@@ -9,6 +9,12 @@ export async function getLayout(): Promise<Layout> {
 }
 export const setLayout = (layout: Layout) => chrome.storage.local.set({ layout });
 
+/** Whether the teacher looks at the scores before they go in. `now` still stops when something does not fit. */
+export type Way = "check" | "now";
+export const DEFAULT_WAY: Way = "check";
+export const getWay = async (): Promise<Way> => ((await chrome.storage.local.get("way")).way === "now" ? "now" : DEFAULT_WAY);
+export const setWay = (way: Way) => chrome.storage.local.set({ way });
+
 /** Opens the settings page, which can then bring the teacher back to this tab. `blocked` says that Chrome does not let us work there. */
 export const openSettings = (tabId?: number, blocked = false) =>
   chrome.tabs.create({ url: chrome.runtime.getURL(`/options.html${tabId ? `?from=${tabId}${blocked ? "&blocked" : ""}` : ""}`), openerTabId: tabId });

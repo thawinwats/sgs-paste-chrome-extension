@@ -20,7 +20,7 @@ export type Plan =
   | { status: "duplicate"; id: string }
   | { status: "locked"; kind: Kind; column: string }
   | ({ status: "bad"; problems: Problem[] } & Filled)
-  | ({ status: "ready"; tasks: Task[]; same: number; unsaved: Task[]; extra: Skipped[]; noId: Skipped[]; otherNames: string[]; clash: { heading: string; column: string }[]; retry?: true; onlyEmpty?: true } & Filled);
+  | ({ status: "ready"; tasks: Task[]; same: number; extra: Skipped[]; noId: Skipped[]; otherNames: string[]; clash: { heading: string; column: string }[]; retry?: true; onlyEmpty?: true } & Filled);
 
 export type Ready = Extract<Plan, { status: "ready" }>;
 
@@ -174,8 +174,6 @@ export function makePlan(page: PageRead, copied: string): Plan {
   const problems: Problem[] = [];
   let locked = "";
   let same = 0;
-  /** Traits and reading marks that are typed in already, but wait for the teacher to press Save. */
-  const unsaved: Task[] = [];
   const list = students.map((student, index): Row => {
     const row = rowOf.get(index);
     const cells = used.map(({ name, score }, col): Cell => {
@@ -198,10 +196,6 @@ export function makePlan(page: PageRead, copied: string): Plan {
         same++;
         return { ...cell, state: "same" };
       }
-      if (equal && kind) {
-        unsaved.push({ id: box.id, value, before: box.value, who: student.who });
-        return { ...cell, state: "same" };
-      }
       tasks.push({ id: box.id, value, before: box.value, who: student.who });
       return { ...cell, before: equal ? "" : cell.before, state: "new" };
     });
@@ -211,8 +205,8 @@ export function makePlan(page: PageRead, copied: string): Plan {
   if (locked) return { status: "locked", kind, column: locked };
   const filled: Filled = { kind, place, matched, columns: used, headings, rows: list, more: total - students.length };
   if (problems.length) return { status: "bad", problems, ...filled };
-  if (tasks.length && !kind && !page.canSave) return { status: "no-save-button" };
-  return { status: "ready", tasks, same, unsaved, extra, noId, otherNames, clash, ...filled };
+  if (tasks.length && !page.canSave) return { status: "no-save-button" };
+  return { status: "ready", tasks, same, extra, noId, otherNames, clash, ...filled };
 }
 
 /** A second try reads the page again. The scores from before the first try are still the old ones. */
@@ -223,6 +217,16 @@ export function keepOld(next: Ready, first: Ready): Ready {
   const again = first.onlyEmpty ? onlyEmpty(next, kept) : next;
   return { ...again, retry: true, rows: again.rows.map((row) => ({ ...row, cells: row.cells.map((cell) => ({ ...cell, before: old.get(cell.id) ?? cell.before })) })) };
 }
+
+/**
+ * Without IDs the order is the only link between the file and SGS, so the teacher confirms it.
+ * The same goes for a file whose names or headings do not fit.
+ */
+export const needsConfirm = ({ tasks, matched, otherNames, clash, rows }: Ready) => tasks.length > 0 && (!matched || clash.length > 0 || otherNames.length > rows.length / 2);
+
+/** Whether the scores can go in without the teacher looking first: nothing to answer, and nobody left out. */
+export const isClear = (plan: Plan): plan is Ready =>
+  plan.status === "ready" && plan.tasks.length > 0 && !needsConfirm(plan) && !plan.otherNames.length && !plan.extra.length && !plan.noId.length && !replacing(plan).length;
 
 /** The boxes whose old score would be replaced. */
 export const replacing = ({ rows }: Filled) =>

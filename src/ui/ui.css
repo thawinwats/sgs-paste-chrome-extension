@@ -189,6 +189,8 @@ fieldset { border: 0; padding: 0; }
 legend { padding: 0; margin-bottom: 18px; color: #475569; font-size: 15px; }
 .lays { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 .lay { position: relative; display: flex; flex-direction: column; padding: 14px; border-radius: 16px; background: #fff; border: 2px solid #8b8b95; cursor: pointer; }
+.set fieldset + fieldset { margin-top: 28px; }
+.lay b:nth-child(2) { margin-top: 0; }
 .lay:hover { border-color: var(--indigo); }
 .lay:has(:checked) { border-color: var(--indigo); background: var(--soft); }
 .lay .pic { width: 100%; height: auto; border-radius: 10px; stroke: none; border: 1px solid var(--line); }

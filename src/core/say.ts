@@ -134,11 +134,12 @@ function sayPlan(plan: Plan, layout: Layout): Say {
       const old = [...new Set(replaced.map(({ no }) => no))];
       const lines: Line[] = [];
       if (extra.length) lines.push({ tone: "warn", text: `เลขประจำตัว ${some(extra)} ไม่มีในหน้า SGS จะข้าม${extra.length > 1 ? "คนเหล่านี้" : "คนนี้"}` });
-      if (!matched) lines.push({ tone: "warn", text: "ไฟล์นี้ไม่มีเลขประจำตัว จะใส่ตามลำดับแถว ตรวจคนแรกและคนสุดท้ายกับไฟล์ก่อน" });
+      if (!matched) lines.push({ tone: "warn", text: "ไฟล์นี้ไม่มีเลขประจำตัว จะใส่ตามลำดับแถว ตรวจสองคนนี้กับไฟล์ก่อน" });
       if (matched && !extra.length) lines.push({ text: "จับคู่ด้วยเลขประจำตัวแล้ว" });
       if (missing.length) lines.push({ tone: "warn", text: `เลขที่ ${some(missing)} ไม่อยู่ในไฟล์ ตรวจว่าพิมพ์เลขประจำตัวผิดหรือไม่` });
       if (blank.length) lines.push({ text: `เลขที่ ${some(blank)} ไม่มีคะแนน จะไม่เปลี่ยน` });
-      if (!plan.kind && plan.columns.length > 1 && !plan.headings.some(Boolean)) lines.push({ text: `คะแนนลงช่อง ${plan.columns.map(({ name }) => name).join(", ")} จากซ้ายไปขวา` });
+      // On the table the scores are already drawn in their columns.
+      if (layout !== "table" && !plan.kind && plan.columns.length > 1 && !plan.headings.some(Boolean)) lines.push({ text: `คะแนนลงช่อง ${plan.columns.map(({ name }) => name).join(", ")} จากซ้ายไปขวา` });
       if (noId) lines.push({ tone: "warn", text: `ข้าม ${noId} แถวในไฟล์ที่ไม่มีเลขประจำตัว` });
       if (replaced.length) {
         // The other layouts show the old score beside the new one in the list.

@@ -53,11 +53,12 @@ svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; s
 .say h2.good svg { color: #059669; }
 .say h2.warn svg { color: #b45309; }
 .say h2.err svg { color: var(--rose); }
-.say .place { color: var(--ink); font-weight: 700; }
+.say .place { margin-bottom: 4px; color: var(--ink); font-weight: 700; }
+.say p + p { margin-top: 2px; }
 .say a { display: inline-flex; align-items: center; min-height: 44px; color: var(--deep); font-weight: 700; text-underline-offset: 4px; }
 .jump { color: inherit; font-weight: inherit; text-align: left; text-decoration: underline; text-underline-offset: 4px; }
 .say p { color: var(--body); text-wrap: pretty; overflow-wrap: anywhere; }
-.say .warn { color: var(--amber); font-weight: 700; }
+.say .warn { color: var(--amber); }
 .say .err { color: var(--rose); font-weight: 700; }
 
 .cardt { position: relative; flex: 0 1 auto; min-height: 120px; margin: 0 16px; overflow: auto; background: #fff; border: 1px solid var(--line); border-radius: 16px; }

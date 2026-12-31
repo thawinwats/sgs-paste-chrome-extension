@@ -7,7 +7,14 @@ import { Brand, Confirm, CopyOld, isBusy, MainButton, needsConfirm, SecondButton
 import { Example, Roster } from "./roster";
 import { ScoreMarks } from "./score-marks";
 
-const jump = (box: string) => document.getElementById(box)?.scrollIntoView({ block: "center", inline: "nearest" });
+/** Shows the box in the part of the page that the bar leaves free. */
+function jump(id: string) {
+  const box = document.getElementById(id);
+  if (!box) return;
+  const bar = document.querySelector("sgs-quicksync")?.shadowRoot?.querySelector<HTMLElement>(".bar");
+  box.style.scrollMarginBottom = `${(bar?.offsetHeight ?? 0) + 24}px`;
+  box.scrollIntoView({ block: "center", inline: "nearest" });
+}
 
 export function TableBar({ page, job, onClose }: { page: SgsPage; job: Job | null; onClose: () => void }) {
   const { state, press } = useSync(page, job);
@@ -45,11 +52,10 @@ export function TableBar({ page, job, onClose }: { page: SgsPage; job: Job | nul
   return (
     <>
       <ScoreMarks state={state} />
-      <section class="bar" aria-label="SGS QuickSync" tabIndex={-1} ref={bar} onKeyDown={({ key }) => key === "Escape" && !busy && void close()}>
+      <section class="bar" aria-label="SGS QuickSync" tabIndex={-1} ref={bar} onKeyDown={({ key }) => key === "Escape" && !busy && (leaving ? setLeaving(false) : void close())}>
         <header class="hd">
           <Brand />
         </header>
-        <Settings busy={busy} onOpen={() => void ask({ ask: "settings" })} />
         <Status {...words} {...(leaving && { title: "คะแนนยังไม่ได้บันทึก ปิดแถบนี้หรือไม่" })} jump={jump} />
         {/* The scores are drawn over the page, where a screen reader cannot find them. */}
         <div class="sr">
@@ -71,6 +77,7 @@ export function TableBar({ page, job, onClose }: { page: SgsPage; job: Job | nul
         ) : (
           <MainButton key="main" state={state} action={words.action} off={confirm && !sure} press={press} />
         )}
+        <Settings busy={busy} onOpen={() => void ask({ ask: "settings" })} />
       </section>
     </>
   );

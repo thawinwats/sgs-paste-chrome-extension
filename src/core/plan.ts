@@ -15,11 +15,11 @@ export type Plan =
   | { status: "columns"; kind: Kind; copied: number; ticked: string[]; headings: string[]; example: string[] }
   | { status: "rows"; copied: number; shown: number }
   | { status: "wrong-class" }
-  | { status: "order"; wrong: { no: string; called: string }[] }
+  | { status: "order"; matched: boolean; wrong: { no: string; name: string; called: string }[] }
   | { status: "duplicate"; id: string }
   | { status: "locked"; kind: Kind; column: string }
   | ({ status: "bad"; problems: Problem[] } & Filled)
-  | ({ status: "ready"; tasks: Task[]; same: number; unsaved: Task[]; extra: Skipped[]; noId: Skipped[]; otherNames: string[]; retry?: true } & Filled);
+  | ({ status: "ready"; tasks: Task[]; same: number; unsaved: Task[]; extra: Skipped[]; noId: Skipped[]; otherNames: string[]; clash: { heading: string; column: string }[]; retry?: true } & Filled);
 
 const NUMBER = /^\d+(\.\d+)?$/;
 const clean = (cell: string) => cell.replace(/[๐-๙]/g, (digit) => String(digit.charCodeAt(0) - 0x0e50)).replace(/\s+/g, " ").trim();
@@ -27,7 +27,20 @@ const clean = (cell: string) => cell.replace(/[๐-๙]/g, (digit) => String(dig
 const idKey = (id: string) => (/^\d+$/.test(id) ? id.replace(/^0+(?=\d)/, "") : "");
 
 const LETTER = /\p{L}/u;
-const plainName = (name: string) => name.replace(/^(เด็กชาย|เด็กหญิง|ด\.\s?ช\.|ด\.\s?ญ\.|นางสาว|น\.\s?ส\.|นาย|นาง)/, "").replace(/[\s.]/g, "");
+const TITLE = /^(เด็กชาย|เด็กหญิง|ด\.\s?ช\.|ด\.\s?ญ\.|นางสาว|น\.\s?ส\.|นาย|นาง)\s*/;
+const nameWords = (name: string) => name.replace(TITLE, "").split(/\s+/).filter(Boolean);
+/** The file may leave out the title or the family name. */
+function isSameName(a: string, b: string): boolean {
+  const [one, two] = [nameWords(a), nameWords(b)];
+  return one.join("") === two.join("") || (Math.min(one.length, two.length) === 1 && one[0] === two[0]);
+}
+
+/** What a column heading says when it can only mean one thing, or "". */
+function meaning(heading: string): string {
+  if (/กลางภาค|midterm/i.test(heading)) return "กลางภาค";
+  if (/ปลายภาค|final/i.test(heading)) return "ปลายภาค";
+  return heading.match(/^(?:ช่อง(?:ที่)?\s*)?(\d+)$/)?.[1] ?? "";
+}
 
 /** The column of the copied cells that holds student IDs, or -1. */
 function findIds(rows: string[][], width: number, students: Student[]): number {
@@ -140,21 +153,19 @@ export function makePlan(page: PageRead, copied: string): Plan {
   }
   const used = columns.slice(0, from.length);
 
-  // Without IDs, names in the file can still show that the order is wrong.
+  // Names in the file can show that the rows, or only the IDs, are in the wrong order.
   const called = (row: number) => rows[row].slice(0, from[0]).filter((cell) => LETTER.test(cell)).join(" ");
-  const otherNames: string[] = [];
-  if (!matched) {
-    const onPage = students.map(({ name }) => plainName(name));
-    const isSame = (a: string, b: string) => a.length > 1 && b.length > 1 && (a.startsWith(b) || b.startsWith(a));
-    const inFile = rows.map((_, row) => plainName(called(row)));
-    const numbers = students.map(({ no }, index) => no || String(index + 1));
-    const other = inFile.flatMap((name, row) => (name && !isSame(name, onPage[row]) ? [row] : []));
-    // A name that is spelled differently is only worth a look. One that belongs to someone else stops everything.
-    const wrong = other.filter((row) => onPage.includes(inFile[row]));
-    if (wrong.length) return { status: "order", wrong: wrong.map((row) => ({ no: numbers[row], called: called(row) })) };
-    // The same few words on every row are a class or a group, not names.
-    if (new Set(inFile.filter(Boolean)).size > rows.length / 2) otherNames.push(...other.map((row) => numbers[row]));
-  }
+  const inFile = students.map((_, index) => (rowOf.has(index) ? called(rowOf.get(index) as number) : ""));
+  const other = students.flatMap(({ name }, index) => (name && inFile[index] && !isSameName(inFile[index], name) ? [index] : []));
+  const toRow = (index: number) => ({ no: students[index].no || String(index + 1), name: students[index].name, called: inFile[index] });
+  // A name that is spelled differently is only worth a look. One that belongs to someone else stops everything.
+  const wrong = other.filter((index) => students.some(({ name }) => name && isSameName(inFile[index], name)));
+  if (wrong.length) return { status: "order", matched, wrong: wrong.map(toRow) };
+  // The same few words on every row are a class or a group, not names.
+  const areNames = new Set(inFile.filter(Boolean)).size > inFile.filter(Boolean).length / 2;
+  const otherNames = areNames ? other.map((index) => toRow(index).no) : [];
+  const headings = from.map((col) => heading[col] ?? "");
+  const clash = used.flatMap(({ name }, col) => (meaning(headings[col]) && meaning(name) && meaning(headings[col]) !== meaning(name) ? [{ heading: headings[col], column: name }] : []));
 
   const tasks: Task[] = [];
   const problems: Problem[] = [];
@@ -191,14 +202,14 @@ export function makePlan(page: PageRead, copied: string): Plan {
       tasks.push({ id: box.id, value, before: box.value, who: student.who });
       return { ...cell, before: equal ? "" : cell.before, state: "new" };
     });
-    return { no: student.no || String(index + 1), id: student.id, name: student.name, file: row === undefined ? null : at[row], called: row === undefined ? "" : called(row), cells };
+    return { no: student.no || String(index + 1), id: student.id, name: student.name, file: row === undefined ? null : at[row], called: inFile[index], cells };
   });
 
   if (locked) return { status: "locked", kind, column: locked };
-  const filled: Filled = { kind, place, matched, columns: used, headings: used.map((_, col) => heading[from[col]] ?? ""), rows: list, more: total - students.length };
+  const filled: Filled = { kind, place, matched, columns: used, headings, rows: list, more: total - students.length };
   if (problems.length) return { status: "bad", problems, ...filled };
   if (tasks.length && !kind && !page.canSave) return { status: "no-save-button" };
-  return { status: "ready", tasks, same, unsaved, extra, noId, otherNames, ...filled };
+  return { status: "ready", tasks, same, unsaved, extra, noId, otherNames, clash, ...filled };
 }
 
 /** A second try reads the page again. The scores from before the first try are still the old ones. */

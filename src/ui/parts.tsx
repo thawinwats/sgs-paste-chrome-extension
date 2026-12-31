@@ -58,9 +58,15 @@ export const Status = ({ tone, title, place, lines, help, jump }: Say & { jump?:
 
 export const isBusy = ({ step }: State) => step === "saving" || step === "showing";
 
-/** Without IDs the order is the only link between the file and SGS, so the teacher confirms it. */
-export const needsConfirm = (state: State) =>
-  state.step === "plan" && state.plan.status === "ready" && !state.plan.matched && state.plan.tasks.length > 0;
+/**
+ * Without IDs the order is the only link between the file and SGS, so the teacher confirms it.
+ * The same goes for a file whose names or headings do not fit.
+ */
+export function needsConfirm(state: State): boolean {
+  if (state.step !== "plan" || state.plan.status !== "ready" || !state.plan.tasks.length) return false;
+  const { matched, otherNames, clash, rows } = state.plan;
+  return !matched || clash.length > 0 || otherNames.length > rows.length / 2;
+}
 
 /** Other scores have to be confirmed again. Reading the same ones once more does not count. */
 export function useConfirmReset(state: State, setSure: (on: boolean) => void) {
@@ -72,6 +78,7 @@ export function useConfirmReset(state: State, setSure: (on: boolean) => void) {
 export function Confirm({ state, on, set }: { state: State; on: boolean; set: (on: boolean) => void }) {
   const rows = "plan" in state && state.plan.status === "ready" ? state.plan.rows.filter(({ cells }) => cells.some(({ value }) => value)) : [];
   const people = rows.length > 1 ? [rows[0], rows[rows.length - 1]] : rows;
+  const matched = "plan" in state && state.plan.status === "ready" && state.plan.matched;
   return (
     <div class="sure" id="sure">
       <ul>
@@ -89,8 +96,9 @@ export function Confirm({ state, on, set }: { state: State; on: boolean; set: (o
         <i>
           <Tick />
         </i>
-        {people.length > 1 ? "ตรงกับไฟล์ทั้งสองคน" : "ตรงกับไฟล์"}
+        {matched ? "ตรวจกับไฟล์แล้ว กรอกได้" : people.length > 1 ? "ตรงกับไฟล์ทั้งสองคน" : "ตรงกับไฟล์"}
       </label>
+      <p class="hint">ตรวจกับไฟล์ แล้วติ๊กตรงนี้ก่อน</p>
     </div>
   );
 }
@@ -103,7 +111,7 @@ export function CopyOld({ state, copy }: { state: State; copy: (text: string) =>
   if (!plan || !replacedOld(plan)) return null;
   return (
     <button type="button" class="out" data-testid="copy-old" onClick={() => setDone(copy(oldScores(plan)))}>
-      {done === null ? "คัดลอกคะแนนเดิม" : done ? "คัดลอกคะแนนเดิมแล้ว" : "คัดลอกไม่ได้ กดอีกครั้ง"}
+      {done === null ? "คัดลอกคะแนนเดิม" : done ? "คัดลอกแล้ว วางเก็บไว้ในไฟล์ได้" : "คัดลอกไม่ได้ กดอีกครั้ง"}
     </button>
   );
 }
@@ -122,7 +130,14 @@ export function MainButton({ state, action, off, press }: { state: State; action
       data-testid="main"
       aria-disabled={busy || off}
       aria-describedby={off ? "sure" : undefined}
-      onClick={() => !busy && !off && action && press(action.does)}
+      onClick={({ currentTarget }) => {
+        if (busy) return;
+        if (!off) return action && press(action.does);
+        // Say what is missing, and go there.
+        const sure = (currentTarget.getRootNode() as Document | ShadowRoot).querySelector<HTMLElement>("#sure");
+        sure?.classList.add("look");
+        sure?.querySelector("input")?.focus();
+      }}
     >
       {busy ? (
         <>

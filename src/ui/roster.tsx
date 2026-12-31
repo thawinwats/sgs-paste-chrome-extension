@@ -72,7 +72,7 @@ export function Roster({ state, hidden = false }: { state: State; hidden?: boole
               </td>
               <td>
                 <span class="who">{row.name || row.id}</span>
-                {plan.matched ? row.name && <small>{row.id}</small> : row.file && <small>{row.called ? `ในไฟล์: ${row.called}` : `แถวที่ ${row.file} ในไฟล์`}</small>}
+                {plan.matched ? row.name && <small>{"otherNames" in plan && plan.otherNames.includes(row.no) ? `ในไฟล์: ${row.called}` : row.id}</small> : row.file && <small>{row.called ? `ในไฟล์: ${row.called}` : `แถวที่ ${row.file} ในไฟล์`}</small>}
               </td>
               {row.cells.some(({ value }) => value) ? (
                 row.cells.map(({ id, column, value, before, state: cell }) => {
@@ -87,7 +87,11 @@ export function Roster({ state, hidden = false }: { state: State; hidden?: boole
                           <span class="sr"> เป็น </span>
                         </s>
                       )}
-                      {value}
+                      {value || (
+                        <span class="blank">
+                          {before ? <small>คงเดิม {before}</small> : many ? "-" : "ว่าง"}
+                        </span>
+                      )}
                       {bad && <span class="sr"> {wrong ? "ยังไม่ได้บันทึก" : "ต้องแก้"}</span>}
                       {wrong && value && !bad && isHot(row) && <Saved />}
                     </td>

@@ -69,9 +69,11 @@ export function useSync(page: SgsPage, job: Job | null = null) {
         if (Date.now() > start + SLOW && !("slow" in now.current)) show({ step: "saving", plan: ready, slow: true });
         await wait(250);
       }
-      await page.keep(null);
-      if (check?.status === "checked") show({ step: "checked", plan: ready, wrong: check.wrong });
-      else show({ step: "unsure", why: check?.status === "changed" ? "changed" : "slow", tried: ready });
+      // Until the check has an answer the bar has to come back after SGS loads, so its job is kept.
+      if (check?.status === "checked") {
+        await page.keep(null);
+        show({ step: "checked", plan: ready, wrong: check.wrong });
+      } else show({ step: "unsure", why: check?.status === "changed" ? "changed" : "slow", tried: ready });
     },
     [page, show],
   );
@@ -90,7 +92,7 @@ export function useSync(page: SgsPage, job: Job | null = null) {
         const check = await page.check(ready.tasks);
         if (mine !== run.current) return;
         if (!check || check.status === "waiting") continue;
-        await page.keep(null);
+        if (check.status === "checked") await page.keep(null);
         return show(check.status === "checked" ? { step: "checked", plan: ready, wrong: check.wrong } : { step: "unsure", why: "changed", tried: ready });
       }
     },
@@ -160,11 +162,12 @@ export function useSync(page: SgsPage, job: Job | null = null) {
 
   /** Reads the page again after the teacher asked for it, and says so when nothing has changed. */
   const recheck = useCallback(async () => {
+    const { current } = now;
     const mine = ++run.current;
     show({ step: "reading" });
     await wait(250);
-    if (mine === run.current) await again("still");
-  }, [again, show]);
+    if (mine === run.current) await (current.step === "unsure" ? verify(current.tried) : again("still"));
+  }, [again, verify, show]);
 
   const showAll = useCallback(async () => {
     const open = now.current.step === "plan" ? now.current.plan : null;

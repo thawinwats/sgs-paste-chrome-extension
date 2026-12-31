@@ -91,6 +91,10 @@ svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; s
 .eg table { width: 100%; margin: 10px 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .eg td { border: 1px solid #d5d7dd; padding: 6px 10px; background: var(--soft); font-weight: 700; }
 
+.hint { display: none; color: var(--amber); font-weight: 700; }
+.look .hint { display: block; }
+.look .ck i { border-color: #b45309; }
+.blank { color: var(--sub); font-weight: 400; }
 .sure ul { list-style: none; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
 .sure li { display: flex; justify-content: space-between; gap: 12px; }
 .sure li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -139,13 +143,13 @@ svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; s
 .bar .say h2 { font-size: 18px; }
 .bar > :is(.ck, .out, .main) { flex: none; white-space: nowrap; }
 .bar .out { border: 1px solid rgba(0, 0, 0, 0.14); }
-.bar .hd + .ib { margin-left: -8px; }
+.bar .ib { margin-left: -8px; }
 .ib[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 /* A narrow window, or a page that is zoomed in: the message gets a row of its own. */
 @media (max-width: 1080px) {
   .bar { left: 12px; right: 12px; bottom: 12px; flex-wrap: wrap; gap: 8px 12px; max-height: 60vh; overflow-y: auto; }
   .bar .say { order: -1; flex: 1 1 100%; }
-  .bar .hd + .ib { margin-right: auto; }
+  .bar .hd { margin-right: auto; }
 }
 /* Little room: the words and the guide say the same as the example, and the buttons must stay in sight. */
 @media (max-width: 1080px), (max-height: 640px) {

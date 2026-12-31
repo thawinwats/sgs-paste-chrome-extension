@@ -81,7 +81,7 @@ function Options() {
         </li>
         <li>
           <a href="https://math-now-th.vercel.app/" target="_blank" rel="noreferrer">
-            เครื่องมืออื่นของ Math Now<span>แปลงคะแนนเต็ม รูปเป็น PDF</span>
+            เครื่องมืออื่นของ Math Now<span>แปลงคะแนนเต็ม และแปลงรูปเป็น PDF</span>
           </a>
         </li>
         {shortcut && (

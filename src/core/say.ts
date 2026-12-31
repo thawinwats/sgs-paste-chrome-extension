@@ -70,7 +70,7 @@ function sayPlan(plan: Plan, layout: Layout, replaces: boolean): Say {
       if (plan.chosen)
         return {
           title: "SGS ยังไม่มีรายชื่อในกลุ่มนี้",
-          lines: [{ text: "ตรวจชั้น วิชา และกลุ่ม ถ้าถูกแล้ว กดปุ่ม “สร้าง” ของ SGS ในหน้าคุณลักษณะก่อน" }, { text: `เมื่อรายชื่อขึ้นแล้ว ${press(layout, READ.label, true)}` }],
+          lines: [{ text: "ตรวจชั้น วิชา และกลุ่ม ถ้าถูกแล้ว กดปุ่ม “สร้าง” ของ SGS ที่อยู่ข้างช่องรายวิชา" }, { text: `เมื่อรายชื่อขึ้นแล้ว ${press(layout, READ.label, true)}` }],
           action: READ,
         };
       return { title: "เลือกวิชาและกลุ่มใน SGS ก่อน", lines: [{ text: `เมื่อรายชื่อนักเรียนขึ้นแล้ว ${press(layout, READ.label, true)}` }], action: READ };

@@ -9,7 +9,7 @@ export function findCurrent(features: Features): keyof Features | null {
   if (!container) return null;
 
   // Find the entry [key, value] where the condition is met
-  const foundEntry = Object.entries(features).find(([_, feature]) => {
+  const foundEntry = Object.entries(features).find(([, feature]) => {
     const xpath = `.//td[contains(., '${feature.name}')]`;
     const result = document.evaluate(
       xpath, 

@@ -1,110 +1,96 @@
-# SGS Copy Paste Automation Chrome Extension
+# SGS QuickSync
 
-A Chrome extension that automates copy and paste operations for SGS (Singapore Government Services) applications.
+ส่วนเสริมฟรีของ Chrome สำหรับครู คัดลอกคะแนนจาก Excel หรือ Google Sheets แล้ววางลงตารางในระบบ SGS ได้ทั้งห้องในครั้งเดียว ไม่ต้องพิมพ์ทีละช่อง
 
-## Features
+**[ติดตั้งจาก Chrome Web Store](https://chromewebstore.google.com/detail/sgs-quicksync/gmdcciohmiopahooieigkdplpcinlemb)** · [ดูวิดีโอวิธีใช้](https://www.youtube.com/watch?v=9Y5OZzREApY) · [English](#english)
 
-- Automated copy and paste functionality
-- Clipboard integration
-- Active tab scripting capabilities
-- React-based popup interface
+> SGS QuickSync ไม่ใช่โปรแกรมของ สพฐ. หรือผู้ดูแลระบบ SGS กรุณาตรวจคะแนนในระบบและ ปพ.5 ทุกครั้งก่อนส่ง
 
-## Manual Installation Guide
+## ใช้กับหน้าไหนได้บ้าง
 
-### Prerequisites
+| หน้าใน SGS | ก่อนวาง |
+| --- | --- |
+| บันทึกผลการเรียน | ติ๊กหัวช่องให้เท่ากับจำนวนช่องที่คัดลอกมา |
+| บันทึก คุณลักษณะอันพึงประสงค์ | ไม่ต้องติ๊กหัวช่อง เริ่มวางจากข้อ 1 |
+| บันทึก การอ่าน คิดวิเคราะห์ และเขียน | ไม่ต้องติ๊กหัวช่อง เริ่มวางจากข้อ 1 |
 
-- Google Chrome browser
-- Node.js (for development)
-- npm or bun package manager
+## วิธีติดตั้ง
 
-### Development Setup
+ใช้ Chrome บนคอมพิวเตอร์ ใช้บนมือถือหรือแท็บเล็ตไม่ได้
 
-1. **Clone or download the repository**
-   ```bash
-   git clone <repository-url>
-   cd sgs-paste-chrome-extension
-   ```
+1. เปิด [หน้า SGS QuickSync ใน Chrome Web Store](https://chromewebstore.google.com/detail/sgs-quicksync/gmdcciohmiopahooieigkdplpcinlemb)
+2. กดปุ่มเพิ่มลงใน Chrome แล้วกดยืนยัน
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   # or
-   bun install
-   ```
+## วิธีใช้
 
-3. **Build the extension**
-   ```bash
-   npm run build
-   # or
-   bun run build
-   ```
+1. เข้า SGS เปิดหน้าที่จะกรอก แล้วเลือกวิชาและกลุ่ม
+2. ตั้งจำนวนรายการต่อหน้าให้ครบทั้งห้อง เพราะ SGS แสดงครั้งละ 10 คน และส่วนเสริมวางได้เฉพาะคนที่เห็นอยู่ในหน้านั้น
+3. คัดลอกเฉพาะคะแนนจาก Excel หรือ Google Sheets ไม่ต้องรวมหัวตาราง ชื่อ หรือเลขประจำตัว
+4. ถ้าเป็นหน้าบันทึกผลการเรียน ให้ติ๊กหัวช่องที่จะใส่คะแนน
+5. กดไอคอน SGS QuickSync แล้วกด **เริ่ม Sync ข้อมูลเข้า SGS**
+6. ตรวจคะแนน แล้วบันทึก
+   - หน้าคุณลักษณะฯ และหน้าการอ่านฯ: กดปุ่มบันทึกของ SGS
+   - หน้าบันทึกผลการเรียน: โหลดหน้าใหม่ แล้วดูว่าคะแนนยังอยู่ครบ
 
-### Installing in Chrome
+## ข้อควรระวังในเวอร์ชัน 1.0.0
 
-1. **Open Chrome Extensions Page**
-   - Open Google Chrome
-   - Navigate to `chrome://extensions/`
-   - Or go to Menu → More Tools → Extensions
+- คะแนนลงตามลำดับแถว ไม่ได้จับคู่ด้วยชื่อหรือเลขประจำตัว ลำดับนักเรียนในไฟล์จึงต้องตรงกับใน SGS
+- ในหน้าคุณลักษณะฯ และหน้าการอ่านฯ อย่าเว้นว่างคนแรกหรือข้อแรก เพราะคะแนนอาจเลื่อนไปผิดคนหรือผิดข้อ
+- ส่วนเสริมยังไม่ตรวจว่าคะแนนเกินคะแนนเต็ม
+- คะแนนที่วางจะแทนคะแนนเดิมในช่องนั้น และช่องว่างอาจลบคะแนนเดิม
 
-2. **Enable Developer Mode**
-   - Toggle the "Developer mode" switch in the top-right corner
-   - This will reveal additional options for loading unpacked extensions
+## คำถามที่พบบ่อย
 
-3. **Load the Extension**
-   - Click "Load unpacked" button
-   - Navigate to your project directory
-   - Select the `dist` or `build` folder (created after building)
-   - Click "Select Folder"
+**ขึ้นว่า “ไม่พบหน้า SGS”**
+เปิดหน้าใดหน้าหนึ่งใน 3 หน้าด้านบนให้โหลดเสร็จก่อน แล้วกดไอคอนส่วนเสริมอีกครั้ง
 
-4. **Verify Installation**
-   - The extension should now appear in your extensions list
-   - You should see "SGS Copy Paste Automation" with version 1.0
-   - The extension icon should appear in your Chrome toolbar
+**กดแล้วคะแนนไม่ลง**
+ในหน้าบันทึกผลการเรียน ตรวจว่าติ๊กหัวช่องเท่ากับจำนวนช่องที่คัดลอกมา
 
-### Using the Extension
+**คะแนนลงแค่ 10 คน**
+ตั้งจำนวนรายการต่อหน้าใน SGS ให้ครบทั้งห้อง แล้ววางใหม่
 
-1. **Access the Extension**
-   - Click on the extension icon in the Chrome toolbar
-   - This will open the popup interface
+## ความเป็นส่วนตัว
 
-2. **Permissions**
-   - The extension requires permissions for:
-     - Active tab access
-     - Clipboard reading
-     - Script injection
+ส่วนเสริมไม่เก็บคะแนน และไม่ส่งคะแนนไปที่อื่นนอกจากหน้า SGS ที่เปิดอยู่ อ่านเพิ่มได้ที่[หน้าความเป็นส่วนตัวของ Math Now](https://math-now-th.vercel.app/privacy)
 
-3. **Usage**
-   - Navigate to the SGS application where you want to use the automation
-   - Use the extension popup to control copy/paste operations
+| สิทธิ์ที่ขอ | ใช้ทำอะไร |
+| --- | --- |
+| `activeTab` | ใช้กับแท็บที่เปิดอยู่ เมื่อครูกดไอคอนส่วนเสริม |
+| `clipboardRead` | อ่านคะแนนที่คัดลอกไว้ เมื่อครูกดปุ่มเริ่ม Sync |
+| `scripting` | ใส่คะแนนลงในช่องของหน้า SGS |
+
+## แจ้งปัญหา
+
+แจ้งได้ที่ [GitHub Issues](https://github.com/thawinwats/sgs-paste-chrome-extension/issues) หน้านี้ทุกคนมองเห็น กรุณาอย่าใส่ชื่อ เลขประจำตัว คะแนน หรือภาพหน้าจอที่มีข้อมูลนักเรียน
+
+---
+
+## English
+
+SGS QuickSync is a free Chrome extension for Thai teachers. It pastes scores copied from Excel or Google Sheets into SGS (Secondary Grading System), the online grading system used by Thai secondary schools. It is not an official SGS product.
+
+It fills three SGS pages: course scores, desirable characteristics, and reading, analytical thinking and writing. Scores go in by row order. Nothing is stored, and scores go only into the open SGS page.
 
 ### Development
 
-- **Development server**: `npm run dev` or `bun run dev`
-- **Build for production**: `npm run build` or `bun run build`
-- **Lint code**: `npm run lint` or `bun run lint`
-- **Preview build**: `npm run preview` or `bun run preview`
+You need [Bun](https://bun.sh).
 
-### Troubleshooting
+```bash
+git clone https://github.com/thawinwats/sgs-paste-chrome-extension.git
+cd sgs-paste-chrome-extension
+bun install
+bun run build
+```
 
-- **Extension not loading**: Make sure you're selecting the `dist` or `build` folder, not the root project folder
-- **Permissions denied**: Check that Developer mode is enabled
-- **Build errors**: Ensure all dependencies are installed with `npm install`
-- **Extension not working**: Check the browser console for error messages
+To try your build, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select the `build` folder. After a change, build again and press the reload icon on the extension's card.
 
-### Updating the Extension
+| Path | What it does |
+| --- | --- |
+| `src/App.tsx` | The popup |
+| `src/constant.ts` | The SGS pages it supports |
+| `src/utils/findCurrent.ts` | Finds which SGS page is open |
+| `src/utils/pasteDataToSGS.ts` | Fills the boxes. It runs inside the SGS page, so it cannot use imports |
+| `public/manifest.json` | Name, version and permissions |
 
-1. Make your code changes
-2. Run `npm run build` to rebuild
-3. Go to `chrome://extensions/`
-4. Click the refresh icon on your extension card
-5. The extension will reload with your changes
-
-### Manifest Details
-
-- **Manifest Version**: 3
-- **Permissions**: activeTab, clipboardRead, scripting
-- **Popup**: index.html (React-based interface)
-
-### Security Note
-
-This extension requires clipboard access and can inject scripts into active tabs. Only install extensions from trusted sources and review the permissions before installation.
+Never put real student names, IDs or scores in code, tests, screenshots or issues.

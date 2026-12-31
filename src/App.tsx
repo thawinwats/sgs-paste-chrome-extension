@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
-import { runPasteInPage } from "./utils/pasteDataToSGS";
+import { type Message, messageFor } from "./utils/messageFor";
+import { pasteIntoSgs } from "./utils/pasteIntoSgs";
 import { findCurrent } from "./utils/findCurrent";
-import { FEATURES, getFeatureIds, type FeatureKey } from "./constant";
+import { FEATURES, type FeatureKey } from "./constant";
 import {
 	AlertCircle,
 	CheckCircle2,
@@ -13,11 +14,9 @@ import {
 } from "lucide-react";
 
 function App() {
-	const [isSuccess, setIsSuccess] = useState<boolean>(false);
+	const [message, setMessage] = useState<Message | null>(null);
 	const [currentTab, setCurrentTab] = useState<FeatureKey | null>(null);
 	const [version, setVersion] = useState<string>("");
-
-	const featureIds = getFeatureIds();
 
 	// Get version from manifest
 	useEffect(() => {
@@ -63,43 +62,23 @@ function App() {
 		fetchCurrentTab();
 	}, []);
 
-	const handlePaste = async () => {
-		if (!currentTab) {
-			console.error(
-				"No active tab detected. Please ensure you're on an SGS page.",
-			);
-			return;
-		}
-
+	const paste = async (): Promise<Message> => {
+		let copied: string;
 		try {
-			const text = await navigator.clipboard.readText();
-			// setClipboardData(text);
-
-			// Get the table ID from FEATURES using the current tab key
-			const tableId = FEATURES[currentTab].id;
-
-			chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-				if (tabs[0].id) {
-					chrome.scripting.executeScript(
-						{
-							target: { tabId: tabs[0].id },
-							func: runPasteInPage,
-							args: [tableId, featureIds, text],
-						},
-						(results) => {
-							if (results?.[0]?.result) {
-								setIsSuccess(results[0].result as boolean);
-								// Reset success state after 3 seconds
-								setTimeout(() => setIsSuccess(false), 3000);
-							} else {
-								setIsSuccess(false);
-							}
-						},
-					);
-				}
+			copied = await navigator.clipboard.readText();
+		} catch {
+			return { kind: "error", text: "อ่านคะแนนที่คัดลอกไว้ไม่ได้ ลองกดอีกครั้ง" };
+		}
+		try {
+			const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+			const [frame] = await chrome.scripting.executeScript({
+				target: { tabId: tab.id ?? 0 },
+				func: pasteIntoSgs,
+				args: [copied],
 			});
-		} catch (err) {
-			console.error("Failed to read clipboard: ", err);
+			return messageFor(frame.result ?? { status: "no-students" });
+		} catch {
+			return { kind: "error", text: "กรอกในหน้านี้ไม่ได้ โหลดหน้า SGS ใหม่ แล้วเปิดส่วนเสริมอีกครั้ง" };
 		}
 	};
 
@@ -176,10 +155,10 @@ function App() {
 								<AlertCircle className="w-5 h-5 shrink-0" />
 								<div>
 									<h4 className="text-xs font-bold mb-1">ขั้นตอนสำคัญ:</h4>
-									<p className="text-[11px] leading-relaxed opacity-90">
+									<p className="text-xs leading-relaxed opacity-90">
 										โปรด{" "}
 										<span className="underline font-bold">ติ๊กเลือก Checkbox</span>{" "}
-										ที่หัวตารางให้ตรงกับจำนวนคอลัมน์ที่ Copy มาก่อนกดปุ่ม Sync
+										ที่หัวตารางให้ตรงกับจำนวนช่องที่คัดลอกมา และตั้งจำนวนต่อหน้าให้ครบทั้งห้อง
 									</p>
 								</div>
 							</div>
@@ -190,8 +169,8 @@ function App() {
 								<Sparkles className="w-5 h-5 shrink-0" />
 								<div>
 									<h4 className="text-xs font-bold mb-1">โหมดการวางอัตโนมัติ:</h4>
-									<p className="text-[11px] leading-relaxed opacity-90">
-										ระบบจะวางข้อมูลลงตามช่องที่ตรวจพบในหน้าเว็บโดยอัตโนมัติตามลำดับแถวและคอลัมน์
+									<p className="text-xs leading-relaxed opacity-90">
+										คะแนนลงตามลำดับแถวและข้อ ตั้งจำนวนต่อหน้าให้ครบทั้งห้องก่อน และกดบันทึกใน SGS หลังกรอก
 									</p>
 								</div>
 							</div>
@@ -210,7 +189,7 @@ function App() {
 					<button
 						type="button"
 						disabled={!currentTab}
-						onClick={handlePaste}
+						onClick={async () => setMessage(await paste())}
 						className={`group relative w-full overflow-hidden rounded-2xl py-4 transition-all duration-300 shadow-md active:scale-95 ${
 							currentTab
 								? "bg-blue-600 hover:bg-indigo-700 text-white cursor-pointer"
@@ -218,10 +197,10 @@ function App() {
 						}`}
 					>
 						<div className="flex items-center justify-center gap-2 font-bold relative z-10">
-							{isSuccess ? (
+							{message?.kind === "ok" ? (
 								<>
-									<CheckCircle2 className="w-5 h-5 animate-bounce" />
-									<span>Sync ข้อมูลสำเร็จ!</span>
+									<CheckCircle2 className="w-5 h-5" />
+									<span>เริ่ม Sync แล้ว</span>
 								</>
 							) : (
 								<>
@@ -234,6 +213,18 @@ function App() {
 							<div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity" />
 						)}
 					</button>
+
+					<output
+						className={`block rounded-xl text-sm leading-relaxed ${
+							message
+								? message.kind === "error"
+									? "bg-red-50 p-3 font-semibold text-red-700"
+									: "bg-green-50 p-3 font-semibold text-green-800"
+								: ""
+						}`}
+					>
+						{message?.text}
+					</output>
 
 					<div className="flex justify-between items-center px-1">
 						<span className="text-[9px] text-slate-400 font-medium italic">

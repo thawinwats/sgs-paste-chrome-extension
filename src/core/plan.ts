@@ -1,6 +1,6 @@
 import type { Column, Kind, PageRead, Student, Task } from "./types";
 
-export type Cell = { id: string; column: string; value: string; before: string; state: "new" | "same" | "blank" | "bad" };
+export type Cell = { id: string; column: string; value: string; before: string; state: "new" | "same" | "blank" | "bad" | "kept" };
 /** `file` is the row in the copied cells, or null when the student is not in the file. `called` is the name in that row. */
 export type Row = { no: string; id: string; name: string; file: number | null; called: string; cells: Cell[] };
 /** A row of the file that goes nowhere, counted from 1. */
@@ -19,7 +19,9 @@ export type Plan =
   | { status: "duplicate"; id: string }
   | { status: "locked"; kind: Kind; column: string }
   | ({ status: "bad"; problems: Problem[] } & Filled)
-  | ({ status: "ready"; tasks: Task[]; same: number; unsaved: Task[]; extra: Skipped[]; noId: Skipped[]; otherNames: string[]; clash: { heading: string; column: string }[]; retry?: true } & Filled);
+  | ({ status: "ready"; tasks: Task[]; same: number; unsaved: Task[]; extra: Skipped[]; noId: Skipped[]; otherNames: string[]; clash: { heading: string; column: string }[]; retry?: true; onlyEmpty?: true } & Filled);
+
+export type Ready = Extract<Plan, { status: "ready" }>;
 
 const NUMBER = /^\d+(\.\d+)?$/;
 const clean = (cell: string) => cell.replace(/[๐-๙]/g, (digit) => String(digit.charCodeAt(0) - 0x0e50)).replace(/\s+/g, " ").trim();
@@ -213,14 +215,31 @@ export function makePlan(page: PageRead, copied: string): Plan {
 }
 
 /** A second try reads the page again. The scores from before the first try are still the old ones. */
-export function keepOld(next: Extract<Plan, { status: "ready" }>, first: Filled): Extract<Plan, { status: "ready" }> {
+export function keepOld(next: Ready, first: Ready): Ready {
   const old = new Map(first.rows.flatMap(({ cells }) => cells.filter(({ state }) => state === "new").map(({ id, before }) => [id, before])));
-  return { ...next, retry: true, rows: next.rows.map((row) => ({ ...row, cells: row.cells.map((cell) => ({ ...cell, before: old.get(cell.id) ?? cell.before })) })) };
+  // Only the boxes that were kept the first time: SGS can have stored something else in one we filled.
+  const kept = new Set(first.rows.flatMap(({ cells }) => cells.filter(({ state }) => state === "kept").map(({ id }) => id)));
+  const again = first.onlyEmpty ? onlyEmpty(next, kept) : next;
+  return { ...again, retry: true, rows: again.rows.map((row) => ({ ...row, cells: row.cells.map((cell) => ({ ...cell, before: old.get(cell.id) ?? cell.before })) })) };
+}
+
+/** The boxes whose old score would be replaced. */
+export const replacing = ({ rows }: Filled) =>
+  rows.flatMap(({ no, cells }) => cells.filter(({ state, before }) => state === "new" && before).map((cell) => ({ no, ...cell })));
+
+/** The same plan, but every box that has a score already stays as it is. */
+export function onlyEmpty(plan: Ready, kept = new Set(replacing(plan).map(({ id }) => id))): Ready {
+  return {
+    ...plan,
+    onlyEmpty: true,
+    tasks: plan.tasks.filter(({ id }) => !kept.has(id)),
+    rows: plan.rows.map((row) => ({ ...row, cells: row.cells.map((cell) => (kept.has(cell.id) ? { ...cell, state: "kept" as const } : cell)) })),
+  };
 }
 
 /** Whether filling took an old score away. SGS shows 9 as 9.0, which is the same. */
 export const replacedOld = ({ rows }: Filled) =>
-  rows.some(({ cells }) => cells.some(({ value, before }) => value && before && value !== before && Number(value) !== Number(before)));
+  rows.some(({ cells }) => cells.some(({ state, value, before }) => state !== "kept" && value && before && value !== before && Number(value) !== Number(before)));
 
 /** The scores SGS had before, as cells that can be pasted into a file or read by us again. */
 export const oldScores = ({ rows }: Filled) => rows.map(({ id, cells }) => [...(id ? [id] : []), ...cells.map(({ before }) => before)].join("\t")).join("\n");

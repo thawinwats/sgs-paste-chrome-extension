@@ -4,7 +4,7 @@ import { openSettings } from "../core/settings";
 import { useSync } from "../core/use-sync";
 import { copyFrom } from "../page/clipboard";
 import { fromExtension } from "../page/from-extension";
-import { Brand, Confirm, CopyOld, isBusy, MainButton, needsConfirm, SecondButton, Settings, Status, useConfirmReset } from "./parts";
+import { Brand, CopyOld, isBusy, MainButton, Questions, SecondButton, Settings, Status, useAnswers } from "./parts";
 import { Roster } from "./roster";
 
 const jump = (box: string) => document.querySelector(`[data-box="${box}"]`)?.scrollIntoView({ block: "center" });
@@ -13,11 +13,9 @@ const jump = (box: string) => document.querySelector(`[data-box="${box}"]`)?.scr
 export function Panel({ layout }: { layout: "panel" | "popup" }) {
   const page = useMemo(fromExtension, []);
   const { state, press } = useSync(page);
-  const [sure, setSure] = useState(false);
   const [away, setAway] = useState(false);
-  const words = say(state, layout);
-  const ask = needsConfirm(state);
-  useConfirmReset(state, setSure);
+  const answers = useAnswers(state);
+  const words = say(answers.seen, layout, answers.how === "replace");
   useEffect(() => page.onAway(setAway), [page]);
 
   return (
@@ -27,7 +25,7 @@ export function Panel({ layout }: { layout: "panel" | "popup" }) {
         <Settings busy={isBusy(state)} onOpen={() => void page.tab().then(openSettings)} />
       </header>
       <Status {...words} jump={jump} />
-      <Roster state={state} />
+      <Roster state={answers.seen} />
       <div class="gap" />
       <div class="ft">
         {away && (
@@ -35,10 +33,10 @@ export function Panel({ layout }: { layout: "panel" | "popup" }) {
             กลับไปหน้า SGS
           </button>
         )}
-        {ask && <Confirm state={state} on={sure} set={setSure} />}
+        <Questions state={state} answers={answers} />
         <CopyOld state={state} copy={(text) => copyFrom(document.body, text)} />
         <SecondButton second={words.second} press={press} />
-        <MainButton key="main" state={state} action={words.action} off={ask && !sure} press={press} />
+        <MainButton key="main" state={state} action={words.action} off={answers.off} press={(does) => press(does, answers.how === "empty")} />
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
-import { keepOld, makePlan, oldScores, type Plan, replacedOld } from "../src/core/plan";
+import { keepOld, makePlan, onlyEmpty, oldScores, type Plan, replacedOld } from "../src/core/plan";
 import { say } from "../src/core/say";
 import { checkPage, fillPage, readPage, showAll } from "../src/page/in-page";
 import { boxId, type SgsPage, sgsPage } from "./sgs-page";
@@ -298,6 +298,22 @@ describe("filling and checking", () => {
     expect(replacedOld(second)).toBe(true);
     expect(oldScores(second)).toBe("90001\t5.0\n90002\t6.0\n90003\t");
     expect(say({ step: "checked", plan: second, wrong: [] }, "panel").title).toBe("บันทึกครบแล้วทั้ง 3 ช่อง");
+  });
+
+  test("only the empty boxes: old scores stay, also on a second try", async () => {
+    open({ ...one, saved: { "0_S1": "5.0" } });
+    dropped = ["2_S1"];
+    const first = onlyEmpty(ready("11\n12\n13"));
+    expect(first.tasks.map(({ value }) => value)).toEqual(["12", "13"]);
+    expect(say({ step: "plan", plan: first }, "panel").title).toBe("พร้อมกรอก 2 ช่อง ให้ 2 คน");
+    fillPage(first.tasks, true);
+    await Bun.sleep(60);
+    const second = keepOld(ready("11\n12\n13"), first);
+    expect(second.tasks.map(({ value }) => value)).toEqual(["13"]);
+    expect(replacedOld(second)).toBe(false);
+    const { title, lines } = say({ step: "checked", plan: second, wrong: [] }, "panel");
+    expect(title).toBe("บันทึกครบแล้วทั้ง 2 ช่อง");
+    expect(lines.map(({ text }) => text).join()).toContain("เก็บคะแนนเดิมไว้ 1 ช่อง ที่เลขที่ 1");
   });
 
   test("a blank first item moves nothing", () => {

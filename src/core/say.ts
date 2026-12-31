@@ -1,4 +1,4 @@
-import type { Plan, Row, Skipped } from "./plan";
+import { type Plan, replacing, type Row, type Skipped } from "./plan";
 import type { Layout } from "./settings";
 import type { Notice, State } from "./use-sync";
 
@@ -19,6 +19,11 @@ export type Say = {
 const FIXED = { label: "แก้แล้ว อ่านอีกครั้ง", does: "read" } as const;
 const READ = { label: "อ่านคะแนนที่คัดลอก", does: "read" } as const;
 const some = (list: string[], unit = "คน") => (list.length > 4 ? `${list.slice(0, 4).join(", ")} และอีก ${list.length - 4} ${unit}` : list.join(", "));
+const keptIn = ({ rows }: { rows: Row[] }) => rows.flatMap(({ no, cells }) => cells.filter(({ state }) => state === "kept").map(({ id }) => ({ no, id })));
+const sayKept = (plan: { rows: Row[] }) => {
+  const kept = keptIn(plan);
+  return `เก็บคะแนนเดิมไว้ ${kept.length} ช่อง ที่เลขที่ ${some([...new Set(kept.map(({ no }) => no))])}`;
+};
 /** Boxes left blank for a student who has other scores. */
 function gapsOf({ rows }: { rows: Row[] }) {
   const counts = rows.filter(has).map(({ no, cells }) => ({ no, count: cells.filter(({ value }) => !value).length }));
@@ -52,7 +57,7 @@ const sayUnsaved = (boxes: number, layout: Layout): Say => ({
   action: { label: "ตรวจอีกครั้ง", does: "again", quiet: true },
 });
 
-function sayPlan(plan: Plan, layout: Layout): Say {
+function sayPlan(plan: Plan, layout: Layout, replaces: boolean): Say {
   switch (plan.status) {
     case "other":
       return {
@@ -154,7 +159,7 @@ function sayPlan(plan: Plan, layout: Layout): Say {
       const people = rows.filter(({ cells }) => cells.some(({ state }) => state === "new")).length;
       const missing = rows.filter(({ file }) => file === null).map(({ no }) => no);
       const blank = rows.filter((row) => row.file !== null && !has(row)).map(({ no }) => no);
-      const replaced = rows.flatMap(({ no, cells }) => cells.filter(({ state, before }) => state === "new" && before).map((cell) => ({ no, ...cell })));
+      const replaced = replacing(plan);
       const old = [...new Set(replaced.map(({ no }) => no))];
       const lines: Line[] = [];
       const fillLabel = plan.kind ? "กรอก" : "กรอกและบันทึก";
@@ -167,6 +172,7 @@ function sayPlan(plan: Plan, layout: Layout): Say {
       if (missing.length && !typo) lines.push({ tone: "warn", text: `เลขที่ ${some(missing)} ไม่อยู่ในไฟล์ ตรวจว่าพิมพ์เลขประจำตัวผิดหรือไม่` });
       if (blank.length) lines.push({ text: `เลขที่ ${some(blank)} ไม่มีคะแนน จะไม่เปลี่ยน` });
       const gaps = gapsOf(plan);
+      if (plan.onlyEmpty) lines.unshift({ text: sayKept(plan), box: keptIn(plan)[0].id });
       if (gaps.count) lines.push({ text: `เว้นว่าง ${gaps.count} ช่อง ที่เลขที่ ${some(gaps.who)} จะไม่เปลี่ยน` });
       // On the table the scores are already drawn in their columns.
       if (layout !== "table" && !plan.kind && plan.columns.length > 1 && !plan.headings.some(Boolean)) lines.push({ text: `คะแนนลงช่อง ${plan.columns.map(({ name }) => name).join(", ")} จากซ้ายไปขวา` });
@@ -179,7 +185,7 @@ function sayPlan(plan: Plan, layout: Layout): Say {
         // The other layouts show the old score beside the new one in the list.
         const each = replaced.map(({ no, before, value }) => `เลขที่ ${no}: ${before} เป็น ${value}`);
         const where = layout === "table" ? some(each, "ช่อง") : `ที่เลขที่ ${some(old)}`;
-        lines.unshift({ tone: "warn", text: `แทนคะแนนเดิม ${replaced.length} ช่อง ${where}`, box: replaced[0].id });
+        lines.unshift({ tone: "warn", text: `มีคะแนนเดิม ${replaced.length} ช่อง ${where}`, box: replaced[0].id });
       }
       if (matched && !lines.some(({ tone }) => tone)) lines.unshift({ text: "จับคู่ด้วยเลขประจำตัวแล้ว" });
       return {
@@ -188,14 +194,14 @@ function sayPlan(plan: Plan, layout: Layout): Say {
         second: showRest(plan),
         title: extra.length ? `มี ${extra.length} คนในไฟล์ที่ไม่อยู่ในกลุ่มนี้` : `พร้อมกรอก ${tasks.length} ช่อง ให้ ${people} คน`,
         lines: [...lines, ...more(plan.more)],
-        action: { label: extra.length ? `${fillLabel} ${people} คนที่ตรงกัน` : replaced.length ? `${fillLabel} (แทน ${replaced.length} ช่อง)` : plan.kind ? "กรอกคะแนน" : fillLabel, does: "fill" },
+        action: { label: extra.length ? `${fillLabel} ${people} คนที่ตรงกัน` : replaces && replaced.length ? `${fillLabel} (แทน ${replaced.length} ช่อง)` : plan.kind ? "กรอกคะแนน" : fillLabel, does: "fill" },
       };
     }
   }
 }
 
 /** What the teacher reads in every layout, and what the main button does. */
-export function say(state: State, layout: Layout): Say {
+export function say(state: State, layout: Layout, replaces = false): Say {
   switch (state.step) {
     case "reading":
       return { title: "กำลังอ่านหน้า SGS", lines: [] };
@@ -218,7 +224,7 @@ export function say(state: State, layout: Layout): Say {
     case "showing":
       return { title: "กำลังแสดงนักเรียนให้ครบ", lines: [state.slow ? SLOW : { text: "หน้า SGS จะโหลดใหม่หนึ่งครั้ง" }] };
     case "plan": {
-      const words = { help: state.plan.status === "ready" ? undefined : (true as const), ...sayPlan(state.plan, layout) };
+      const words = { help: state.plan.status === "ready" ? undefined : (true as const), ...sayPlan(state.plan, layout, replaces) };
       return state.notice ? { ...words, lines: [{ tone: "warn", text: NOTICES[state.notice] }, ...words.lines] } : words;
     }
     case "saving":
@@ -251,6 +257,7 @@ export function say(state: State, layout: Layout): Say {
             ...(extra.length ? [{ tone: "warn", text: `ยังไม่ได้ใส่คะแนนของ${some(extra.map(whoIs))} เพราะไม่อยู่ในกลุ่มนี้` } as const] : []),
             ...(noId.length ? [{ tone: "warn", text: `ยังไม่ได้ใส่คะแนนของ${some(noId.map(whoIs), "แถว")} เพราะไม่มีเลขประจำตัว` } as const] : []),
             ...(without.length ? [{ tone: missing ? "warn" : undefined, text: `ยังไม่มีคะแนนจากไฟล์: เลขที่ ${some(without)}` } as const] : []),
+            ...(plan.onlyEmpty ? [{ text: sayKept(plan) }] : []),
             ...(gaps.count ? [{ text: `เว้นว่างไว้ ${gaps.count} ช่อง ที่เลขที่ ${some(gaps.who)}` }] : []),
             ...more(plan.more),
             { text: `ชุดต่อไป: เปิดกลุ่มหรือช่องใหม่ใน SGS คัดลอกคะแนน แล้ว${press(layout, "อ่านคะแนนชุดต่อไป", true)}` },

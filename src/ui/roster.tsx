@@ -87,13 +87,17 @@ export function Roster({ state, hidden = false }: { state: State; hidden?: boole
                           <span class="sr"> เป็น </span>
                         </s>
                       )}
-                      {value || (
+                      {cell === "kept" ? (
+                        <>
+                          {before} <small>คงเดิม</small>
+                        </>
+                      ) : value || (
                         <span class="blank">
                           {before ? <small>คงเดิม {before}</small> : many ? "-" : "ว่าง"}
                         </span>
                       )}
                       {bad && <span class="sr"> {wrong ? "ยังไม่ได้บันทึก" : "ต้องแก้"}</span>}
-                      {wrong && value && !bad && isHot(row) && <Saved />}
+                      {wrong && value && !bad && cell !== "kept" && isHot(row) && <Saved />}
                     </td>
                   );
                 })

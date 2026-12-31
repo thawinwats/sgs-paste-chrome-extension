@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
-import { keepOld, makePlan, type Plan } from "./plan";
+import { keepOld, makePlan, onlyEmpty, type Plan, type Ready } from "./plan";
 import type { CheckResult, PageRead, Task } from "./types";
 
-export type Ready = Extract<Plan, { status: "ready" }>;
 /** Why pressing the button did not do what the teacher expected. */
 export type Notice = "changed" | "not-all" | "same-copy" | "still" | "not-saved";
 export type State =
@@ -139,7 +138,7 @@ export function useSync(page: SgsPage, job: Job | null = null) {
     await again(asked && isSame ? (EITHER.includes(status) ? "still" : "same-copy") : undefined);
   }, [page, again, show]);
 
-  const fill = useCallback(async () => {
+  const fill = useCallback(async (keepsOld = false) => {
     run.current++;
     let ready = now.current.step === "plan" ? now.current.plan : null;
     if (now.current.step === "checked") {
@@ -147,8 +146,8 @@ export function useSync(page: SgsPage, job: Job | null = null) {
       const next = await plan();
       if (next?.status !== "ready" || !next.tasks.length) return again();
       ready = keepOld(next, now.current.plan);
-    }
-    if (ready?.status !== "ready") return;
+    } else if (keepsOld && ready?.status === "ready") ready = onlyEmpty(ready);
+    if (ready?.status !== "ready" || !ready.tasks.length) return;
     const save = !ready.kind;
     show({ step: "saving", plan: ready });
     await page.keep({ copied: copied.current, plan: ready });
@@ -221,8 +220,9 @@ export function useSync(page: SgsPage, job: Job | null = null) {
   }, []);
 
   const press = useCallback(
-    (does: "read" | "fill" | "again" | "show-all" | "next") =>
-      void { read: () => read(), next: () => read(), again: recheck, fill, "show-all": showAll }[does](),
+    /** `keepsOld` fills only the boxes that are empty now. */
+    (does: "read" | "fill" | "again" | "show-all" | "next", keepsOld = false) =>
+      void { read: () => read(), next: () => read(), again: recheck, fill: () => fill(keepsOld), "show-all": showAll }[does](),
     [read, recheck, fill, showAll],
   );
   return { state, press };

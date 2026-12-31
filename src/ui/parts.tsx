@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { oldScores, replacedOld } from "../core/plan";
+import { oldScores, onlyEmpty, replacedOld, replacing } from "../core/plan";
 import type { Say } from "../core/say";
 import type { State } from "../core/use-sync";
 import { Alert, Sliders, Spin, Tick, Zap } from "./icons";
@@ -62,25 +62,62 @@ export const isBusy = ({ step }: State) => step === "saving" || step === "showin
  * Without IDs the order is the only link between the file and SGS, so the teacher confirms it.
  * The same goes for a file whose names or headings do not fit.
  */
-export function needsConfirm(state: State): boolean {
+function needsConfirm(state: State): boolean {
   if (state.step !== "plan" || state.plan.status !== "ready" || !state.plan.tasks.length) return false;
   const { matched, otherNames, clash, rows } = state.plan;
   return !matched || clash.length > 0 || otherNames.length > rows.length / 2;
 }
 
-/** Other scores have to be confirmed again. Reading the same ones once more does not count. */
-export function useConfirmReset(state: State, setSure: (on: boolean) => void) {
-  const scores = state.step === "plan" && state.plan.status === "ready" ? JSON.stringify(state.plan.tasks) : state.step;
-  useEffect(() => setSure(false), [scores, setSure]);
+export type How = "empty" | "replace";
+
+/** What the teacher has to answer before filling, and the plan as those answers make it. */
+export function useAnswers(state: State) {
+  const [sure, setSure] = useState(false);
+  const [how, setHow] = useState<How | null>(null);
+  const plan = state.step === "plan" && state.plan.status === "ready" ? state.plan : null;
+  // Other scores have to be answered again. Reading the same ones once more does not count.
+  const scores = plan ? JSON.stringify(plan.tasks) : state.step;
+  useEffect(() => {
+    setSure(false);
+    setHow(null);
+  }, [scores]);
+  const confirm = needsConfirm(state);
+  const old = plan ? replacing(plan).length : 0;
+  const seen: State = plan && how === "empty" ? { step: "plan", plan: onlyEmpty(plan) } : state;
+  return { sure, setSure, how, setHow, confirm, old, empty: plan ? plan.tasks.length - old : 0, seen, off: (confirm && !sure) || (old > 0 && !how) };
 }
+type Answers = ReturnType<typeof useAnswers>;
+
+/** Old scores are never replaced by accident: with any in the way, the teacher picks one of these. */
+const Replace = ({ how, setHow, old, empty }: Answers) => (
+  <fieldset class="how">
+    <legend class="sr">ช่องที่มีคะแนนเดิม</legend>
+    {(empty ? (["empty", "replace"] as const) : (["replace"] as const)).map((each) => (
+      <label key={each} data-testid={`how-${each}`}>
+        <input type="radio" name="how" checked={how === each} onChange={() => setHow(each)} />
+        <i />
+        <span>{each === "empty" ? `ใส่เฉพาะช่องว่าง ${empty}\u00a0ช่อง` : `แทนคะแนนเดิม${empty ? "ด้วย" : ""} ${old}\u00a0ช่อง`}</span>
+      </label>
+    ))}
+  </fieldset>
+);
+
+export const Questions = ({ state, answers }: { state: State; answers: Answers }) =>
+  answers.confirm || answers.old ? (
+    <div class="sure" id="sure">
+      {answers.confirm && <Confirm state={state} on={answers.sure} set={answers.setSure} />}
+      {answers.old > 0 && <Replace {...answers} />}
+      {answers.off && <p class="hint">{answers.confirm && !answers.sure ? "ตรวจกับไฟล์ แล้วติ๊กก่อน" : "เลือกก่อนว่าจะทำอย่างไรกับคะแนนเดิม"}</p>}
+    </div>
+  ) : null;
 
 /** The first and the last student with scores, to compare with the file. */
-export function Confirm({ state, on, set }: { state: State; on: boolean; set: (on: boolean) => void }) {
+function Confirm({ state, on, set }: { state: State; on: boolean; set: (on: boolean) => void }) {
   const rows = "plan" in state && state.plan.status === "ready" ? state.plan.rows.filter(({ cells }) => cells.some(({ value }) => value)) : [];
   const people = rows.length > 1 ? [rows[0], rows[rows.length - 1]] : rows;
   const matched = "plan" in state && state.plan.status === "ready" && state.plan.matched;
   return (
-    <div class="sure" id="sure">
+    <>
       <ul>
         {people.map(({ no, id, name, cells }) => (
           <li key={no + id}>
@@ -98,8 +135,7 @@ export function Confirm({ state, on, set }: { state: State; on: boolean; set: (o
         </i>
         {matched ? "ตรวจกับไฟล์แล้ว กรอกได้" : people.length > 1 ? "ตรงกับไฟล์ทั้งสองคน" : "ตรงกับไฟล์"}
       </label>
-      <p class="hint">ตรวจกับไฟล์ แล้วติ๊กตรงนี้ก่อน</p>
-    </div>
+    </>
   );
 }
 
@@ -136,7 +172,7 @@ export function MainButton({ state, action, off, press }: { state: State; action
         // Say what is missing, and go there.
         const sure = (currentTarget.getRootNode() as Document | ShadowRoot).querySelector<HTMLElement>("#sure");
         sure?.classList.add("look");
-        sure?.querySelector("input")?.focus();
+        sure?.querySelector<HTMLElement>("input:not(:checked)")?.focus();
       }}
     >
       {busy ? (

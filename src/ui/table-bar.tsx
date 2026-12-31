@@ -3,7 +3,7 @@ import { say } from "../core/say";
 import { type Job, type SgsPage, useSync } from "../core/use-sync";
 import { copyFrom } from "../page/clipboard";
 import { ask } from "../page/from-table";
-import { Brand, Confirm, CopyOld, isBusy, MainButton, needsConfirm, SecondButton, Settings, Status, useConfirmReset } from "./parts";
+import { Brand, CopyOld, isBusy, MainButton, Questions, SecondButton, Settings, Status, useAnswers } from "./parts";
 import { Example, Roster } from "./roster";
 import { ScoreMarks } from "./score-marks";
 
@@ -18,12 +18,10 @@ function jump(id: string) {
 
 export function TableBar({ page, job, onClose }: { page: SgsPage; job: Job | null; onClose: () => void }) {
   const { state, press } = useSync(page, job);
-  const [sure, setSure] = useState(false);
   const bar = useRef<HTMLElement>(null);
   const [leaving, setLeaving] = useState(false);
-  const words = say(state, "table");
-  const confirm = needsConfirm(state);
-  useConfirmReset(state, setSure);
+  const answers = useAnswers(state);
+  const words = say(answers.seen, "table", answers.how === "replace");
 
   const busy = isBusy(state);
   const ready = state.step === "plan" && state.plan.status === "ready" && state.plan.tasks.length > 0;
@@ -51,7 +49,7 @@ export function TableBar({ page, job, onClose }: { page: SgsPage; job: Job | nul
 
   return (
     <>
-      <ScoreMarks state={state} />
+      <ScoreMarks state={answers.seen} />
       <section class="bar" aria-label="SGS QuickSync" tabIndex={-1} ref={bar} onKeyDown={({ key }) => key === "Escape" && !busy && (leaving ? setLeaving(false) : void close())}>
         <header class="hd">
           <Brand />
@@ -59,10 +57,10 @@ export function TableBar({ page, job, onClose }: { page: SgsPage; job: Job | nul
         <Status {...words} {...(leaving && { title: "คะแนนยังไม่ได้บันทึก ปิดแถบนี้หรือไม่" })} jump={jump} />
         {/* The scores are drawn over the page, where a screen reader cannot find them. */}
         <div class="sr">
-          <Roster state={state} hidden />
+          <Roster state={answers.seen} hidden />
         </div>
         {state.step === "plan" && state.plan.status === "empty" && <Example />}
-        {confirm && <Confirm state={state} on={sure} set={setSure} />}
+        <Questions state={state} answers={answers} />
         <CopyOld state={state} copy={(text) => copyFrom(bar.current?.getRootNode() as ShadowRoot, text)} />
         <SecondButton second={words.second} press={press} />
         {!busy && (
@@ -75,7 +73,7 @@ export function TableBar({ page, job, onClose }: { page: SgsPage; job: Job | nul
             อยู่ต่อ
           </button>
         ) : (
-          <MainButton key="main" state={state} action={words.action} off={confirm && !sure} press={press} />
+          <MainButton key="main" state={state} action={words.action} off={answers.off} press={(does) => press(does, answers.how === "empty")} />
         )}
         <Settings busy={busy} onOpen={() => void ask({ ask: "settings" })} />
       </section>

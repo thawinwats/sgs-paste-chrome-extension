@@ -1,0 +1,259 @@
+import { afterEach, describe, expect, test } from "bun:test";
+import { Window } from "happy-dom";
+import { makePlan, type Plan } from "../src/core/plan";
+import { say } from "../src/core/say";
+import { checkPage, fillPage, readPage, showAll } from "../src/page/in-page";
+import { boxId, type SgsPage, sgsPage } from "./sgs-page";
+
+let changes: string[] = [];
+let saves = 0;
+/** Boxes the made-up SGS does not save, by the end of their id. */
+let dropped: string[] = [];
+
+/** The made-up SGS: its save button loads the page again with what it saved. */
+function open(page: SgsPage) {
+  const window = new Window();
+  const scope = globalThis as unknown as Record<string, unknown>;
+  Object.assign(scope, { window, document: window.document, Event: window.Event });
+  [changes, saves, dropped] = [[], 0, []];
+  const load = (saved = page.saved) => {
+    window.document.body.innerHTML = sgsPage({ ...page, saved });
+    document.querySelector('[id$="SaveButton"]')?.addEventListener("click", () => {
+      // A save that was still on its way when the next test began.
+      if (scope.window !== window) return;
+      saves++;
+      const next: Record<string, string> = { ...saved };
+      for (const box of document.querySelectorAll<HTMLInputElement>('input[id*="_ctl"][type="text"]')) {
+        const [, row, field] = box.id.match(/_ctl(\d+)_(\w+)$/) ?? [];
+        const key = `${Number(row)}_${field}`;
+        if (box.value && !dropped.includes(key)) next[key] = /^\d+$/.test(box.value) ? `${box.value}.0` : box.value;
+      }
+      load(next);
+    });
+  };
+  load();
+  window.document.addEventListener("change", (event) => {
+    changes.push((event.target as unknown as HTMLInputElement).id.split("_ctl").pop() ?? "");
+  });
+}
+afterEach(() => Bun.sleep(0));
+
+const box = (kind: string, row: number, field: string) => document.getElementById(boxId(kind, row, field)) as HTMLInputElement;
+const plan = (copied: string) => makePlan(readPage(), copied);
+function ready(copied: string): Extract<Plan, { status: "ready" }> {
+  const result = plan(copied);
+  if (result.status !== "ready") throw new Error(JSON.stringify(result));
+  return result;
+}
+/** Where each score would go: the end of the box's name and the score. */
+const goes = (copied: string) => Object.fromEntries(ready(copied).tasks.map(({ id, value }) => [id.split("_ctl").pop(), value]));
+const words = (result: Plan) => {
+  const { title, lines } = say({ step: "plan", plan: result });
+  return [title, ...lines.map(({ text }) => text)].join(" | ");
+};
+
+// Made-up students: เลขที่ 1 has the ID 90001, and so on.
+const page: SgsPage = { kind: "", students: 3, ticked: ["S1", "Midterm"] };
+
+describe("matching by student ID", () => {
+  test("the order in the file does not matter", () => {
+    open(page);
+    expect(goes("90003\t13\t3\n90001\t11\t1\n90002\t12\t2")).toEqual({
+      "00_S1": "11", "00_Midterm": "1", "01_S1": "12", "01_Midterm": "2", "02_S1": "13", "02_Midterm": "3",
+    });
+  });
+
+  const expected = { "00_S1": "11", "00_Midterm": "1", "01_S1": "12", "01_Midterm": "2", "02_S1": "13", "02_Midterm": "3" };
+  test.each([
+    ["names after the ID", "90001\tก ตัวอย่าง\t11\t1\n90002\tข ตัวอย่าง\t12\t2\n90003\tค ตัวอย่าง\t13\t3"],
+    ["number, ID, title, first and last name", "1\t90001\tนาย\tก\tเอ\t11\t1\n2\t90002\tนาย\tข\tบี\t12\t2\n3\t90003\tนาย\tค\tซี\t13\t3"],
+    ["merged name cells", "90001\tก\t\tเอ\t11\t1\n90002\tข\t\tบี\t12\t2\n90003\tค\t\tซี\t13\t3"],
+    ["name before the ID", "1\tก\t90001\t11\t1\n2\tข\t90002\t12\t2\n3\tค\t90003\t13\t3"],
+    ["a remark at the end", "90001\t11\t1\tดี\n90002\t12\t2\t\n90003\t13\t3\tดี"],
+    ["headings and an average", "เลขประจำตัว\tชื่อ\tเก็บ\tกลางภาค\n\t\t25\t20\n90001\tก\t11\t1\n90002\tข\t12\t2\n90003\tค\t13\t3\n\tเฉลี่ย\t12\t2"],
+    ["Thai digits and Excel's line breaks", "๙๐๐๐๑\t๑๑\t๑\r\n90002\t12\t2\r\n90003\t13\t3\r\n"],
+    ["an empty column at the end", "90001\t11\t1\t\n90002\t12\t2\t\n90003\t13\t3\t"],
+  ])("finds the scores: %s", (_, copied) => {
+    open(page);
+    expect(goes(copied)).toEqual(expected);
+  });
+
+  test("skips the number column after the ID", () => {
+    open({ ...page, students: 5, ticked: ["S1"] });
+    expect(goes([1, 2, 3, 4, 5].map((n) => `9000${n}\t${n}\t1${n}`).join("\n"))).toMatchObject({ "00_S1": "11", "04_S1": "15" });
+  });
+
+  test("scores that count up are still scores", () => {
+    open({ ...page, students: 5, ticked: ["S1"] });
+    expect(goes([1, 2, 3, 4, 5].map((n) => `9000${n}\t${n}`).join("\n"))).toMatchObject({ "00_S1": "1", "04_S1": "5" });
+  });
+
+  test("says who is not in the group, and who has no score", () => {
+    open(page);
+    const result = ready("90001\t11\t1\n90099\t12\t2\n90003\t\t");
+    expect(result).toMatchObject({ extra: ["90099"], tasks: [{ value: "11" }, { value: "1" }] });
+    expect(result.rows.map(({ file }) => file)).toEqual([1, null, 3]);
+    expect(words(result)).toMatch(/มี 1 คนในไฟล์ที่ไม่อยู่ในกลุ่มนี้.*90099.*เลขที่ 2, 3 ไม่มีคะแนน/);
+  });
+
+  test("tells about a row without an ID", () => {
+    open(page);
+    expect(words(ready("90001\t11\t1\n\t12\t2\n90003\t13\t3"))).toContain("ข้าม 1 แถว");
+  });
+
+  test("a class on two pages of SGS", () => {
+    open({ ...page, total: 5 });
+    const file = (count: number) => Array.from({ length: count }, (_, n) => `9000${n + 1}\t1\t1`).join("\n");
+    expect(plan(file(5))).toEqual({ status: "few", shown: 3, total: 5, copied: 5 });
+    expect(words(ready(file(3)))).toContain("อีก 2 คนที่ SGS ไม่ได้แสดง");
+  });
+
+  test("another class, or the same student twice", () => {
+    open(page);
+    expect(plan("80001\t1\t1\n80002\t1\t1\n80003\t1\t1")).toEqual({ status: "wrong-class" });
+    expect(plan("90001\t1\t1\n90001\t2\t2\n90003\t1\t1")).toEqual({ status: "duplicate", id: "90001" });
+  });
+});
+
+describe("matching by row order", () => {
+  test("fills the ticked columns in order, and asks for a look", () => {
+    open(page);
+    expect(goes("11\t1\n12\t2\n13\t3\r\n")).toEqual({
+      "00_S1": "11", "00_Midterm": "1", "01_S1": "12", "01_Midterm": "2", "02_S1": "13", "02_Midterm": "3",
+    });
+    expect(ready("11\t1\n12\t2\n13\t3").matched).toBe(false);
+  });
+
+  test("one heading row and a name column", () => {
+    open(page);
+    expect(goes("ชื่อ\tเก็บ\tกลางภาค\nก\t11\t1\nข\t12\t2\nค\t13\t3")).toMatchObject({ "00_S1": "11", "02_Midterm": "3" });
+  });
+
+  test.each([
+    ["first", "\n12\n13", { "01_S1": "12", "02_S1": "13" }],
+    ["last", "11\n12\n", { "00_S1": "11", "01_S1": "12" }],
+    ["last, from Excel", "11\r\n12\r\n\r\n", { "00_S1": "11", "01_S1": "12" }],
+  ])("a blank %s student moves nobody", (_, copied, expected) => {
+    open({ ...page, ticked: ["S1"] });
+    expect(goes(copied)).toEqual(expected);
+  });
+
+  test("skips a score SGS already has, but not one typed and maybe unsaved", () => {
+    open({ ...page, ticked: ["S1"], saved: { "0_S1": "11.0" } });
+    box("", 1, "S1").value = "12";
+    expect(ready("11\n12\n13")).toMatchObject({ same: 1, tasks: [{ before: "12" }, { before: "" }] });
+  });
+
+  test("Remark takes text", () => {
+    open({ ...page, ticked: ["Remark"] });
+    expect(goes("ร\n\nมส")).toEqual({ "00_Remark": "ร", "02_Remark": "มส" });
+  });
+});
+
+describe("stops before filling", () => {
+  const one: SgsPage = { ...page, ticked: ["S1"] };
+  test.each<[string, SgsPage, string, object]>([
+    ["over the full score", one, "11\n26\n13", { status: "bad", problems: [{ who: "เลขที่ 2", column: "1", value: "26", max: 25 }] }],
+    ["a column SGS does not use", { ...page, ticked: ["S3"] }, "1\n1\n1", { status: "bad" }],
+    ["a fraction", one, "11\n12/20\n13", { status: "bad", problems: [{ who: "เลขที่ 2", column: "1", value: "12/20", max: null }] }],
+    ["a negative score", one, "11\n-1\n13", { status: "bad" }],
+    ["too few rows", one, "1\n2", { status: "rows", copied: 2, shown: 3 }],
+    ["more rows than SGS shows", { ...one, total: 5 }, "1\n2\n3\n4\n5", { status: "few", shown: 3, total: 5, copied: 5 }],
+    ["too many columns", one, "1\t2\n1\t2\n1\t2", { status: "columns", kind: "", copied: 2, ticked: ["1"] }],
+    ["too few columns", page, "1\n1\n1", { status: "columns", kind: "", copied: 1, ticked: ["1", "กลางภาค"] }],
+    ["no column ticked", { ...page, ticked: [] }, "1\n2\n3", { status: "columns", copied: 1, ticked: [] }],
+    ["nothing copied", one, "\n", { status: "empty" }],
+    ["something else copied", one, "สวัสดีครับ", { status: "empty" }],
+    ["no class chosen", { ...page, students: 0 }, "1", { status: "no-class" }],
+    ["a mark above 3", { kind: "Q", students: 2 }, "3\n4", { status: "bad", problems: [{ who: "เลขที่ 2", column: "1", value: "4", max: 3 }] }],
+    ["too many items", { kind: "L", students: 1 }, "1\t1\t1\t1\t1\t1", { status: "columns", kind: "L", copied: 6 }],
+  ])("%s", (_, page, copied, expected) => {
+    open(page);
+    const result = plan(copied);
+    expect(result).toMatchObject(expected);
+    expect(words(result)).not.toContain("undefined");
+  });
+
+  test("a locked column, no save button, and a page that is not for scores", () => {
+    open(one);
+    box("", 1, "S1").disabled = true;
+    expect(plan("1\n2\n3")).toEqual({ status: "locked", column: "1" });
+    open(one);
+    document.querySelector('[id$="SaveButton"]')?.remove();
+    expect(plan("1\n2\n3")).toEqual({ status: "no-save-button" });
+    document.body.innerHTML = "<p>หน้าหลัก</p>";
+    expect(plan("1\n2\n3")).toEqual({ status: "other" });
+  });
+});
+
+describe("filling and checking", () => {
+  const one: SgsPage = { ...page, ticked: ["S1"] };
+
+  test("fills all at once, saves once and reads the page again", async () => {
+    open(one);
+    const { tasks } = ready("11\n12\n13");
+    expect(fillPage(tasks, true)).toBe(true);
+    expect([0, 1, 2].map((row) => box("", row, "S1").value)).toEqual(["11", "12", "13"]);
+    expect(checkPage(tasks)).toEqual({ status: "waiting" });
+    await Bun.sleep(60);
+    expect(checkPage(tasks)).toEqual({ status: "checked", wrong: [] });
+    expect(saves).toBe(1);
+    // SGS would answer a change with a save of its own for that box.
+    expect(changes).toEqual([]);
+  });
+
+  test("names what SGS did not save, and then fills only that", async () => {
+    open(one);
+    dropped = ["1_S1"];
+    const first = ready("11\n12\n13");
+    fillPage(first.tasks, true);
+    await Bun.sleep(60);
+    const check = checkPage(first.tasks);
+    expect(check).toEqual({ status: "checked", wrong: [boxId("", 1, "S1")] });
+    expect(say({ step: "checked", plan: first, wrong: [boxId("", 1, "S1")] })).toMatchObject({
+      title: "SGS ไม่ได้บันทึก 1 จาก 3 ช่อง",
+      lines: [{ text: expect.stringContaining("เลขที่ 2") }, { text: "อีก 2 ช่องบันทึกแล้ว" }],
+    });
+    expect(goes("11\n12\n13")).toEqual({ "01_S1": "12" });
+  });
+
+  test("writes nothing when another class is open, or a score was changed", async () => {
+    open(one);
+    const { tasks } = ready("11\n12\n13");
+    open({ ...one, first: 50 });
+    await Bun.sleep(1);
+    expect(fillPage(tasks, true)).toBe(false);
+    expect(checkPage(tasks)).toEqual({ status: "changed" });
+    open(one);
+    box("", 2, "S1").value = "5";
+    expect(fillPage(tasks, true)).toBe(false);
+    expect(box("", 0, "S1").value).toBe("");
+  });
+
+  test.each(["Q", "L"] as const)("the %s page leaves saving to the teacher", async (kind) => {
+    open({ kind, students: 3 });
+    // The first student has no marks, and the first item of the third is blank.
+    const { tasks } = ready("90001\t\t\n90002\t3\t2\n90003\t\t1");
+    expect(fillPage(tasks, false)).toBe(true);
+    await Bun.sleep(60);
+    expect(changes).toEqual([`01_${kind}1`, `01_${kind}2`, `02_${kind}2`]);
+    expect(saves).toBe(0);
+    expect(checkPage(tasks)).toEqual({ status: "waiting" });
+  });
+
+  test("a blank first item moves nothing", () => {
+    open({ kind: "Q", students: 2 });
+    expect(goes("\t3\n\t2")).toEqual({ "00_Q2": "3", "01_Q2": "2" });
+    expect(goes("90001\t\t3\n90002\t\t2")).toEqual({ "00_Q2": "3", "01_Q2": "2" });
+  });
+
+  test("asks SGS for the whole class", async () => {
+    open({ ...one, total: 25 });
+    let pressed = 0;
+    document.querySelector('[id$="PageSizeButton"]')?.addEventListener("click", () => pressed++);
+    expect(showAll(25)).toBe(true);
+    await Bun.sleep(60);
+    expect(document.querySelector<HTMLInputElement>('[id$="PageSize"]')?.value).toBe("25");
+    expect(pressed).toBe(1);
+  });
+});

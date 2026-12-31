@@ -8,11 +8,11 @@
 
 ## ใช้กับหน้าไหนได้บ้าง
 
-| หน้าใน SGS | ก่อนวาง |
-| --- | --- |
-| บันทึกผลการเรียน | ติ๊กหัวช่องให้เท่ากับจำนวนช่องที่คัดลอกมา |
-| บันทึก คุณลักษณะอันพึงประสงค์ | ไม่ต้องติ๊กหัวช่อง เริ่มวางจากข้อ 1 |
-| บันทึก การอ่าน คิดวิเคราะห์ และเขียน | ไม่ต้องติ๊กหัวช่อง เริ่มวางจากข้อ 1 |
+| หน้าใน SGS | ก่อนกรอก | บันทึก |
+| --- | --- | --- |
+| บันทึกผลการเรียน | ติ๊กหัวช่องให้เท่ากับจำนวนช่องคะแนนที่คัดลอกมา | ส่วนเสริมกดบันทึกของ SGS ให้ แล้วตรวจทุกช่อง |
+| บันทึก คุณลักษณะอันพึงประสงค์ | ไม่ต้องติ๊กหัวช่อง เริ่มจากข้อ 1 | ครูกดบันทึกของ SGS เอง |
+| บันทึก การอ่าน คิดวิเคราะห์ และเขียน | ไม่ต้องติ๊กหัวช่อง เริ่มจากข้อ 1 | ครูกดบันทึกของ SGS เอง |
 
 ## วิธีติดตั้ง
 
@@ -24,49 +24,59 @@
 ## วิธีใช้
 
 1. เข้า SGS เปิดหน้าที่จะกรอก แล้วเลือกวิชาและกลุ่ม
-2. ตั้งจำนวนรายการต่อหน้าให้ครบทั้งห้อง เพราะ SGS แสดงครั้งละ 10 คน และส่วนเสริมวางได้เฉพาะคนที่เห็นอยู่ในหน้านั้น
-3. คัดลอกเฉพาะคะแนนจาก Excel หรือ Google Sheets ไม่ต้องรวมหัวตาราง ชื่อ หรือเลขประจำตัว
-4. ถ้าเป็นหน้าบันทึกผลการเรียน ให้ติ๊กหัวช่องที่จะใส่คะแนน
-5. กดไอคอน SGS QuickSync แล้วกด **เริ่ม Sync ข้อมูลเข้า SGS**
-6. ตรวจคะแนน แล้วบันทึก
-   - หน้าคุณลักษณะฯ และหน้าการอ่านฯ: กดปุ่มบันทึกของ SGS
-   - หน้าบันทึกผลการเรียน: ไม่ต้องกดบันทึกเอง ส่วนเสริมกรอกทุกช่องพร้อมกัน กดบันทึกของ SGS ให้ แล้วตรวจว่าคะแนนอยู่ครบ รอจนขึ้นว่า **บันทึกครบ**
+2. ถ้าเป็นหน้าบันทึกผลการเรียน ให้ติ๊กหัวช่องที่จะใส่คะแนน
+3. ใน Excel หรือ Google Sheets ลากเลือกตั้งแต่เลขประจำตัวถึงคะแนนช่องสุดท้าย แล้วคัดลอก มีชื่ออยู่ตรงกลางได้
+4. กดไอคอน SGS QuickSync แล้วตรวจคะแนนของแต่ละคน
+5. กด **กรอกและบันทึก** แล้วรอจนขึ้นว่า **บันทึกครบ** หน้า SGS จะโหลดใหม่หนึ่งครั้ง
 
-หน้า SGS จะโหลดใหม่หนึ่งครั้งตอนบันทึก ถ้ามีช่องที่ SGS ไม่ได้บันทึก ส่วนเสริมจะบอกว่าแถวไหน ช่องไหน
+ลำดับนักเรียนในไฟล์ไม่ต้องตรงกับ SGS เพราะจับคู่ด้วยเลขประจำตัว ถ้าไฟล์ไม่มีเลขประจำตัวก็ใช้ได้ คะแนนจะลงตามลำดับแถว และต้องยืนยันก่อนว่าลำดับตรงกัน
+
+## เลือกแบบที่ชอบได้
+
+กดปุ่มตั้งค่าในส่วนเสริม แล้วเลือกว่าจะตรวจคะแนนที่ไหน
+
+- **แผงข้าง** (ค่าเริ่มต้น): เห็นรายชื่อคู่กับหน้า SGS และเปิดค้างไว้ได้
+- **บนตาราง SGS**: เห็นคะแนนใหม่ในช่องของ SGS ก่อนบันทึก
+- **หน้าต่างเล็ก**: เปิดจากไอคอน และจะปิดเมื่อคลิกที่หน้า SGS
 
 ## ส่วนเสริมตรวจอะไรให้ก่อนกรอก
 
 ถ้าพบข้อใดข้อหนึ่ง จะยังไม่กรอกอะไรเลย และบอกว่าต้องแก้ตรงไหน
 
-- จำนวนแถวที่คัดลอกไม่เท่ากับนักเรียนที่ SGS แสดง
-- จำนวนช่องไม่ตรงกัน
 - คะแนนเกินคะแนนเต็ม หรือไม่ใช่ตัวเลข
+- จำนวนช่องไม่ตรงกับที่ติ๊กไว้
+- ไฟล์เป็นของกลุ่มอื่น หรือมีเลขประจำตัวซ้ำ
+- SGS แสดงนักเรียนไม่ครบ กดปุ่มเดียวให้แสดงทั้งห้องได้
+
+ถ้ามีคนในไฟล์ที่ไม่อยู่ในกลุ่ม จะบอกเลขประจำตัว และให้เลือกว่าจะกรอกเฉพาะคนที่ตรงกันหรือไม่
 
 ## ข้อควรระวัง
 
-- คะแนนลงตามลำดับแถว ไม่ได้จับคู่ด้วยชื่อหรือเลขประจำตัว ลำดับนักเรียนในไฟล์จึงต้องตรงกับใน SGS
-- คะแนนที่วางจะแทนคะแนนเดิมในช่องนั้น ส่วนช่องที่เว้นว่างไว้ จะไม่เปลี่ยนคะแนนเดิม
+- คะแนนที่กรอกจะแทนคะแนนเดิมในช่องนั้น ส่วนเสริมจะบอกก่อนว่าแทนกี่ช่อง ของใคร
+- ช่องที่เว้นว่างไว้ในไฟล์ จะไม่เปลี่ยนคะแนนเดิม
 
 ## คำถามที่พบบ่อย
 
-**ขึ้นว่า “ไม่พบหน้า SGS”**
+**ขึ้นว่า “เปิดหน้าบันทึกคะแนนใน SGS ก่อน”**
 เปิดหน้าใดหน้าหนึ่งใน 3 หน้าด้านบนให้โหลดเสร็จก่อน แล้วกดไอคอนส่วนเสริมอีกครั้ง
 
-**ขึ้นว่าจำนวนแถวไม่ตรง**
-ตั้งจำนวนรายการต่อหน้าใน SGS ให้ครบทั้งห้อง และคัดลอกให้ครบทุกคน คนที่ไม่มีคะแนนให้เว้นว่างไว้
+**ขึ้นว่า “ยังอ่านหน้านี้ไม่ได้”**
+Chrome ให้ส่วนเสริมอ่านเฉพาะแท็บที่กดไอคอน ปิดแผงข้าง ไปที่แท็บ SGS แล้วกดไอคอนอีกครั้ง
 
-**ปิดหน้าต่างส่วนเสริมระหว่างกรอกได้ไหม**
-ที่หน้าบันทึกผลการเรียน รอจนขึ้นว่าบันทึกครบก่อน ถ้าเผลอปิด ให้โหลดหน้าใหม่แล้วตรวจคะแนนเอง
+**ปิดส่วนเสริมระหว่างบันทึกได้ไหม**
+รอจนขึ้นว่าบันทึกครบก่อน ถ้าเผลอปิด ให้โหลดหน้า SGS ใหม่ แล้วเปิดส่วนเสริมเพื่อตรวจอีกครั้ง
 
 ## ความเป็นส่วนตัว
 
-ส่วนเสริมไม่เก็บคะแนน และไม่ส่งคะแนนไปที่อื่นนอกจากหน้า SGS ที่เปิดอยู่ อ่านเพิ่มได้ที่[หน้าความเป็นส่วนตัวของ Math Now](https://math-now-th.vercel.app/privacy)
+ส่วนเสริมไม่ส่งคะแนนไปที่อื่นนอกจากหน้า SGS ที่เปิดอยู่ แบบบนตาราง SGS จะพักคะแนนไว้ในหน่วยความจำของ Chrome ระหว่างที่หน้า SGS โหลดใหม่ และลบเมื่อตรวจเสร็จ สิ่งเดียวที่จำไว้ถาวรคือแบบที่เลือกในหน้าตั้งค่า อ่านเพิ่มได้ที่[หน้าความเป็นส่วนตัวของ Math Now](https://math-now-th.vercel.app/privacy)
 
 | สิทธิ์ที่ขอ | ใช้ทำอะไร |
 | --- | --- |
 | `activeTab` | ใช้กับแท็บที่เปิดอยู่ เมื่อครูกดไอคอนส่วนเสริม |
-| `clipboardRead` | อ่านคะแนนที่คัดลอกไว้ เมื่อครูกดปุ่มเริ่ม Sync |
-| `scripting` | ใส่คะแนนลงในช่องของหน้า SGS |
+| `clipboardRead` | อ่านคะแนนที่คัดลอกไว้ เมื่อครูกดไอคอนหรือปุ่มอ่านคะแนน |
+| `scripting` | อ่านรายชื่อและใส่คะแนนในช่องของหน้า SGS |
+| `sidePanel` | แสดงแผงข้าง |
+| `storage` | จำแบบที่เลือกในหน้าตั้งค่า และพักคะแนนระหว่างที่หน้า SGS โหลดใหม่ |
 
 ## แจ้งปัญหา
 
@@ -78,7 +88,7 @@
 
 SGS QuickSync is a free Chrome extension for Thai teachers. It pastes scores copied from Excel or Google Sheets into SGS (Secondary Grading System), the online grading system used by Thai secondary schools. It is not an official SGS product.
 
-It fills three SGS pages: course scores, desirable characteristics, and reading, analytical thinking and writing. Scores go in by row order. Nothing is stored, and scores go only into the open SGS page.
+It fills three SGS pages: course scores, desirable characteristics, and reading, analytical thinking and writing. It matches students by ID, or by row order when the copied cells have no IDs, and shows every score before it fills anything. On the score page it presses SGS's save button and reads the page again to check each score. Teachers choose between a side panel, a bar on the SGS page and a popup. Scores go only into the open SGS page.
 
 ### Development
 
@@ -89,20 +99,25 @@ git clone https://github.com/thawinwats/sgs-paste-chrome-extension.git
 cd sgs-paste-chrome-extension
 bun install
 bun test
+bun run check
 bun run build
 ```
 
-To try your build, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select the `build` folder. After a change, build again and press the reload icon on the extension's card.
+`bun tests/sgs-server.ts` starts a made-up SGS at http://localhost:4173 (also `/ten`, `/q` and `/?drop`), so you never need real students.
+
+To try your build, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select `build/chrome-mv3`. After a change, build again and press the reload icon on the extension's card.
+
+The extension uses [WXT](https://wxt.dev), Preact and TypeScript.
 
 | Path | What it does |
 | --- | --- |
-| `src/App.tsx` | The popup |
-| `src/constant.ts` | The SGS pages it supports |
-| `src/utils/findCurrent.ts` | Finds which SGS page is open |
-| `src/utils/checkSaved.ts` | Reads the boxes again after SGS has saved. It also runs inside the SGS page |
-| `src/utils/pasteIntoSgs.ts` | Checks the scores and fills the boxes. It runs inside the SGS page, so it cannot use imports |
-| `src/utils/messageFor.ts` | What the popup says |
+| `src/core/plan.ts` | Matches the copied cells to the students and checks them. It writes nothing |
+| `src/core/use-sync.ts` | The steps every layout shares: read, fill, save, check |
+| `src/core/say.ts` | Everything the teacher reads |
+| `src/page/in-page.ts` | Reads, fills and checks the SGS page. These functions run inside it, so they cannot use imports |
+| `src/ui/` | The three layouts and their styles |
+| `src/entrypoints/` | The side panel, the popup (`mini`), the bar on the page (`overlay`), the settings and the background script |
 | `tests/` | Tests on small made-up copies of the SGS pages |
-| `public/manifest.json` | Name, version and permissions |
+| `wxt.config.ts` | Name and permissions. The version is in `package.json` |
 
 Never put real student names, IDs or scores in code, tests, screenshots or issues.

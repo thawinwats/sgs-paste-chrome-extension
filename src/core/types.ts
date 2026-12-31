@@ -1,0 +1,18 @@
+/** "" is บันทึกผลการเรียน, Q is คุณลักษณะอันพึงประสงค์ and L is การอ่าน คิดวิเคราะห์ และเขียน. */
+export type Kind = "" | "Q" | "L";
+
+/** `score` is false for a column that takes any text, such as Remark. */
+export type Column = { field: string; name: string; score: boolean; max: number | null };
+/** `saved` is what SGS loaded. `value` can differ when the teacher has typed since then. */
+export type Box = { id: string; value: string; saved: string; locked: boolean; max: number | null };
+export type Student = { no: string; id: string; name: string; who: string; boxes: Box[] };
+
+/** What the open page holds. On the score page, `columns` are only the ticked ones. */
+export type PageRead =
+  | { status: "other" }
+  | { status: "no-class" }
+  | { status: "ok"; kind: Kind; columns: Column[]; students: Student[]; total: number; canSave: boolean };
+
+/** One box to fill. `who` is the student's row as it was read, so that a changed page is noticed. */
+export type Task = { id: string; value: string; before: string; who: string };
+export type CheckResult = { status: "waiting" } | { status: "changed" } | { status: "checked"; wrong: string[] };

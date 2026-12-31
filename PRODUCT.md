@@ -20,7 +20,7 @@ It fills the class at once, saves with SGS's own button, then reads the page aga
 
 ## Operating Context
 
-- The extension opens as a popup over the SGS page. It closes when the teacher clicks anywhere else.
+- The teacher chooses where to check scores: a side panel (the default), a bar on the SGS page itself, or a popup. All three behave the same. (Confirmed 2026-12-31.)
 - Score files come both ways: some have the student ID (เลขประจำตัว) beside the scores, and some have only scores. Both must work.
 - SGS shows 10 students at a time until the teacher changes the page size.
 - SGS says on the score page that pressing Save is not needed, so teachers may skip it.
@@ -28,11 +28,11 @@ It fills the class at once, saves with SGS's own button, then reads the page aga
 ## Capabilities and Constraints
 
 - Three SGS pages: บันทึกผลการเรียน, บันทึก คุณลักษณะอันพึงประสงค์, and บันทึก การอ่าน คิดวิเคราะห์ และเขียน.
-- In 1.1.0: checks before filling (rows, columns, full score, numbers), fills all boxes, and on the score page saves and checks.
-- Planned for 1.2.0, not built: matching by student ID, a preview before filling, matching by row order when there are no IDs.
+- Matches by student ID, or by row order when there are no IDs and the teacher confirms the order. Shows every score before filling.
+- Checks before filling (students, columns, full score, numbers), fills all boxes, and on the score page saves and checks.
 - Saving loads the SGS page again. On the other two pages the teacher presses Save.
 - Scores stay on the teacher's computer and in SGS. The extension sends them nowhere else.
-- Permissions: `activeTab`, `clipboardRead`, `scripting`.
+- Permissions: `activeTab`, `clipboardRead`, `scripting`, `sidePanel`, `storage`.
 - Terms teachers know: วิชา, กลุ่ม, เลขที่, เลขประจำตัว, ช่อง, คะแนนเต็ม.
 
 ## Brand Commitments

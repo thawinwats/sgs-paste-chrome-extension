@@ -68,9 +68,9 @@ svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; s
 .cardt .hot .x { color: var(--rose); }
 .cardt td.na { color: var(--sub); font-weight: 400; text-align: right; }
 .cardt .tick { vertical-align: -3px; margin-left: 4px; width: 16px; height: 16px; color: #059669; stroke-width: 2.6; }
-.many :is(th, td):nth-child(n + 3) { padding: 0 3px; min-width: 19px; text-align: center; }
+.many :is(th, td):nth-child(n + 3) { padding: 0 2px; min-width: 17px; text-align: center; }
 /* Ten items leave little room, so a long name is cut. Its ID is always whole. */
-.many td:nth-child(2):not(:last-child) { max-width: 88px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.many td:nth-child(2):not(:last-child) { max-width: 62px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .many :is(th, td):last-child { padding-right: 10px; }
 
 .eg { margin: 0 16px; padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 16px; }

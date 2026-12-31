@@ -1,110 +1,31 @@
-# SGS Copy Paste Automation Chrome Extension
+# วางคะแนนลง SGS
 
-A Chrome extension that automates copy and paste operations for SGS (Singapore Government Services) applications.
+A free Chrome extension for Thai teachers. It pastes copied scores into the ticked columns of an SGS (ระบบงานทะเบียนวัดผล) score page, a whole class at once.
 
-## Features
+It works well with the free score converter: https://math-now-th.vercel.app/score-converter
 
-- Automated copy and paste functionality
-- Clipboard integration
-- Active tab scripting capabilities
-- React-based popup interface
+## Use
 
-## Manual Installation Guide
+1. Copy the scores from Excel, Google Sheets or the score converter. One column of scores for each SGS column.
+2. Open the score page in SGS and tick the header of each column to fill.
+3. Press the extension's icon, then **วางคะแนน**.
+4. Check the scores in SGS.
 
-### Prerequisites
+Scores go in by row, so the order of the students must be the same as in SGS. Blank lines clear that student's box. If any score is above the column's full score, nothing is pasted.
 
-- Google Chrome browser
-- Node.js (for development)
-- npm or bun package manager
+## Privacy
 
-### Development Setup
+The extension reads the clipboard only when the button is pressed, and writes only into the page that is open. It sends and keeps nothing.
 
-1. **Clone or download the repository**
-   ```bash
-   git clone <repository-url>
-   cd sgs-paste-chrome-extension
-   ```
+## Develop
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   # or
-   bun install
-   ```
+```bash
+bun install
+bun run build      # into build/
+```
 
-3. **Build the extension**
-   ```bash
-   npm run build
-   # or
-   bun run build
-   ```
+In `chrome://extensions`, turn on Developer mode, press **Load unpacked** and choose `build/`. `test-table.html` is a copy of an SGS table with made-up students. Keep it made-up.
 
-### Installing in Chrome
+## Release
 
-1. **Open Chrome Extensions Page**
-   - Open Google Chrome
-   - Navigate to `chrome://extensions/`
-   - Or go to Menu → More Tools → Extensions
-
-2. **Enable Developer Mode**
-   - Toggle the "Developer mode" switch in the top-right corner
-   - This will reveal additional options for loading unpacked extensions
-
-3. **Load the Extension**
-   - Click "Load unpacked" button
-   - Navigate to your project directory
-   - Select the `dist` folder (created after building)
-   - Click "Select Folder"
-
-4. **Verify Installation**
-   - The extension should now appear in your extensions list
-   - You should see "SGS Copy Paste Automation" with version 1.0
-   - The extension icon should appear in your Chrome toolbar
-
-### Using the Extension
-
-1. **Access the Extension**
-   - Click on the extension icon in the Chrome toolbar
-   - This will open the popup interface
-
-2. **Permissions**
-   - The extension requires permissions for:
-     - Active tab access
-     - Clipboard reading
-     - Script injection
-
-3. **Usage**
-   - Navigate to the SGS application where you want to use the automation
-   - Use the extension popup to control copy/paste operations
-
-### Development
-
-- **Development server**: `npm run dev` or `bun run dev`
-- **Build for production**: `npm run build` or `bun run build`
-- **Lint code**: `npm run lint` or `bun run lint`
-- **Preview build**: `npm run preview` or `bun run preview`
-
-### Troubleshooting
-
-- **Extension not loading**: Make sure you're selecting the `dist` folder, not the root project folder
-- **Permissions denied**: Check that Developer mode is enabled
-- **Build errors**: Ensure all dependencies are installed with `npm install`
-- **Extension not working**: Check the browser console for error messages
-
-### Updating the Extension
-
-1. Make your code changes
-2. Run `npm run build` to rebuild
-3. Go to `chrome://extensions/`
-4. Click the refresh icon on your extension card
-5. The extension will reload with your changes
-
-### Manifest Details
-
-- **Manifest Version**: 3
-- **Permissions**: activeTab, clipboardRead, scripting
-- **Popup**: index.html (React-based interface)
-
-### Security Note
-
-This extension requires clipboard access and can inject scripts into active tabs. Only install extensions from trusted sources and review the permissions before installation.
+Raise `version` in `public/manifest.json`, build, zip what is inside `build/`, and upload it in the Chrome Web Store dashboard.

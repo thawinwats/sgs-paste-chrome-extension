@@ -1,69 +1,67 @@
-// This function will be injected into the SGS page to fill the form
-export function pasteDataToSGS(clipboardText: string): void {
-	const dataRows = clipboardText.split("\n").map((row) => row.split("\t"));
+/** What happened, for the popup to say. Nothing is written unless `status` is "pasted". */
+export type PasteResult =
+	| { status: "pasted"; students: number; rows: number; column: string }
+	| { status: "not-sgs" }
+	| { status: "empty" }
+	| { status: "no-column" }
+	| { status: "columns"; ticked: number; copied: number }
+	| { status: "over"; row: number; score: string; max: number; column: string };
 
-	const transcriptsTable = document.getElementById(
+// This function is injected into the SGS page, so it can use nothing from outside itself.
+export function pasteDataToSGS(clipboardText: string): PasteResult {
+	const region = document.getElementById(
 		"ctl00_PageContent_TblTranscriptsTableControlCollapsibleRegion",
 	);
+	const header = region?.querySelector("tr.tch");
+	if (!header?.parentElement) return { status: "not-sgs" };
 
-	if (!transcriptsTable) return;
+	// Blank lines between students are kept: they are students without a score.
+	const text = clipboardText.replace(/\r/g, "").replace(/\n$/, "");
+	if (!text.trim()) return { status: "empty" };
+	const data = text.split("\n").map((row) => row.split("\t"));
 
-	const table = transcriptsTable.querySelectorAll("tr.tch")[0].parentElement;
+	const ticked = Array.from(header.children).flatMap((cell, index) => {
+		const box = cell.querySelector<HTMLInputElement>('input[type="checkbox"]');
+		const name = cell.querySelector("a")?.innerText.trim();
+		if (!box?.checked || !name) return [];
+		// The full score is written under the column's name; 0 or nothing means it has none.
+		const max = Number(cell.textContent?.replace(name, "").trim() || 0);
+		return [{ index, name, max: Number.isFinite(max) ? max : 0 }];
+	});
+	if (!ticked.length) return { status: "no-column" };
+	const copied = Math.max(...data.map((row) => row.length));
+	if (ticked.length !== copied)
+		return { status: "columns", ticked: ticked.length, copied };
 
-	if (!table) return;
+	const students = Array.from(header.parentElement.children).filter(
+		(row) =>
+			!row.classList.contains("tch") &&
+			row.children[ticked[0].index]?.querySelector('input[type="text"]'),
+	);
+	const rows = Math.min(students.length, data.length);
 
-	// Select all 'tr' elements inside the table (or tbody)
-	const allRows = table.children;
-
-	// Arrays to store rows with and without the 'tch' class
-	const headers = [];
-	const otherRows = [];
-
-	// Loop through all rows and separate them based on the presence of the 'tch' class
-	for (const row of allRows) {
-		if (row.classList.contains("tch")) {
-			headers.push(row); // Rows with 'tch' class
-		} else {
-			otherRows.push(row); // Rows without 'tch' class
+	// Check everything before writing anything.
+	for (let i = 0; i < rows; i++) {
+		for (const [at, { max, name }] of ticked.entries()) {
+			const score = (data[i][at] ?? "").trim();
+			if (max > 0 && score && Number(score) > max)
+				return { status: "over", row: i + 1, score, max, column: name };
 		}
 	}
 
-	const checkedHeader = Array.from(headers[0].children)
-		.map((item, index) => {
-			const checkbox = item.querySelector('input[type="checkbox"]');
-			if (checkbox && (checkbox as HTMLInputElement).checked) {
-				// Return an object with position and column name if checked
-				const columnHeader = item.querySelector("a")?.innerText.trim();
-				if (columnHeader) {
-					return { position: index, column: columnHeader };
-				}
-			}
-			// Return null for unchecked columns or if columnHeader is null
-			return null;
-		})
-		.filter((item) => item !== null);
-
-	if (checkedHeader.length !== dataRows[0].length) {
-		console.error(
-			"The number of checked columns does not match the number of data rows.",
-		);
-
-		return;
+	for (let i = 0; i < rows; i++) {
+		for (const [at, { index }] of ticked.entries()) {
+			const fields =
+				students[i].children[index].querySelectorAll<HTMLInputElement>(
+					'input[type="text"]',
+				);
+			for (const field of fields) field.value = (data[i][at] ?? "").trim();
+		}
 	}
-
-	for (let i = 0; i < Math.min(otherRows.length, dataRows.length); i++) {
-		const row = otherRows[i];
-		const values = dataRows[i];
-
-		checkedHeader.forEach((checkedColumn, index) => {
-			const columnElement =
-				row.querySelectorAll("td.ttc")[checkedColumn.position - 1]; // Use checkedColumn.position
-
-			const fields = columnElement.querySelectorAll<HTMLInputElement>("input"); // Select your form inputs
-
-			for (const field of fields) {
-				field.value = values[index];
-			}
-		});
-	}
+	return {
+		status: "pasted",
+		students: students.length,
+		rows: data.length,
+		column: ticked.map((column) => column.name).join(", "),
+	};
 }

@@ -654,6 +654,17 @@
       .nb .nk{grid-auto-flow:row;grid-template-columns:auto auto;justify-content:start;gap:4px 16px;padding:0;border:0;flex:none}.nb .nk li{display:flex;gap:6px}.nb .nk li span{order:-1;color:inherit}.nb .nk li .sw{order:-2}
       .nb .nq{flex:none}.nb .nq p{margin-bottom:4px;font-size:14px}.nb .nq button{min-height:40px}.nb .acts{display:flex;align-items:center;gap:8px;flex:none}
       .nb .logo2{width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center;background:#9333ea;color:#fff;margin-right:-8px}.nb .logo2 svg{width:20px;height:20px}
+      /* C: the list is Math Now's score table, so a score can be put right here */
+      .nx .ed td:nth-child(n+3){padding:0;border-left:1px solid #e5e5e5}
+      .nx .ed.two th:nth-child(n+3){width:82px;height:48px;line-height:1.25}.nx .ed th small{display:block;font-weight:400}
+      .nx .ed input{display:block;width:100%;height:35px;padding:0 12px 0 4px;border:0;background:transparent;font:inherit;text-align:right;font-variant-numeric:tabular-nums;user-select:text}
+      .nx .ed.q10 input{padding:0;text-align:center}.nx .ed.q10 td:nth-child(n+3){border-left-color:#f0f0f0}
+      .nx .ed input:hover{background:#f5f5f7}
+      .nx .ed input:focus{position:relative;z-index:1;background:#fff;outline:2px solid var(--indigo);outline-offset:-2px}
+      .nx .ed td:is(.r,.o){background:color-mix(in srgb,var(--f) 55%,#fff)}.nx .ed td.r{box-shadow:inset 0 0 0 1px var(--l)}.nx .ed td.r input{color:#9f1239}
+      .nx .ed td.o{position:relative}.nx .ed td.o s{position:absolute;left:8px;top:7px;margin:0;font-size:14px;pointer-events:none}
+      .nx .ed tr.why2 td{height:auto;padding:6px 12px;border-left:0;background:#fff1f2;color:#9f1239;font-size:14px;font-weight:700;text-align:left;white-space:normal}
+      .nt .do button+button{margin-left:12px}
       /* ---- end SCREENS CSS ---- */
       @media (prefers-reduced-motion: reduce) {
         * {
@@ -813,9 +824,12 @@
         const LOOK = { r: "ต้องแก้", o: "ไม่ตรงกับเดิม", g: "จะกรอก", s: "ตรงอยู่แล้ว" };
         const lit = (s) => s.look && ["ready", "bad", "trait"].includes(s.st);
         const had = (i, c, q) => (q ? { "0-0": 2, "0-1": 3, "0-2": 3, "5-4": 1 } : { "0-0": 14, "2-0": 12, "5-1": 3 })[`${i}-${c}`] ?? "";
-        const looks = (s) => rows(s).map((r, i) => (isQ(s) ? T10.map((k) => tr(i, k)) : [r.a, r.b]).map((v, c) => {
+        const looks = (s) => rows(s).map((r, i) => (isQ(s) ? T10.map((k) => tr(i, k)) : [r.a, r.b]).map((file, c) => {
           const old = had(i, c, isQ(s));
-          return { v, old, k: v === "" ? "" : r.bad && c == 0 ? "r" : old === "" ? "g" : old == v ? "s" : "o" };
+          const v = s[`e${i}-${c}`] ?? file;
+          const max = isQ(s) ? 3 : c ? 20 : 25;
+          const bad = v !== "" && !(/^\d+(\.\d+)?$/.test(v) && +v <= max);
+          return { v, old, max, fixed: String(v) !== String(file), k: v === "" ? "" : bad ? "r" : old === "" ? "g" : old == v ? "s" : "o" };
         }));
         const legend = (s) => {
           if (!lit(s)) return "";
@@ -840,22 +854,31 @@
         const SET2 = '<button type="button" class="set2" data-a="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>ตั้งค่า</button>';
         const counts = (s) => { const c = { r: 0, o: 0, g: 0, s: 0 }; looks(s).flat().forEach((x) => x.k && c[x.k]++); return c; };
         const nkey = (s) => { const c = counts(s); return lit(s) ? `<ul class="nk">${[["r", "ต้องแก้"], ["o", "ไม่ตรงเดิม"], ["g", "จะกรอก"], ["s", "ตรงแล้ว"]].filter(([k]) => c[k]).map(([k, t]) => `<li class="${k}"><i class="sw"></i><b>${c[k]}</b><span>${t}</span></li>`).join("")}</ul>` : ""; };
+        const fixes = (s) => looks(s).flat().filter((x) => x.fixed).length;
+        /* Putting the last mistake right in the table makes the plan ready. */
+        const now = (s) => (s.opt == "C" && lit(s) ? (counts(s).r ? "bad" : s.st == "trait" ? "trait" : "ready") : s.st);
         const ntop = (s, bar) => {
-          const c = counts(s);
+          const c = counts(s), mine = s.opt == "C", n = mine ? fixes(s) : 0;
+          const worst = looks(s).flatMap((r, i) => r.map((x, c) => ({ ...x, i, c }))).find((x) => x.k == "r");
+          const also = n ? `แก้ในนี้ ${n} ช่อง อย่าลืมแก้ในไฟล์ด้วย` : "เลขที่ 5 ไม่มีคะแนน จะไม่เปลี่ยน";
           const at = `<p class="at">ค31101 คณิตศาสตร์ตัวอย่าง · กลุ่ม 1</p>`;
           const fill = c.g + (s.how == "keep" ? 0 : c.o);
           const [tone, t, d] = {
-            bad: ["err", "มี 1 ช่องต้องแก้ก่อน", `<b>เลขที่ 8 ช่อง 1 ได้ 27 แต่เต็ม 25</b>แก้ในไฟล์ แล้วคัดลอกใหม่ <button type="button" data-a="nop">วิธีใช้</button>`],
-            ready: ["", `พร้อมกรอก ${fill} ช่อง ให้ 24 คน`, "เลขที่ 5 ไม่มีคะแนน จะไม่เปลี่ยน"],
-            trait: ["", `พร้อมกรอก ${fill} ช่อง ให้ 24 คน`, "เลขที่ 5 ไม่มีคะแนน จะไม่เปลี่ยน"],
+            bad: mine ? ["err", `มี ${c.r} ช่องต้องแก้ก่อน`, `<b>เลขที่ ${(worst?.i ?? 0) + 1} ${isQ(s) ? "ข้อ " + (worst?.c + 1) : worst?.c ? "กลางภาค" : "ช่อง 1"} ใส่ได้ไม่เกิน ${worst?.max}</b>พิมพ์แก้ในตารางนี้ได้เลย`] : ["err", "มี 1 ช่องต้องแก้ก่อน", `<b>เลขที่ 8 ช่อง 1 ได้ 27 แต่เต็ม 25</b>แก้ในไฟล์ แล้วคัดลอกใหม่ <button type="button" data-a="nop">วิธีใช้</button>`],
+            ready: ["", `พร้อมกรอก ${fill} ช่อง ให้ ${looks(s).filter((r) => r.some((x) => x.k == "g" || (x.k == "o" && s.how != "keep"))).length} คน`, also],
+            trait: ["", `พร้อมกรอก ${fill} ช่อง ให้ ${looks(s).filter((r) => r.some((x) => x.k == "g" || (x.k == "o" && s.how != "keep"))).length} คน`, also],
             saving: ["", "กำลังบันทึก", "หน้า SGS จะโหลดใหม่หนึ่งครั้ง แล้วเราจะตรวจทุกช่องให้"],
             done: ["good", "บันทึกครบทุกช่อง", "อ่านกลับจาก SGS แล้ว ตรงกับไฟล์ เปิดกลุ่มต่อไป แล้วคัดลอกคะแนนได้เลย"],
-          }[s.st];
+          }[now(s)];
           return `<div class="nt" role="status"><h2 class="${tone}">${t}</h2>${bar ? "" : at}<p class="do">${d}</p></div>`;
         };
         const nlist = (s) => {
           const q = isQ(s), all = looks(s), hot = (i) => all[i].some((x) => x.k == "r" || x.k == "o");
-          const rs = rows(s).map((r, i) => ({ r, i })).sort((a, b) => all[b.i].some((x) => x.k == "r") - all[a.i].some((x) => x.k == "r"));
+          const rs = rows(s).map((r, i) => ({ r, i })).sort((a, b) => b.r.bad - a.r.bad);
+          if (s.opt == "C" && lit(s)) {
+            const box = (i, c) => ({ v, old, k, max }) => `<td class="${k == "r" || k == "o" ? k : ""}">${k == "o" && !q ? `<s>${old}</s>` : ""}<input data-in="e${i}-${c}" data-re="1" value="${esc(k == "o" && s.how == "keep" ? old : v)}" inputmode="decimal" autocomplete="off" aria-label="${q ? "ข้อ " + (c + 1) : c ? "กลางภาค" : "ช่อง 1"} เลขที่ ${i + 1}" ${k == "r" ? 'aria-invalid="true"' : ""}></td>`;
+            return `<div class="nl">${nkey(s)}<div class="nx" data-keep="n"><table class="ed ${q ? "q10" : "two"}"><thead><tr><th>ที่</th><th>นักเรียน</th>${q ? T10.map((k) => `<th>${k + 1}</th>`).join("") : "<th>ช่อง 1<small>เต็ม 25</small></th><th>กลางภาค<small>เต็ม 20</small></th>"}</tr></thead><tbody>${rs.map(({ r, i }) => { const bad = all[i].find((x) => x.k == "r"); return `<tr><td>${r.no}</td><td title="${r.id}">${q ? r.n.split(" ")[0] : r.n}</td>${all[i].map((x, c) => box(i, c)(x)).join("")}</tr>${bad ? `<tr class="why2"><td colspan="${q ? 12 : 4}">ใส่ได้ไม่เกิน ${bad.max} แก้ตรงช่องนี้ได้เลย</td></tr>` : ""}`; }).join("")}</tbody></table></div></div>`;
+          }
           const few = s.opt == "B" && lit(s) && !s.all;
           const shown = few ? rs.filter(({ i }) => hot(i) || i == 4) : rs;
           const one = ({ v, old, k }) => lit(s) && (k == "r" || k == "o") ? `<span class="pill ${k}">${k == "o" && s.how == "keep" ? old : (k == "o" && !q ? `<s>${old}</s>` : "") + v}</span>` : v;
@@ -863,17 +886,27 @@
         };
         const nask = (s) => {
           const c = counts(s);
-          if (!c.o || !["ready", "trait"].includes(s.st)) return "";
+          if (!c.o || !["ready", "trait"].includes(now(s))) return "";
           const b = (k, t) => `<button type="button" role="radio" aria-checked="${s.how == k}" data-a="how" data-v="${k}"><i></i>${t}</button>`;
           return `<div class="nq"><p id="nq">${c.o} ช่องมีคะแนนเดิมอยู่</p><div role="radiogroup" aria-labelledby="nq">${b("keep", "เก็บของเดิม")}${b("new", "แทนด้วยของใหม่")}</div></div>`;
         };
-        const ngo = (s) => s.st == "saving" ? `<button type="button" class="main" disabled>${spin}กำลังบันทึก</button>` : s.st == "bad" ? '<button type="button" class="main" data-a="to" data-v="ready">อ่านคะแนนที่คัดลอกใหม่</button>' : s.st == "done" ? '<button type="button" class="main" data-a="to" data-v="ready">อ่านคะแนนชุดต่อไป</button>' : `<button type="button" class="main" data-a="save" ${s.how ? "" : "disabled"}>กรอกและบันทึก</button>`;
+        const ngo = (s) => s.st == "saving" ? `<button type="button" class="main" disabled>${spin}กำลังบันทึก</button>` : now(s) == "bad" ? '<button type="button" class="main" data-a="to" data-v="ready">อ่านคะแนนที่คัดลอกใหม่</button>' : s.st == "done" ? '<button type="button" class="main" data-a="to" data-v="ready">อ่านคะแนนชุดต่อไป</button>' : `<button type="button" class="main" data-a="save" ${s.how || !counts(s).o ? "" : "disabled"}>กรอกและบันทึก</button>`;
         const npanel = (s) => `<div class="nh"><b>${zap}</b><strong>SGS QuickSync</strong><small>โดย Math Now</small>${SET2}</div>${ntop(s)}${nlist(s)}<div class="nf">${nask(s)}${ngo(s)}</div>`;
         const npage = (s, on) => lit(s) ? sgsLook(s, on) : sgsLook(s, true).replace(/class="(g|s|o|r)"/g, "").replace(/(class="in t? ?)(g|s|o|r)"/g, '$1"').replace(/<i>เดิม \d+<\/i>/g, "");
         const nview = (s) => s.at == "bar"
           ? `${br}<div class="body n">${npage(s, true)}<div class="nb lk"><b class="logo2" title="SGS QuickSync โดย Math Now">${zap}</b>${ntop(s, true)}${nkey(s)}${nask(s)}<div class="acts">${ngo(s)}${s.st == "saving" ? "" : '<button type="button" class="out" data-a="nop">ปิด</button>'}${gear}</div></div></div>`
           : `${br}<div class="body n">${npage(s)}<${s.at == "pop" ? 'div class="ui popw lk"' : 'aside class="ui side lk"'}>${npanel(s)}</${s.at == "pop" ? "div" : "aside"}></div>`;
         V.n = nview;
+        /* Like Math Now's table: Enter and the arrows go up and down a column. */
+        document.addEventListener("keydown", (e) => {
+          const m = e.target.closest?.(".nx .ed input") && e.target.dataset.in.match(/^e(\d+)-(\d+)$/);
+          const step = { Enter: 1, ArrowDown: 1, ArrowUp: -1 }[e.key];
+          if (!m || !step || e.isComposing) return;
+          e.preventDefault();
+          const col = [...e.target.closest("table").querySelectorAll(`input[data-in$="-${m[2]}"]`)];
+          const to = col[col.indexOf(e.target) + step];
+          to?.focus(); to?.select(); to?.scrollIntoView({ block: "nearest" });
+        }, true);
         /* Small pictures of the three layouts */
         const pic = (k) => `<svg class="pic" viewBox="0 0 240 150" aria-hidden="true"><rect width="240" height="150" fill="#fff"/><rect width="240" height="14" fill="#dfe1e6"/><rect y="14" width="${k == "a" ? 164 : 240}" height="10" fill="#0f7f86"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<rect x="10" y="${34 + i * 14}" width="58" height="5" rx="2" fill="#c9ccd3"/>${[0, 1].map((c) => { const x = (k == "a" ? 104 : 164) + c * 28; return `<rect x="${x}" y="${31 + i * 14}" width="20" height="10" rx="2" fill="${k == "b" ? "#c7d2fe" : "#fff"}" stroke="${k == "b" ? "#4f46e5" : "#a9b0ba"}" stroke-width="${k == "b" ? 1.5 : 1}"/>`; }).join("")}`).join("")}${{
           a: `<rect x="164" y="14" width="76" height="136" fill="#e0e7ff"/><rect x="171" y="21" width="44" height="6" rx="2" fill="#1d1d1f"/>${[0, 1, 2, 3, 4, 5, 6].map((i) => `<rect x="171" y="${35 + i * 13}" width="62" height="9" rx="2" fill="#fff"/>`).join("")}<rect x="171" y="131" width="62" height="12" rx="4" fill="#4f46e5"/>`,
@@ -915,8 +948,8 @@
         const scene = (opt, at, st, o) => ({ scr: "n", look: "B", opt, at, st, how: "", all: false, ...o });
         const S = [
           ["จัดวางใหม่ พร้อมสีแบบ B", [
-            ["เลือกรายชื่อในแผงข้าง", "แนะนำ A เพราะครูเห็นคะแนนครบทุกคนก่อนบันทึก ส่วน B แสดงเฉพาะคนที่ต้องดู และกดดูทั้งหมดได้", ["A", "B"].flatMap((o) => [
-              [`${o}1 ${o == "A" ? "เห็นทุกคน" : "เห็นเฉพาะคนที่ต้องดู"}`, scene(o, "side", "bad")], [`${o}2 มีคะแนนเดิม`, scene(o, "side", "ready")], [`${o}3 หน้าคุณลักษณะฯ`, scene(o, "side", "trait")], [`${o}4 บันทึกครบ`, scene(o, "side", "done")]]), 1],
+            ["เลือกรายชื่อในแผงข้าง", "แนะนำ C เพราะเห็นครบทุกคนและแก้คะแนนตรงนั้นได้เลย เหมือนตารางแปลงคะแนนของ Math Now ลองพิมพ์ทับ 27 ในจอ C1 ได้ ส่วน A ดูได้อย่างเดียว และ B แสดงเฉพาะคนที่ต้องดู", ["A", "B", "C"].flatMap((o) => [
+              [`${o}1 ${{ A: "เห็นทุกคน", B: "เห็นเฉพาะคนที่ต้องดู", C: "พิมพ์แก้ในตารางได้" }[o]}`, scene(o, "side", "bad")], [`${o}2 มีคะแนนเดิม`, scene(o, "side", "ready")], [`${o}3 หน้าคุณลักษณะฯ`, scene(o, "side", "trait")], [`${o}4 บันทึกครบ`, scene(o, "side", "done")]]), 1],
             ["บนตาราง SGS", "แถบเตี้ยลง บังตารางน้อยลง", [["ต้องแก้ก่อน", scene("A", "bar", "bad")], ["มีคะแนนเดิม", scene("A", "bar", "ready")], ["บันทึกครบ", scene("A", "bar", "done")]], 2],
             ["หน้าต่างเล็ก", "เหมือนแผงข้าง ใช้รายชื่อแบบที่เลือก", [["ต้องแก้ก่อน", scene("A", "pop", "bad")], ["มีคะแนนเดิม", scene("A", "pop", "ready")]], 2],
           ]],

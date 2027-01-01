@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { type Edits, isClear, keepOld, makePlan, onlyEmpty, type Plan, type Ready } from "./plan";
-import { getWay, type Way } from "./settings";
+import { getWay, onWay, type Way } from "./settings";
 import type { CheckResult, PageRead, Task } from "./types";
 
 /** Why pressing the button did not do what the teacher expected. */
@@ -138,7 +138,8 @@ export function useSync(page: SgsPage, job: Job | null = null) {
     copied.current = text;
     asked.current = false;
     await page.keep(null);
-    const go = !isSame && (await getWay()) === "now";
+    // The same scores again could be left from the last class. They go in only when the teacher has them on screen for this one.
+    const go = (!isSame || status === "ready") && (await getWay()) === "now";
     await again(pressed && isSame ? (EITHER.includes(status) ? "still" : "same-copy") : undefined, go);
   }, [page, again, show]);
 
@@ -207,9 +208,7 @@ export function useSync(page: SgsPage, job: Job | null = null) {
   const [way, setWay] = useState<Way>("check");
   useEffect(() => {
     void getWay().then(setWay);
-    const changed = ({ way }: { [key: string]: chrome.storage.StorageChange }) => way && setWay(way.newValue === "now" ? "now" : "check");
-    chrome.storage.local.onChanged.addListener(changed);
-    return () => chrome.storage.local.onChanged.removeListener(changed);
+    return onWay(setWay);
   }, []);
 
   useEffect(() => {

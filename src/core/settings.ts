@@ -14,6 +14,12 @@ export type Way = "check" | "now";
 export const DEFAULT_WAY: Way = "check";
 export const getWay = async (): Promise<Way> => ((await chrome.storage.local.get("way")).way === "now" ? "now" : DEFAULT_WAY);
 export const setWay = (way: Way) => chrome.storage.local.set({ way });
+/** The switch in our layouts and the settings page change the same thing, so each follows the other. */
+export function onWay(changed: (way: Way) => void) {
+  const listen = ({ way }: { [key: string]: chrome.storage.StorageChange }) => way && changed(way.newValue === "now" ? "now" : "check");
+  chrome.storage.local.onChanged.addListener(listen);
+  return () => chrome.storage.local.onChanged.removeListener(listen);
+}
 
 /** Whether our list shows every student, or only the ones to look at. */
 export const getEveryone = async () => (await chrome.storage.local.get("everyone")).everyone === true;

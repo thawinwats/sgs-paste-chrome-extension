@@ -1,6 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { looksOf, needsConfirm, oldScores, onlyEmpty, replacedOld, replacing } from "../core/plan";
 import type { Say } from "../core/say";
+import { setWay, type Way } from "../core/settings";
 import type { State } from "../core/use-sync";
 import { Alert, Sliders, Spin, Tick, Zap } from "./icons";
 
@@ -26,6 +27,18 @@ export const Settings = ({ busy, onOpen }: { busy: boolean; onOpen: () => void }
     <Sliders />
     <span>ตั้งค่า</span>
   </button>
+);
+
+/** On: the teacher sees the scores first. Off is Light mode, the same choice as on the settings page. It counts from the next press of the icon. */
+export const CheckFirst = ({ way }: { way: Way }) => (
+  <label class="all first" data-testid="check-first">
+    <span>
+      <b>ตรวจข้อมูลก่อนวาง</b>
+      <small>{way === "check" ? "ปิดเพื่อใช้โหมด Light" : "โหมด Light: กดไอคอนแล้วบันทึกทันที"}</small>
+    </span>
+    <input type="checkbox" role="switch" checked={way === "check"} onChange={({ currentTarget }) => void setWay(currentTarget.checked ? "check" : "now")} />
+    <i />
+  </label>
 );
 
 const LOOKS = { bad: "ต้องแก้", old: "ไม่ตรงเดิม", new: "จะกรอก", same: "ตรงแล้ว" };

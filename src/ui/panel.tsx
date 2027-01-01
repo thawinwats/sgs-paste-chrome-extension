@@ -5,7 +5,7 @@ import { openSettings } from "../core/settings";
 import { useSync } from "../core/use-sync";
 import { copyFrom } from "../page/clipboard";
 import { fromExtension } from "../page/from-extension";
-import { Brand, CopyOld, isBusy, MainButton, Questions, SecondButton, Settings, Status, useAnswers } from "./parts";
+import { Brand, CheckFirst, CopyOld, isBusy, MainButton, Questions, SecondButton, Settings, Status, useAnswers } from "./parts";
 import { Roster } from "./roster";
 
 function jump(id: string) {
@@ -44,6 +44,7 @@ export function Panel({ layout }: { layout: "panel" | "popup" }) {
         )}
         <Questions state={state} answers={answers} jump={jump} />
         <CopyOld state={state} copy={(text) => copyFrom(document.body, text)} />
+        <CheckFirst way={way} />
         <SecondButton second={words.second} press={press} />
         <MainButton key="main" state={state} action={words.action} off={answers.off} press={(does) => press(does, answers.how === "empty")} />
       </div>

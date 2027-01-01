@@ -3,7 +3,7 @@ import { say } from "../core/say";
 import { type Job, type SgsPage, useSync } from "../core/use-sync";
 import { copyFrom } from "../page/clipboard";
 import { ask } from "../page/from-table";
-import { Brand, CopyOld, isBusy, Legend, MainButton, Questions, SecondButton, Settings, Status, useAnswers } from "./parts";
+import { Brand, CheckFirst, CopyOld, isBusy, Legend, MainButton, Questions, SecondButton, Settings, Status, useAnswers } from "./parts";
 import { Example, HiddenRoster } from "./roster";
 import { ScoreMarks } from "./score-marks";
 
@@ -60,6 +60,7 @@ export function TableBar({ page, job, onClose }: { page: SgsPage; job: Job | nul
         {state.step === "plan" && state.plan.status === "empty" && <Example />}
         <Questions state={state} answers={answers} jump={jump} />
         <CopyOld state={state} copy={(text) => copyFrom(bar.current?.getRootNode() as ShadowRoot, text)} />
+        <CheckFirst way={way} />
         <SecondButton second={words.second} press={press} />
         {!busy && (
           <button type="button" class="out" data-testid="close" onClick={() => void close()}>

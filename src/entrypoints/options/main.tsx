@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { DEFAULT_LAYOUT, DEFAULT_WAY, getLayout, getWay, type Layout, setLayout, setWay, type Way } from "../../core/settings";
+import { DEFAULT_LAYOUT, DEFAULT_WAY, getLayout, getWay, type Layout, onWay, setLayout, setWay, type Way } from "../../core/settings";
 import { LayoutPicture } from "../../ui/layout-picture";
 import { Brand, GUIDE } from "../../ui/parts";
 import { start } from "../../ui/start";
@@ -30,7 +30,10 @@ function Options() {
   const [saved, setSaved] = useState(false);
   const [shortcut, setShortcut] = useState("");
   useEffect(() => void getLayout().then(choose), []);
-  useEffect(() => void getWay().then(chooseWay), []);
+  useEffect(() => {
+    void getWay().then(chooseWay);
+    return onWay(chooseWay);
+  }, []);
   useEffect(() => void chrome.commands.getAll().then((all) => setShortcut(all.find(({ name }) => name === "_execute_action")?.shortcut ?? "")), []);
   if (!layout || !way) return null;
 
@@ -73,7 +76,7 @@ function Options() {
         </div>
       </fieldset>
       <fieldset>
-        <legend>เลือกว่าจะตรวจก่อน หรือใช้โหมด Light</legend>
+        <legend>เลือกว่าจะตรวจก่อน หรือใช้โหมด Light สลับได้จากสวิตช์ “ตรวจข้อมูลก่อนวาง” ในส่วนเสริมด้วย</legend>
         <div class="lays">
           {WAYS.map(({ id, name, about }) => (
             <label key={id} class="lay" data-testid={`way-${id}`}>

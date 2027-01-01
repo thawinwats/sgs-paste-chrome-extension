@@ -113,6 +113,11 @@ svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; s
 .all input:checked + i::before { transform: translateX(14px); }
 .all input:focus-visible + i { outline: 3px solid #8b5cf6; outline-offset: 2px; }
 
+.first { padding: 0; border: 0; }
+.first b, .first small { display: block; line-height: 1.35; }
+.first b { color: var(--ink); font-size: 15px; }
+.first small { color: var(--sub); font-size: 14px; }
+
 .eg { flex: 0 1 auto; overflow: auto; margin: 0 16px; padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
 .eg p { color: var(--body); text-wrap: pretty; }
 .eg table { width: 100%; margin: 10px 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -184,6 +189,8 @@ svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; s
 .bar .eg { flex: 0 1 400px; margin: 0; padding: 0; border: 0; }
 .bar .eg p:last-child { display: none; }
 .bar .eg td { padding: 2px 10px; }
+.bar .first { flex: none; white-space: nowrap; }
+.bar .first small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .bar .say { padding: 0; }
 .bar .say h2 { font-size: 18px; }
 .bar .say p { font-size: 14px; }

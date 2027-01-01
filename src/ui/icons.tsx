@@ -3,7 +3,7 @@ const Icon = ({ d, name }: { d: string; name?: string }) => (
     <path d={d} />
   </svg>
 );
-export const Zap = () => <Icon d="M13 2 4 14h7l-1 8 9-12h-7z" />;
+export const Zap = () => <Icon d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />;
 export const Tick = () => <Icon name="tick" d="m5 12 5 5 9-10" />;
 export const Alert = () => <Icon d="M12 8v5M12 16.5v.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18" />;
 export const Spin = () => <Icon name="spin" d="M21 12a9 9 0 1 1-6-8.5" />;

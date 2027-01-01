@@ -1,7 +1,7 @@
 import type { Ask } from "../entrypoints/background";
 import type { Job, SgsPage } from "../core/use-sync";
 import { pasteInto } from "./clipboard";
-import { checkPage, fillPage, readPage, showAll } from "./in-page";
+import { checkPage, fillPage, readPage } from "./in-page";
 
 export const ask = <Answer>(message: Ask): Promise<Answer> => chrome.runtime.sendMessage(message);
 export const getJob = () => ask<Job | null>({ ask: "job" });
@@ -15,6 +15,6 @@ export const fromTable = (root: ShadowRoot): SgsPage => ({
   read: async () => readPage(),
   fill: async (tasks) => fillPage(tasks),
   check: async (tasks) => checkPage(tasks),
-  showAll: async (total) => showAll(total),
+  showAll: (total) => ask({ ask: "all", total }),
   keep: async (job) => void (await ask({ ask: "keep", job })),
 });

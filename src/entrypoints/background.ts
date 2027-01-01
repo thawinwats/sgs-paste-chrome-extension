@@ -1,7 +1,8 @@
 import { getLayout, openSettings } from "../core/settings";
 import type { Job } from "../core/use-sync";
+import { showAllIn } from "../page/show-all";
 
-export type Ask = { ask: "job" } | { ask: "keep"; job: Job | null } | { ask: "settings" };
+export type Ask = { ask: "job" } | { ask: "keep"; job: Job | null } | { ask: "settings" } | { ask: "all"; total: number };
 
 export default defineBackground(() => {
   const applySaved = async () => {
@@ -43,6 +44,7 @@ export default defineBackground(() => {
     const run = async () => {
       if (message.ask === "settings") return void (await openSettings(tabId));
       if (message.ask === "job") return ((await chrome.storage.session.get(key(tabId)))[key(tabId)] as Job) ?? null;
+      if (message.ask === "all") return showAllIn(tabId, message.total);
       // Kept in memory only, and gone as soon as the scores are checked.
       if (message.job) await chrome.storage.session.set({ [key(tabId)]: message.job });
       else await chrome.storage.session.remove(key(tabId));

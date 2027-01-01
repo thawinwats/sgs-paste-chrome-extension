@@ -16,8 +16,13 @@ const script = `
   const send = (body) => fetch(location.href, { method: "POST", body: JSON.stringify(body) }).then(() => setTimeout(() => location.reload(), Number(new URLSearchParams(location.search).get("slow") ?? 0) * 1000));
   const CheckValue = () => {}, changed = () => {};
   const check = (on, field) => document.querySelectorAll('input[id$="_' + field + '"]').forEach((box) => (box.disabled = !on));
-  document.querySelector('[id$="SaveButton"]')?.addEventListener("click", () => send({ boxes: [...document.querySelectorAll('input[id*="_ctl"][type=text]')].map((box) => [box.id.split("_ctl").pop(), box.value]) }));
-  document.querySelector('[id$="PageSizeButton"]')?.addEventListener("click", (event) => send({ size: Number(event.target.previousElementSibling.value) }));
+  // As in SGS: this link changes the table without loading the page again.
+  const __doPostBack = async () => {
+    await fetch(location.href, { method: "POST", body: JSON.stringify({ size: Number(document.querySelector('[id$="__PageSize"]').value) }) });
+    const next = new DOMParser().parseFromString(await (await fetch(location.href)).text(), "text/html");
+    document.querySelector("#ctl00_PageContent_UpdatePanel1").innerHTML = next.querySelector("#ctl00_PageContent_UpdatePanel1").innerHTML;
+  };
+  document.addEventListener("click", ({ target }) => target.id.endsWith("SaveButton") && send({ boxes: [...document.querySelectorAll('input[id*="_ctl"][type=text]')].map((box) => [box.id.split("_ctl").pop(), box.value]) }));
 `;
 const style = `body{font:13px Tahoma,sans-serif;margin:0;padding:12px}#scores{border-collapse:collapse;width:100%}#scores>tbody>tr>*{border-bottom:1px solid #ddd;padding:1px 6px;text-align:left;white-space:nowrap}.tch{background:#d6efef}`;
 

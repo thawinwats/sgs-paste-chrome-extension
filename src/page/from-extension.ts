@@ -1,7 +1,8 @@
 import type { SgsPage } from "../core/use-sync";
 import { pasteInto } from "./clipboard";
 import type { Look } from "../core/types";
-import { checkPage, colourBoxes, fillPage, readPage, showAll } from "./in-page";
+import { checkPage, colourBoxes, fillPage, readPage } from "./in-page";
+import { showAllIn } from "./show-all";
 
 async function activeTab(): Promise<number> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -61,7 +62,7 @@ export function fromExtension(): ExtensionPage {
     },
     fill: async (tasks) => (await runIn(sgs, fillPage, tasks)) ?? false,
     check: (tasks) => runIn(sgs, checkPage, tasks),
-    showAll: async (total) => (await runIn(sgs, showAll, total)) ?? false,
+    showAll: (total) => showAllIn(sgs, total),
     keep: async () => {},
     onLoad: (back) => {
       const updated = (id: number, { status }: { status?: string }) => {

@@ -49,8 +49,10 @@ export function TableBar({ page, job, onClose }: { page: SgsPage; job: Job | nul
         <header class="hd">
           <Brand />
         </header>
-        <Status {...words} jump={jump} />
-        <Legend state={answers.seen} />
+        <div class="what">
+          <Status {...words} jump={jump} />
+          <Legend state={answers.seen} />
+        </div>
         {/* The scores are drawn over the page, where a screen reader cannot find them. */}
         <div class="sr">
           <HiddenRoster state={answers.seen} />

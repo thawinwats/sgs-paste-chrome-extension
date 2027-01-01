@@ -93,7 +93,9 @@ describe("matching by student ID", () => {
     const result = ready("90001\t11\t1\n90099\t12\t2\n90003\t\t");
     expect(result).toMatchObject({ extra: [{ row: 2, id: "90099" }], tasks: [{ value: "11" }, { value: "1" }] });
     expect(result.rows.map(({ file }) => file)).toEqual([1, null, 3]);
-    expect(words(result)).toMatch(/มี 1 คนในไฟล์ที่ไม่อยู่ในกลุ่มนี้.*90099.*อาจเป็นเลขที่ 2 \(90002\).*เลขที่ 3 ไม่มีคะแนน/);
+    expect(words(result)).toMatch(/มี 1 คนในไฟล์ที่ไม่อยู่ในกลุ่มนี้.*90099.*อาจเป็นเลขที่ 2 \(90002\)/);
+    // The list shows a student who has no score.
+    expect(needsLook(result, result.rows[2])).toBe(true);
   });
 
   test("tells about a row without an ID", () => {
@@ -270,7 +272,7 @@ describe("filling and checking", () => {
     expect(type("")).toMatchObject({ status: "ready", tasks: [{ value: "12" }] });
     const fixed = type("20");
     if (fixed.status !== "ready") throw new Error(fixed.status);
-    expect(say({ step: "plan", plan: fixed }, "panel").lines[0].text).toBe("แก้ในนี้ 1 ช่อง อย่าลืมแก้ในไฟล์ด้วย");
+    expect(say({ step: "checked", plan: fixed, wrong: [] }, "panel").lines[1].text).toBe("แก้ในนี้ 1 ช่อง อย่าลืมแก้ในไฟล์ด้วย");
     // Only the student whose score was typed has nothing left to look at.
     expect(first.rows.map((row) => needsLook(first, row))).toEqual([true, false]);
     expect(fixed.rows.map((row) => needsLook(fixed, row))).toEqual([false, false]);
@@ -320,7 +322,8 @@ describe("filling and checking", () => {
     const swapped = ready("เลขประจำตัว\tปลายภาค\tช่อง 1\n90001\t11\t1\n90002\t12\t2\n90003\t13\t3");
     expect(swapped.clash).toEqual([{ heading: "ปลายภาค", column: "1" }, { heading: "ช่อง 1", column: "กลางภาค" }]);
     const gap = ready("90001\t11\t\n90002\t12\t2\n90003\t13\t3");
-    expect(words(gap)).toContain("เว้นว่าง 1 ช่อง ที่เลขที่ 1");
+    expect(say({ step: "plan", plan: gap }, "table").lines[0].text).toContain("เว้นว่าง 1 ช่อง ที่เลขที่ 1");
+    expect(gap.rows.map((row) => needsLook(gap, row))).toEqual([true, false, false]);
   });
 
   test("success still names who was left out", () => {
@@ -335,7 +338,6 @@ describe("filling and checking", () => {
     open({ ...one, saved: { "0_S1": "5.0", "1_S1": "6.0" } });
     dropped = ["1_S1"];
     const first = ready("11\n12\n13");
-    expect(say({ step: "plan", plan: first }, "table").lines.map(({ text }) => text).join()).toContain("เลขที่ 1: 5.0 เป็น 11");
     fillPage(first.tasks);
     await Bun.sleep(60);
     const second = keepOld(ready("11\n12\n13"), first);

@@ -243,9 +243,9 @@ export const replacing = ({ rows }: Filled) =>
 
 const lookOf = ({ state, before }: Cell): Look | null => (state === "blank" ? null : state === "kept" || (state === "new" && before) ? "old" : state);
 
-/** The teacher should look at this student: a mistake, an old score, no score, or a name that is not the same. */
+/** The teacher should look at this student: a mistake, an old score, a missing score, or a name that is not the same. */
 export const needsLook = (plan: Filled & { otherNames?: string[] }, { no, file, cells }: Row) =>
-  file === null || !cells.some(({ value }) => value) || !!plan.otherNames?.includes(no) || cells.some((cell) => ["bad", "old"].includes(lookOf(cell) ?? ""));
+  file === null || !cells.every(({ value }) => value) || !!plan.otherNames?.includes(no) || cells.some((cell) => ["bad", "old"].includes(lookOf(cell) ?? ""));
 
 /** The boxes to colour in SGS while the teacher looks at the scores. */
 export const looksOf = (plan: Plan): { id: string; look: Look }[] =>

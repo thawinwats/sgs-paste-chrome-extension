@@ -57,6 +57,8 @@ svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; s
 .say p + p { margin-top: 2px; }
 .say a { display: inline-block; min-height: 24px; color: var(--deep); font-weight: 700; text-underline-offset: 4px; }
 .jump { min-height: 24px; color: inherit; font-weight: inherit; text-align: left; text-decoration: underline; text-underline-offset: 4px; }
+.say:has(.place:last-child) { padding-bottom: 12px; }
+.say .place:last-child { margin-bottom: 0; }
 .say p { color: var(--body); text-wrap: pretty; overflow-wrap: anywhere; }
 .say .warn { color: var(--amber); }
 .say .err { color: var(--rose); font-weight: 700; }
@@ -162,42 +164,43 @@ svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; s
 }
 
 /* The bar on the SGS page */
-.bar { position: fixed; left: 20px; right: 20px; bottom: 16px; max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 16px 44px -10px rgba(20, 20, 40, 0.45); }
+.bar { position: fixed; left: 20px; right: 20px; bottom: 16px; max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 16px 44px -10px rgba(20, 20, 40, 0.45); }
 /* It takes the keyboard when it opens, but is not a control itself. */
 .bar:focus { outline: none; }
 .bar > .sr { bottom: 0; }
-.bar .hd { height: auto; margin-right: -8px; padding: 0; }
+.bar .hd { height: auto; margin-right: 4px; padding: 0; }
 .bar .hd div { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .bar .logo { width: 36px; height: 36px; border-radius: 10px; }
 .bar .logo svg { width: 20px; height: 20px; }
 .bar .place { display: none; }
-.bar .legend { display: grid; grid-template-columns: auto auto; gap: 4px 16px; flex: none; padding: 0; }
+.bar .what { flex: 1 1 240px; margin-right: 20px; }
+.bar .legend { flex-wrap: wrap; justify-content: start; gap: 2px 16px; margin-top: 4px; padding: 0; }
 .bar .legend li { display: flex; gap: 6px; }
 .bar .legend b { order: 1; }
 .bar .legend li > span { color: inherit; }
-.bar .how legend { margin-bottom: 4px; font-size: 14px; }
-.bar .how label { min-height: 40px; }
-.bar .sure { flex: none; max-width: 360px; }
+.bar .how label { padding: 4px 16px; }
+.bar .sure { flex: none; max-width: 400px; margin-right: 20px; }
 .bar .sure ul { padding: 0; border: 0; }
 .bar .eg { flex: 0 1 400px; margin: 0; padding: 0; border: 0; }
 .bar .eg p:last-child { display: none; }
 .bar .eg td { padding: 2px 10px; }
-.bar .say { flex: 1 1 240px; padding: 0; }
+.bar .say { padding: 0; }
 .bar .say h2 { font-size: 18px; }
 .bar .say p { font-size: 14px; }
 .bar > :is(.ck, .out, .main) { flex: none; white-space: nowrap; }
-.bar .out { border: 1px solid rgba(0, 0, 0, 0.14); }
-.bar .ib { min-width: 44px; margin: 0 -8px; justify-content: center; }
+.bar .out { min-height: 48px; padding: 0 16px; border: 1px solid rgba(0, 0, 0, 0.14); }
+.bar .ib { min-width: 44px; margin: 0 -8px 0 -4px; justify-content: center; }
 .bar .ib span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .ib[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 /* A narrow window, or a page that is zoomed in: the message gets a row of its own. */
-@media (max-width: 1080px) {
+@media (max-width: 1120px) {
   .bar { left: 12px; right: 12px; bottom: 12px; flex-wrap: wrap; gap: 8px 12px; max-height: 60vh; overflow-y: auto; }
-  .bar .say { order: -1; flex: 1 1 100%; }
+  .bar .what { order: -1; flex: 1 1 100%; margin: 0; }
+  .bar .sure { margin-right: 0; }
   .bar .hd { margin-right: auto; }
 }
 /* Little room: the words and the guide say the same as the example, and the buttons must stay in sight. */
-@media (max-width: 1080px), (max-height: 640px) {
+@media (max-width: 1120px), (max-height: 640px) {
   .bar .eg { display: none; }
 }
 @media (max-height: 480px) {

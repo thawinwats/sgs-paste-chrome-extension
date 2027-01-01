@@ -127,7 +127,9 @@ function sayPlan(plan: Plan, layout: Layout, replaces: boolean): Say {
     case "bad": {
       const unit = plan.kind ? "ข้อ" : "ช่อง";
       const others = plan.problems.length > 3 ? `และอีก ${plan.problems.length - 3} ช่อง ` : "";
-      const lines = plan.problems.slice(0, 3).map(({ id, who, column, value, max }): Line => ({
+      // The list puts these students first and says under each score what is wrong. The bar has no list.
+      const listed = layout !== "table";
+      const lines = (listed ? [] : plan.problems.slice(0, 3)).map(({ id, who, column, value, max }): Line => ({
         tone: "err",
         box: id,
         text: max === null ? `${who} ${unit} ${column} เป็น “${value}” ซึ่งใส่เป็นคะแนนไม่ได้` : `${who} ${unit} ${column} ได้ ${value} แต่คะแนนเต็ม ${max}`,
@@ -136,7 +138,7 @@ function sayPlan(plan: Plan, layout: Layout, replaces: boolean): Say {
         tone: "err",
         place: plan.place,
         title: `มี ${plan.problems.length} ช่องต้องแก้ก่อน`,
-        lines: [...lines, ...(plan.problems.some(({ max }) => max === null) ? [{ text: "ถ้ายังไม่มีคะแนน ให้เว้นว่าง ไม่ต้องใส่ 0" }] : []), { text: `${others}${layout === "table" ? "แก้ในไฟล์ แล้วคัดลอกใหม่" : "พิมพ์แก้ในรายชื่อข้างล่างได้เลย"}` }],
+        lines: [...lines, ...(plan.problems.some(({ max }) => max === null) ? [{ text: "ถ้ายังไม่มีคะแนน ให้เว้นว่าง ไม่ต้องใส่ 0" }] : []), ...(listed ? [] : [{ text: `${others}แก้ในไฟล์ แล้วคัดลอกใหม่` }])],
         action: { label: "อ่านคะแนนที่คัดลอกใหม่", does: "read" },
       };
     }
@@ -154,7 +156,6 @@ function sayPlan(plan: Plan, layout: Layout, replaces: boolean): Say {
       }
       const people = rows.filter(({ cells }) => cells.some(({ state }) => state === "new")).length;
       const missing = rows.filter((row) => row.file === null && !has(row)).map(({ no }) => no);
-      const blank = rows.filter((row) => row.file !== null && !has(row)).map(({ no }) => no);
       const replaced = replacing(plan);
       const lines: Line[] = [];
       const fillLabel = "กรอกและบันทึก";
@@ -165,28 +166,20 @@ function sayPlan(plan: Plan, layout: Layout, replaces: boolean): Say {
       if (!matched) lines.push({ tone: "warn", text: "ไฟล์นี้ไม่มีเลขประจำตัว จะใส่ตามลำดับแถว ตรวจสองคนนี้กับไฟล์ก่อน" });
       if (otherNames.length) lines.push({ tone: "warn", text: `ชื่อในไฟล์ไม่เหมือนใน SGS ที่เลขที่ ${some(otherNames)} ตรวจว่า${matched ? "เรียงไฟล์ครบทุกคอลัมน์" : "เป็นคนเดียวกัน"}` });
       if (missing.length && !typo) lines.push({ tone: "warn", text: `เลขที่ ${some(missing)} ไม่อยู่ในไฟล์ ตรวจว่าพิมพ์เลขประจำตัวผิดหรือไม่` });
-      if (blank.length) lines.push({ text: `เลขที่ ${some(blank)} ไม่มีคะแนน จะไม่เปลี่ยน` });
-      const gaps = gapsOf(plan);
-      if (plan.onlyEmpty) lines.unshift({ text: sayKept(plan), box: keptIn(plan)[0].id });
-      if (gaps.count) lines.push({ text: `เว้นว่าง ${gaps.count} ช่อง ที่เลขที่ ${some(gaps.who)} จะไม่เปลี่ยน` });
-      // On the table the scores are already drawn in their columns.
-      if (layout !== "table" && !plan.kind && plan.columns.length > 1 && !plan.headings.some(Boolean)) lines.push({ text: `คะแนนลงช่อง ${plan.columns.map(({ name }) => name).join(", ")} จากซ้ายไปขวา` });
-      // The bar has no list whose columns could show the headings.
-      if (layout === "table" && !plan.kind && !clash.length && plan.headings.some(Boolean)) {
-        lines.push({ text: plan.columns.map(({ name }, col) => `“${plan.headings[col] || "ไม่มีหัว"}” ลงช่อง ${name}`).join(", ") });
-      }
       if (noId.length) lines.push({ tone: "warn", text: `ข้าม${some(noId.map(whoIs), "แถว")} เพราะไม่มีเลขประจำตัว` });
-      if (plan.edited) lines.unshift(sayEdited(plan.edited));
-      // The list shows the old scores. The bar has no list, and there is not always room beside the boxes.
-      if (layout === "table" && replaced.length) lines.unshift({ text: some(replaced.map(({ no, before, value }) => `เลขที่ ${no}: ${before} เป็น ${value}`), "ช่อง"), box: replaced[0].id });
-      if (matched && !lines.length) lines.unshift({ text: "จับคู่ด้วยเลขประจำตัวแล้ว" });
+      // The bar has no list where an empty cell between the scores would show.
+      const gaps = gapsOf(plan);
+      if (layout === "table" && gaps.count) lines.push({ text: `เว้นว่าง ${gaps.count} ช่อง ที่เลขที่ ${some(gaps.who)} จะไม่เปลี่ยน` });
+      // What needs no answer is left out: the list, the colours and the scores on the table already show it.
+      // On the bar a longer button would push the choice beside it while the teacher is pressing.
+      const counted = layout !== "table" && replaces && replaced.length;
       return {
         tone: extra.length ? "warn" : undefined,
         place: plan.place,
         second: showRest(plan),
         title: extra.length ? `มี ${extra.length} คนในไฟล์ที่ไม่อยู่ในกลุ่มนี้` : `พร้อมกรอก ${tasks.length} ช่อง ให้ ${people} คน`,
         lines: [...lines, ...more(plan.more)],
-        action: { label: extra.length ? `${fillLabel} ${people} คนที่ตรงกัน` : replaces && replaced.length ? `${fillLabel} (แทน ${replaced.length} ช่อง)` : fillLabel, does: "fill" },
+        action: { label: extra.length ? `${fillLabel} ${people} คนที่ตรงกัน` : counted ? `${fillLabel} (แทน ${replaced.length} ช่อง)` : fillLabel, does: "fill" },
       };
     }
   }
@@ -260,7 +253,7 @@ function sayState(state: State, layout: Layout, replaces: boolean): Say {
             ...(plan.onlyEmpty ? [{ text: sayKept(plan) }] : []),
             ...(gaps.count ? [{ text: `เว้นว่างไว้ ${gaps.count} ช่อง ที่เลขที่ ${some(gaps.who)}` }] : []),
             ...more(plan.more),
-            { text: `ชุดต่อไป: เปิดกลุ่มหรือช่องใหม่ใน SGS คัดลอกคะแนน แล้ว${press(layout, "อ่านคะแนนชุดต่อไป", true)}` },
+            { text: `ชุดต่อไป: เปิดกลุ่มใหม่ ${layout === "panel" ? "แล้วคัดลอกคะแนนได้เลย" : `คัดลอกคะแนน แล้ว${press(layout, "", true)}`}` },
           ],
           action: { label: "อ่านคะแนนชุดต่อไป", does: "next" },
         };

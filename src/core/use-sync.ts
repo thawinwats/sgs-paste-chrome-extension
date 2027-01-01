@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { type Edits, isClear, keepOld, makePlan, onlyEmpty, type Plan, type Ready } from "./plan";
 import { getWay, type Way } from "./settings";
 import type { CheckResult, PageRead, Task } from "./types";
@@ -45,6 +45,10 @@ export function useSync(page: SgsPage, job: Job | null = null) {
   const seen = useRef<PageRead | null>(null);
   /** Goes up each time the page and the scores are read, but not when the teacher types in our list. */
   const [batch, setBatch] = useState(0);
+  /** SGS was asked to show every student for these scores. Asked by itself only once, so that it cannot go round and round. */
+  const asked = useRef(false);
+  /** The scores may go in without a look, once every student is there. */
+  const going = useRef(false);
   const now = useRef(state);
   /** Each run gets a number, so that an older one cannot answer after a newer one. */
   const run = useRef(0);
@@ -99,6 +103,7 @@ export function useSync(page: SgsPage, job: Job | null = null) {
   const again = useCallback(
     async (notice?: Notice, go = false) => {
       const mine = ++run.current;
+      going.current = go;
       const next = await plan();
       if (mine !== run.current) return;
       // A plan that can go ahead needs no word about a check, unless something else happened.
@@ -115,7 +120,7 @@ export function useSync(page: SgsPage, job: Job | null = null) {
   );
 
   /** `asked` is false when only the icon was pressed, which can mean that the teacher just wants to look. */
-  const read = useCallback(async (asked = true) => {
+  const read = useCallback(async (pressed = true) => {
     const { current } = now;
     const status = current.step === "plan" ? current.plan.status : "";
     // These ask the teacher to change something in SGS, so the same scores are expected.
@@ -126,14 +131,15 @@ export function useSync(page: SgsPage, job: Job | null = null) {
     // Long enough to see that something happened.
     if (current.step !== "reading") await wait(250);
     if (mine !== run.current) return;
-    if (copied.current && ((text === null && !asked) || (text !== null && EITHER.includes(status) && !/[\d๐-๙]/.test(text)))) text = copied.current;
+    if (copied.current && ((text === null && !pressed) || (text !== null && EITHER.includes(status) && !/[\d๐-๙]/.test(text)))) text = copied.current;
     if (text === null) return show({ step: "no-clipboard" });
     const isSame = text !== "" && text === copied.current && !sgsWasWrong;
     if (text !== copied.current) edits.current = {};
     copied.current = text;
+    asked.current = false;
     await page.keep(null);
     const go = !isSame && (await getWay()) === "now";
-    await again(asked && isSame ? (EITHER.includes(status) ? "still" : "same-copy") : undefined, go);
+    await again(pressed && isSame ? (EITHER.includes(status) ? "still" : "same-copy") : undefined, go);
   }, [page, again, show]);
 
   const fill = useCallback(async (keepsOld = false) => {
@@ -157,13 +163,15 @@ export function useSync(page: SgsPage, job: Job | null = null) {
     if (mine === run.current) await (current.step === "unsure" ? verify(current.tried) : again("still"));
   }, [again, verify, show]);
 
-  const showAll = useCallback(async () => {
-    const open = now.current.step === "plan" ? now.current.plan : null;
+  /** `byItself` is when no one pressed the button. */
+  const showAll = useCallback(async (byItself = false) => {
+    const { plan: open, notice } = now.current.step === "plan" ? now.current : { plan: null, notice: undefined };
     if (open?.status !== "few" && open?.status !== "ready") return;
     const [shown, total] = open.status === "few" ? [open.shown, open.total] : [open.rows.length, open.rows.length + open.more];
     const mine = ++run.current;
+    asked.current = true;
     show({ step: "showing" });
-    const go = (await getWay()) === "now";
+    const go = byItself ? going.current : (await getWay()) === "now";
     await page.keep({ copied: copied.current, go });
     if (await page.showAll(total)) {
       const start = Date.now();
@@ -174,13 +182,20 @@ export function useSync(page: SgsPage, job: Job | null = null) {
         if (mine !== run.current) return;
         if (read?.status === "ok" && read.students.length > shown) {
           await page.keep(null);
-          return again(undefined, go);
+          return again(byItself ? notice : undefined, go);
         }
       }
     }
     await page.keep(null);
     await again("not-all");
   }, [page, again, show]);
+
+  // Showing every student changes no score, so it needs no press. Scores typed in SGS but not saved could get lost, so then we ask.
+  useLayoutEffect(() => {
+    if (state.step !== "plan" || state.plan.status !== "few" || asked.current) return;
+    const typed = seen.current?.status === "ok" && seen.current.students.some(({ boxes }) => boxes.some(({ value, saved }) => value !== saved));
+    if (!typed) void showAll(true);
+  }, [state, showAll]);
 
   /** The teacher typed another score in our list. */
   const edit = useCallback((key: string, value: string) => {

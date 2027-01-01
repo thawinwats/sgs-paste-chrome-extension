@@ -665,6 +665,17 @@
       .nx .ed td.o{position:relative}.nx .ed td.o s{position:absolute;left:8px;top:7px;margin:0;font-size:14px;pointer-events:none}
       .nx .ed tr.why2 td{height:auto;padding:6px 12px;border-left:0;background:#fff1f2;color:#9f1239;font-size:14px;font-weight:700;text-align:left;white-space:normal}
       .nt .do button+button{margin-left:12px}
+      /* A shorter top, and a bar with room around its groups */
+      .nt.short{padding-bottom:12px}
+      .wide,.slim{display:flex;flex-direction:column;height:100%}.slim{width:1210px;box-shadow:0 0 0 1px var(--line)}.wide>.body,.slim>.body{flex:1;min-height:0}
+      .nb{max-width:1200px;margin:0 auto}
+      .nb .what,.nb .doing,.nb .acts{display:flex;align-items:center}.nb .what{gap:16px;flex:1;min-width:0}.nb .what>div{min-width:0}.nb .logo2{margin:0}
+      .nb .nt{flex:none}.nb .nt h2{line-height:1.4}
+      .nb .nk{display:flex;gap:16px;margin-top:4px}.nb .nq button{min-height:44px;padding:0 16px}.nb .acts{gap:12px}.nb .acts .out{border:1px solid rgba(0,0,0,.14);padding:0 16px;min-height:48px}
+      .nbA{padding:16px 20px;gap:32px}.nbA .doing{gap:32px;flex:none}.nbA .nq p{margin-bottom:8px}.nbA .nq div{gap:8px}
+      .nbB{display:block;padding:0}.nbB .what{padding:12px 20px}.nbB .what>div{display:flex;align-items:center;gap:32px;flex:1}.nbB .nk{margin:0}
+      .nbB .doing{justify-content:space-between;gap:32px;padding:16px 20px;border-top:1px solid var(--line)}.nbB .nq{display:flex;align-items:center;gap:16px}.nbB .nq p{margin:0;font-size:15px}.nbB .acts{margin-left:auto}
+      .nbB .nt{display:flex;align-items:baseline;gap:16px}
       /* ---- end SCREENS CSS ---- */
       @media (prefers-reduced-motion: reduce) {
         * {
@@ -870,7 +881,8 @@
             saving: ["", "กำลังบันทึก", "หน้า SGS จะโหลดใหม่หนึ่งครั้ง แล้วเราจะตรวจทุกช่องให้"],
             done: ["good", "บันทึกครบทุกช่อง", "อ่านกลับจาก SGS แล้ว ตรงกับไฟล์ เปิดกลุ่มต่อไป แล้วคัดลอกคะแนนได้เลย"],
           }[now(s)];
-          return `<div class="nt" role="status"><h2 class="${tone}">${t}</h2>${bar ? "" : at}<p class="do">${d}</p></div>`;
+          const told = mine && !bar && lit(s);
+          return `<div class="nt${told ? " short" : ""}" role="status"><h2 class="${tone}">${t}</h2>${bar ? "" : at}${told || (bar && now(s) == "ready") ? "" : `<p class="do">${d}</p>`}</div>`;
         };
         const nlist = (s) => {
           const q = isQ(s), all = looks(s), hot = (i) => all[i].some((x) => x.k == "r" || x.k == "o");
@@ -894,8 +906,10 @@
         const ngo = (s) => s.st == "saving" ? `<button type="button" class="main" disabled>${spin}กำลังบันทึก</button>` : now(s) == "bad" ? '<button type="button" class="main" data-a="to" data-v="ready">อ่านคะแนนที่คัดลอกใหม่</button>' : s.st == "done" ? '<button type="button" class="main" data-a="to" data-v="ready">อ่านคะแนนชุดต่อไป</button>' : `<button type="button" class="main" data-a="save" ${s.how || !counts(s).o ? "" : "disabled"}>กรอกและบันทึก</button>`;
         const npanel = (s) => `<div class="nh"><b>${zap}</b><strong>SGS QuickSync</strong><small>โดย Math Now</small>${SET2}</div>${ntop(s)}${nlist(s)}<div class="nf">${nask(s)}${ngo(s)}</div>`;
         const npage = (s, on) => lit(s) ? sgsLook(s, on) : sgsLook(s, true).replace(/class="(g|s|o|r)"/g, "").replace(/(class="in t? ?)(g|s|o|r)"/g, '$1"').replace(/<i>เดิม \d+<\/i>/g, "");
+        /* B gets its second row only when there is a question to answer. */
+        const two = (s) => s.bar == "B" && !!nask(s);
         const nview = (s) => s.at == "bar"
-          ? `${br}<div class="body n">${npage(s, true)}<div class="nb lk"><b class="logo2" title="SGS QuickSync โดย Math Now">${zap}</b>${ntop(s, true)}${nkey(s)}${nask(s)}<div class="acts">${ngo(s)}${s.st == "saving" ? "" : '<button type="button" class="out" data-a="nop">ปิด</button>'}${gear}</div></div></div>`
+          ? `<div class="${s.slim ? "slim" : "wide"}">${br}<div class="body n">${npage(s, true)}<div class="nb lk nb${two(s) ? "B" : "A"}"><div class="what"><b class="logo2" title="SGS QuickSync โดย Math Now">${zap}</b><div>${ntop(s, true)}${nkey(s)}</div>${two(s) ? gear : ""}</div><div class="doing">${nask(s)}<div class="acts">${s.st == "saving" ? "" : `<button type="button" class="out" data-a="nop">${s.st == "done" ? "ปิด" : "ยกเลิก"}</button>`}${ngo(s)}${two(s) ? "" : gear}</div></div></div></div></div>`
           : `${br}<div class="body n">${npage(s)}<${s.at == "pop" ? 'div class="ui popw lk"' : 'aside class="ui side lk"'}>${npanel(s)}</${s.at == "pop" ? "div" : "aside"}></div>`;
         V.n = nview;
         /* Like Math Now's table: Enter and the arrows go up and down a column. */
@@ -949,10 +963,11 @@
         const scene = (opt, at, st, o) => ({ scr: "n", look: "B", opt, at, st, how: "", all: false, ...o });
         const S = [
           ["จัดวางใหม่ พร้อมสีแบบ B", [
-            ["แผงข้าง", "แสดงเฉพาะคนที่ต้องดู กดแสดงทุกคนได้ และพิมพ์แก้คะแนนในตารางได้เลย", [
-              ["ต้องแก้ก่อน", scene("C", "side", "bad")], ["แสดงทุกคน", scene("C", "side", "ready", { all: true })], ["หน้าคุณลักษณะฯ", scene("C", "side", "trait")], ["บันทึกครบ", scene("C", "side", "done")]], 3],
-            ["บนตาราง SGS", "แถบเตี้ยลง บังตารางน้อยลง", [["ต้องแก้ก่อน", scene("A", "bar", "bad")], ["มีคะแนนเดิม", scene("A", "bar", "ready")], ["บันทึกครบ", scene("A", "bar", "done")]]],
-            ["หน้าต่างเล็ก", "เหมือนแผงข้าง", [["ต้องแก้ก่อน", scene("C", "pop", "bad")], ["มีคะแนนเดิม", scene("C", "pop", "ready")]]],
+            ["แผงข้าง", "ส่วนบนเหลือสองบรรทัด รายชื่อจึงได้ที่มากขึ้น เรื่องอื่นดูได้ในรายชื่ออยู่แล้ว", [
+              ["มีคะแนนเดิม", scene("C", "side", "ready")], ["แสดงทุกคน", scene("C", "side", "ready", { all: true })], ["ต้องแก้ก่อน", scene("C", "side", "bad")], ["หน้าคุณลักษณะฯ", scene("C", "side", "trait")], ["บันทึกครบ", scene("C", "side", "done")]], 3],
+            ["แถบบนตาราง SGS", "A แถวเดียว บังตารางน้อยกว่า (แนะนำ) B สองแถวเมื่อมีคำถาม โล่งกว่า แต่บังตารางมากกว่า หน้าอื่นเหมือน A", [
+              ...["A", "B"].flatMap((bar) => [["1 มีคะแนนเดิม", "ready", {}], ["2 หน้าต่างแคบ", "ready", { slim: true }], ["3 ต้องแก้ก่อน", "bad", {}], ["4 บันทึกครบ", "done", {}]].slice(0, bar == "A" ? 4 : 2).map(([t, st, o]) => [bar + t, scene("A", "bar", st, { bar, ...o })]))], 1],
+            ["หน้าต่างเล็ก", "เหมือนแผงข้าง", [["ต้องแก้ก่อน", scene("C", "pop", "bad")], ["มีคะแนนเดิม", scene("C", "pop", "ready")]], 3],
           ]],
           ["ตั้งค่า", [["หน้าตั้งค่า", "ครูเลือกแบบเอง เริ่มต้นเป็นแผงข้าง เปิดจากปุ่มตั้งค่าในทุกแบบ", [["เริ่มต้น", { scr: "set" }], ["เลือกแบบบนตาราง", { scr: "set", lay: "b", saved: true }]], 0]]],
           lane("a", "แบบเดิม: แผงข้าง"),

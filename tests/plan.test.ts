@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
-import { isClear, keepOld, looksOf, makePlan, onlyEmpty, oldScores, type Plan, replacedOld } from "../src/core/plan";
+import { isClear, keepOld, looksOf, needsLook, makePlan, onlyEmpty, oldScores, type Plan, replacedOld } from "../src/core/plan";
 import { say } from "../src/core/say";
 import { checkPage, colourBoxes, fillPage, readPage, showAll } from "../src/page/in-page";
 import { boxId, type SgsPage, sgsPage } from "./sgs-page";
@@ -256,6 +256,24 @@ describe("filling and checking", () => {
     expect(isClear(plan(three))).toBe(false);
     open({ ...one, saved: { "0_S1": "11.0", "1_S1": "12.0", "2_S1": "13.0" } });
     expect(isClear(plan(three))).toBe(false);
+  });
+
+  test("a score typed in our list goes in instead of the one in the file", () => {
+    open({ ...one, students: 2 });
+    const file = "90001\t26\n90002\t12";
+    const first = plan(file);
+    if (first.status !== "bad") throw new Error(first.status);
+    const key = first.rows[0].cells[0].key;
+    const type = (value: string) => makePlan(readPage(), file, { [key]: value });
+    expect(type("27").status).toBe("bad");
+    expect(type("๑๒.")).toMatchObject({ status: "ready", edited: 1, tasks: [{ value: "12" }, { value: "12" }] });
+    expect(type("")).toMatchObject({ status: "ready", tasks: [{ value: "12" }] });
+    const fixed = type("20");
+    if (fixed.status !== "ready") throw new Error(fixed.status);
+    expect(say({ step: "plan", plan: fixed }, "panel").lines[0].text).toBe("แก้ในนี้ 1 ช่อง อย่าลืมแก้ในไฟล์ด้วย");
+    // Only the student whose score was typed has nothing left to look at.
+    expect(first.rows.map((row) => needsLook(first, row))).toEqual([true, false]);
+    expect(fixed.rows.map((row) => needsLook(fixed, row))).toEqual([false, false]);
   });
 
   test("colours the boxes in SGS, and takes the colours away", () => {

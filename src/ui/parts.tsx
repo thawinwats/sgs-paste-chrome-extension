@@ -5,6 +5,7 @@ import type { State } from "../core/use-sync";
 import { Alert, Sliders, Spin, Tick, Zap } from "./icons";
 
 export const GUIDE = "https://math-now-th.vercel.app/sgs-paste";
+type Jump = (box: string) => void;
 type Press = (does: NonNullable<Say["action"]>["does"]) => void;
 
 export const Brand = ({ heading: Name = "strong" }: { heading?: "h1" | "strong" }) => (
@@ -23,11 +24,11 @@ export const Brand = ({ heading: Name = "strong" }: { heading?: "h1" | "strong" 
 export const Settings = ({ busy, onOpen }: { busy: boolean; onOpen: () => void }) => (
   <button type="button" class="ib" data-testid="settings" aria-disabled={busy} onClick={() => !busy && onOpen()}>
     <Sliders />
-    ตั้งค่า
+    <span>ตั้งค่า</span>
   </button>
 );
 
-const LOOKS = { bad: "ต้องแก้", old: "ไม่ตรงกับเดิม", new: "จะกรอก", same: "ตรงอยู่แล้ว" };
+const LOOKS = { bad: "ต้องแก้", old: "ไม่ตรงเดิม", new: "จะกรอก", same: "ตรงแล้ว" };
 
 /** What the colours in the SGS table mean, with how many boxes have each. */
 export function Legend({ state }: { state: State }) {
@@ -40,7 +41,7 @@ export function Legend({ state }: { state: State }) {
         return count ? (
           <li key={each} class={each}>
             <i />
-            {LOOKS[each]} {count}
+            <b>{count}</b> <span>{LOOKS[each]}</span>
           </li>
         ) : null;
       })}
@@ -49,7 +50,7 @@ export function Legend({ state }: { state: State }) {
 }
 
 /** `jump` shows a box in SGS, where the layout can do that. */
-export const Status = ({ tone, title, place, lines, help, jump }: Say & { jump?: (box: string) => void }) => (
+export const Status = ({ tone, title, place, lines, help, jump }: Say & { jump?: Jump }) => (
   <div class="say" data-testid="status">
     <div role="status">
       <h2 class={tone}>
@@ -57,7 +58,7 @@ export const Status = ({ tone, title, place, lines, help, jump }: Say & { jump?:
         {title}
       </h2>
       {place && <p class="place">{place}</p>}
-      {lines.map(({ tone: lineTone, text, box }) => (
+      {lines.map(({ tone: lineTone, text, box }, at) => (
         <p key={text} class={lineTone}>
           {box && jump ? (
             <button type="button" class="jump" data-testid="jump" onClick={() => jump(box)}>
@@ -66,14 +67,17 @@ export const Status = ({ tone, title, place, lines, help, jump }: Say & { jump?:
           ) : (
             text
           )}
+          {help && at === lines.length - 1 && (
+            <>
+              {" "}
+              <a href={GUIDE} target="_blank" rel="noreferrer">
+                วิธีใช้
+              </a>
+            </>
+          )}
         </p>
       ))}
     </div>
-    {help && (
-      <a href={GUIDE} target="_blank" rel="noreferrer">
-        วิธีใช้
-      </a>
-    )}
   </div>
 );
 
@@ -82,42 +86,47 @@ export const isBusy = ({ step }: State) => step === "saving" || step === "showin
 export type How = "empty" | "replace";
 
 /** What the teacher has to answer before filling, and the plan as those answers make it. */
-export function useAnswers(state: State) {
+export function useAnswers(state: State, batch: number) {
   const [sure, setSure] = useState(false);
   const [how, setHow] = useState<How | null>(null);
   const plan = state.step === "plan" && state.plan.status === "ready" ? state.plan : null;
-  // Other scores have to be answered again. Reading the same ones once more does not count.
-  const scores = plan ? JSON.stringify(plan.tasks) : state.step;
-  useEffect(() => {
-    setSure(false);
-    setHow(null);
-  }, [scores]);
+  const inTheWay = plan ? replacing(plan) : [];
+  // Other scores, or other old scores in the way, have to be answered again. Typing a score somewhere else does not count.
+  const boxes = inTheWay.map(({ id }) => id).join();
+  useEffect(() => setSure(false), [batch]);
+  useEffect(() => setHow(null), [batch, boxes]);
   const confirm = !!plan && needsConfirm(plan);
-  const old = plan ? replacing(plan).length : 0;
+  const old = inTheWay.length;
   const seen: State = plan && how === "empty" ? { step: "plan", plan: onlyEmpty(plan) } : state;
-  return { sure, setSure, how, setHow, confirm, old, empty: plan ? plan.tasks.length - old : 0, seen, off: (confirm && !sure) || (old > 0 && !how) };
+  return { sure, setSure, how, setHow, confirm, old, empty: plan ? plan.tasks.length - old : 0, seen, first: inTheWay[0]?.id ?? "", off: (confirm && !sure) || (old > 0 && !how) };
 }
 type Answers = ReturnType<typeof useAnswers>;
 
 /** Old scores are never replaced by accident: with any in the way, the teacher picks one of these. */
-const Replace = ({ how, setHow, old, empty }: Answers) => (
+const Replace = ({ how, setHow, old, empty, first, jump }: Answers & { jump: Jump }) => (
   <fieldset class="how">
-    <legend class="sr">ช่องที่มีคะแนนเดิม</legend>
-    {(empty ? (["empty", "replace"] as const) : (["replace"] as const)).map((each) => (
-      <label key={each} data-testid={`how-${each}`}>
-        <input type="radio" name="how" checked={how === each} onChange={() => setHow(each)} />
-        <i />
-        <span>{each === "empty" ? `ใส่เฉพาะช่องว่าง ${empty}\u00a0ช่อง` : `แทนคะแนนเดิม${empty ? "ด้วย" : ""} ${old}\u00a0ช่อง`}</span>
-      </label>
-    ))}
+    <legend>
+      <button type="button" class="jump" data-testid="jump-old" onClick={() => jump(first)}>
+        {old} ช่องมีคะแนนเดิมอยู่
+      </button>
+    </legend>
+    <div>
+      {(empty ? (["empty", "replace"] as const) : (["replace"] as const)).map((each) => (
+        <label key={each} data-testid={`how-${each}`}>
+          <input type="radio" name="how" checked={how === each} onChange={() => setHow(each)} />
+          <i />
+          <span>{each === "empty" ? "เก็บของเดิม" : "แทนด้วยของใหม่"}</span>
+        </label>
+      ))}
+    </div>
   </fieldset>
 );
 
-export const Questions = ({ state, answers }: { state: State; answers: Answers }) =>
+export const Questions = ({ state, answers, jump }: { state: State; answers: Answers; jump: Jump }) =>
   answers.confirm || answers.old ? (
     <div class="sure" id="sure">
       {answers.confirm && <Confirm state={state} on={answers.sure} set={answers.setSure} />}
-      {answers.old > 0 && <Replace {...answers} />}
+      {answers.old > 0 && <Replace {...answers} jump={jump} />}
       {answers.off && <p class="hint">{answers.confirm && !answers.sure ? "ตรวจกับไฟล์ แล้วติ๊กก่อน" : "เลือกก่อนว่าจะทำอย่างไรกับคะแนนเดิม"}</p>}
     </div>
   ) : null;

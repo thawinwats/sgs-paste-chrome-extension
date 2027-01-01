@@ -15,6 +15,10 @@ export const DEFAULT_WAY: Way = "check";
 export const getWay = async (): Promise<Way> => ((await chrome.storage.local.get("way")).way === "now" ? "now" : DEFAULT_WAY);
 export const setWay = (way: Way) => chrome.storage.local.set({ way });
 
+/** Whether our list shows every student, or only the ones to look at. */
+export const getEveryone = async () => (await chrome.storage.local.get("everyone")).everyone === true;
+export const setEveryone = (everyone: boolean) => chrome.storage.local.set({ everyone });
+
 /** Opens the settings page, which can then bring the teacher back to this tab. `blocked` says that Chrome does not let us work there. */
 export const openSettings = (tabId?: number, blocked = false) =>
   chrome.tabs.create({ url: chrome.runtime.getURL(`/options.html${tabId ? `?from=${tabId}${blocked ? "&blocked" : ""}` : ""}`), openerTabId: tabId });

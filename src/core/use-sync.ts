@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
-import { isClear, keepOld, makePlan, onlyEmpty, type Plan, type Ready } from "./plan";
+import { type Edits, isClear, keepOld, makePlan, onlyEmpty, type Plan, type Ready } from "./plan";
 import { getWay, type Way } from "./settings";
 import type { CheckResult, PageRead, Task } from "./types";
 
@@ -41,6 +41,10 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export function useSync(page: SgsPage, job: Job | null = null) {
   const [state, setState] = useState<State>({ step: "reading" });
   const copied = useRef(job?.copied ?? "");
+  const edits = useRef<Edits>({});
+  const seen = useRef<PageRead | null>(null);
+  /** Goes up each time the page and the scores are read, but not when the teacher types in our list. */
+  const [batch, setBatch] = useState(0);
   const now = useRef(state);
   /** Each run gets a number, so that an older one cannot answer after a newer one. */
   const run = useRef(0);
@@ -51,7 +55,8 @@ export function useSync(page: SgsPage, job: Job | null = null) {
 
   const plan = useCallback(async (): Promise<Plan | null> => {
     const read = await page.read();
-    return read && makePlan(read, copied.current);
+    seen.current = read;
+    return read && makePlan(read, copied.current, edits.current);
   }, [page]);
 
   /** Waits for SGS to load the page again, then compares every box. */
@@ -102,7 +107,9 @@ export function useSync(page: SgsPage, job: Job | null = null) {
         if (await save(next)) return;
         return again("changed");
       }
-      if (mine === run.current) show(next ? { step: "plan", plan: next, notice } : { step: "blocked" });
+      if (mine !== run.current) return;
+      setBatch((count) => count + 1);
+      show(next ? { step: "plan", plan: next, notice } : { step: "blocked" });
     },
     [plan, save, show],
   );
@@ -122,6 +129,7 @@ export function useSync(page: SgsPage, job: Job | null = null) {
     if (copied.current && ((text === null && !asked) || (text !== null && EITHER.includes(status) && !/[\d๐-๙]/.test(text)))) text = copied.current;
     if (text === null) return show({ step: "no-clipboard" });
     const isSame = text !== "" && text === copied.current && !sgsWasWrong;
+    if (text !== copied.current) edits.current = {};
     copied.current = text;
     await page.keep(null);
     const go = !isSame && (await getWay()) === "now";
@@ -174,6 +182,13 @@ export function useSync(page: SgsPage, job: Job | null = null) {
     await again("not-all");
   }, [page, again, show]);
 
+  /** The teacher typed another score in our list. */
+  const edit = useCallback((key: string, value: string) => {
+    if (now.current.step !== "plan" || !seen.current) return;
+    edits.current = { ...edits.current, [key]: value };
+    show({ step: "plan", plan: makePlan(seen.current, copied.current, edits.current) });
+  }, [show]);
+
   const [way, setWay] = useState<Way>("check");
   useEffect(() => {
     void getWay().then(setWay);
@@ -214,5 +229,5 @@ export function useSync(page: SgsPage, job: Job | null = null) {
       void { read: () => read(), next: () => read(), again: recheck, fill: () => fill(keepsOld), "show-all": showAll }[does](),
     [read, recheck, fill, showAll],
   );
-  return { state, press, way };
+  return { state, press, way, edit, batch };
 }

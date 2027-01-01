@@ -43,6 +43,7 @@ const NOTICES: Record<Notice, string> = {
 const press = (layout: Layout, button: string, loads = false) => (layout === "popup" || (loads && layout === "table") ? "กดไอคอน SGS QuickSync อีกครั้ง" : `กด “${button}”`);
 const whoIs = ({ row, id, name }: Skipped) => `แถวที่ ${row} ${[name, id && `(${id})`].filter(Boolean).join(" ")}`.trim();
 const showRest = ({ rows, more }: Extract<Plan, { status: "ready" }>) => (more > 0 ? ({ label: `แสดงครบ ${rows.length + more} คน`, does: "show-all" } as const) : undefined);
+const sayEdited = (count: number): Line => ({ text: `แก้ในนี้ ${count} ช่อง อย่าลืมแก้ในไฟล์ด้วย` });
 const SLOW: Line = { tone: "warn", text: "SGS ยังตอบช้า อย่าเพิ่งปิดหน้านี้" };
 
 function sayPlan(plan: Plan, layout: Layout, replaces: boolean): Say {
@@ -125,6 +126,7 @@ function sayPlan(plan: Plan, layout: Layout, replaces: boolean): Say {
       };
     case "bad": {
       const unit = plan.kind ? "ข้อ" : "ช่อง";
+      const others = plan.problems.length > 3 ? `และอีก ${plan.problems.length - 3} ช่อง ` : "";
       const lines = plan.problems.slice(0, 3).map(({ id, who, column, value, max }): Line => ({
         tone: "err",
         box: id,
@@ -133,8 +135,8 @@ function sayPlan(plan: Plan, layout: Layout, replaces: boolean): Say {
       return {
         tone: "err",
         place: plan.place,
-        title: `ยังไม่ได้กรอก มี ${plan.problems.length} ช่องต้องแก้`,
-        lines: [...lines, ...(plan.problems.some(({ max }) => max === null) ? [{ text: "ถ้ายังไม่มีคะแนน ให้เว้นว่าง ไม่ต้องใส่ 0" }] : []), { text: `${plan.problems.length > 3 ? `และอีก ${plan.problems.length - 3} ช่อง ` : ""}แก้ในไฟล์ แล้วคัดลอกใหม่` }],
+        title: `มี ${plan.problems.length} ช่องต้องแก้ก่อน`,
+        lines: [...lines, ...(plan.problems.some(({ max }) => max === null) ? [{ text: "ถ้ายังไม่มีคะแนน ให้เว้นว่าง ไม่ต้องใส่ 0" }] : []), { text: `${others}${layout === "table" ? "แก้ในไฟล์ แล้วคัดลอกใหม่" : "พิมพ์แก้ในรายชื่อข้างล่างได้เลย"}` }],
         action: { label: "อ่านคะแนนที่คัดลอกใหม่", does: "read" },
       };
     }
@@ -151,10 +153,9 @@ function sayPlan(plan: Plan, layout: Layout, replaces: boolean): Say {
         };
       }
       const people = rows.filter(({ cells }) => cells.some(({ state }) => state === "new")).length;
-      const missing = rows.filter(({ file }) => file === null).map(({ no }) => no);
+      const missing = rows.filter((row) => row.file === null && !has(row)).map(({ no }) => no);
       const blank = rows.filter((row) => row.file !== null && !has(row)).map(({ no }) => no);
       const replaced = replacing(plan);
-      const old = [...new Set(replaced.map(({ no }) => no))];
       const lines: Line[] = [];
       const fillLabel = "กรอกและบันทึก";
       for (const { heading, column } of clash) lines.push({ tone: "warn", text: `หัวช่องไม่ตรงกัน: “${heading}” ในไฟล์จะลงช่อง ${column} ใน SGS` });
@@ -175,13 +176,10 @@ function sayPlan(plan: Plan, layout: Layout, replaces: boolean): Say {
         lines.push({ text: plan.columns.map(({ name }, col) => `“${plan.headings[col] || "ไม่มีหัว"}” ลงช่อง ${name}`).join(", ") });
       }
       if (noId.length) lines.push({ tone: "warn", text: `ข้าม${some(noId.map(whoIs), "แถว")} เพราะไม่มีเลขประจำตัว` });
-      if (replaced.length) {
-        // The other layouts show the old score beside the new one in the list.
-        const each = replaced.map(({ no, before, value }) => `เลขที่ ${no}: ${before} เป็น ${value}`);
-        const where = layout === "table" ? some(each, "ช่อง") : `ที่เลขที่ ${some(old)}`;
-        lines.unshift({ tone: "warn", text: `มีคะแนนเดิม ${replaced.length} ช่อง ${where}`, box: replaced[0].id });
-      }
-      if (matched && !lines.some(({ tone }) => tone)) lines.unshift({ text: "จับคู่ด้วยเลขประจำตัวแล้ว" });
+      if (plan.edited) lines.unshift(sayEdited(plan.edited));
+      // The list shows the old scores. The bar has no list, and there is not always room beside the boxes.
+      if (layout === "table" && replaced.length) lines.unshift({ text: some(replaced.map(({ no, before, value }) => `เลขที่ ${no}: ${before} เป็น ${value}`), "ช่อง"), box: replaced[0].id });
+      if (matched && !lines.length) lines.unshift({ text: "จับคู่ด้วยเลขประจำตัวแล้ว" });
       return {
         tone: extra.length ? "warn" : undefined,
         place: plan.place,
@@ -247,14 +245,15 @@ function sayState(state: State, layout: Layout, replaces: boolean): Say {
       if (!wrong.length) {
         const { extra, noId, same, rows } = plan;
         const without = rows.filter((row) => !has(row)).map(({ no }) => no);
-        const missing = rows.some(({ file }) => file === null);
+        const missing = rows.some((row) => row.file === null && !has(row));
         const gaps = gapsOf(plan);
         return {
           tone: "good",
           place: plan.place,
           title: same ? `บันทึกครบแล้วทั้ง ${count + same} ช่อง` : `บันทึกครบ ${count} ช่อง`,
           lines: [
-            { text: "อ่านกลับจาก SGS แล้ว ตรงกับไฟล์ทุกช่องที่กรอก" },
+            { text: plan.edited ? "อ่านกลับจาก SGS แล้ว ตรงกับที่กรอกทุกช่อง" : "อ่านกลับจาก SGS แล้ว ตรงกับไฟล์ทุกช่องที่กรอก" },
+            ...(plan.edited ? [sayEdited(plan.edited)] : []),
             ...(extra.length ? [{ tone: "warn", text: `ยังไม่ได้ใส่คะแนนของ${some(extra.map(whoIs))} เพราะไม่อยู่ในกลุ่มนี้` } as const] : []),
             ...(noId.length ? [{ tone: "warn", text: `ยังไม่ได้ใส่คะแนนของ${some(noId.map(whoIs), "แถว")} เพราะไม่มีเลขประจำตัว` } as const] : []),
             ...(without.length ? [{ tone: missing ? "warn" : undefined, text: `ยังไม่มีคะแนนจากไฟล์: เลขที่ ${some(without)}` } as const] : []),

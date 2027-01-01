@@ -4,7 +4,7 @@ import { type Job, type SgsPage, useSync } from "../core/use-sync";
 import { copyFrom } from "../page/clipboard";
 import { ask } from "../page/from-table";
 import { Brand, CopyOld, isBusy, Legend, MainButton, Questions, SecondButton, Settings, Status, useAnswers } from "./parts";
-import { Example, Roster } from "./roster";
+import { Example, HiddenRoster } from "./roster";
 import { ScoreMarks } from "./score-marks";
 
 /** Shows the box in the part of the page that the bar leaves free. */
@@ -17,9 +17,9 @@ function jump(id: string) {
 }
 
 export function TableBar({ page, job, onClose }: { page: SgsPage; job: Job | null; onClose: () => void }) {
-  const { state, press, way } = useSync(page, job);
+  const { state, press, way, batch } = useSync(page, job);
   const bar = useRef<HTMLElement>(null);
-  const answers = useAnswers(state);
+  const answers = useAnswers(state, batch);
   const words = say(answers.seen, "table", answers.how === "replace", way);
 
   const busy = isBusy(state);
@@ -53,10 +53,10 @@ export function TableBar({ page, job, onClose }: { page: SgsPage; job: Job | nul
         <Legend state={answers.seen} />
         {/* The scores are drawn over the page, where a screen reader cannot find them. */}
         <div class="sr">
-          <Roster state={answers.seen} hidden />
+          <HiddenRoster state={answers.seen} />
         </div>
         {state.step === "plan" && state.plan.status === "empty" && <Example />}
-        <Questions state={state} answers={answers} />
+        <Questions state={state} answers={answers} jump={jump} />
         <CopyOld state={state} copy={(text) => copyFrom(bar.current?.getRootNode() as ShadowRoot, text)} />
         <SecondButton second={words.second} press={press} />
         {!busy && (

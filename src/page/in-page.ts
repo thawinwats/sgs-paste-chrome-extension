@@ -171,8 +171,10 @@ export function colourBoxes(looks: { id: string; look: Look }[]): void {
   for (const { id, look } of looks) document.getElementById(id)?.setAttribute(NAME, look);
   const style = document.createElement("style");
   style.id = "sgs-quicksync-look";
-  const rule = (look: Look, back: string, line: string, width = 2) => `[${NAME}="${look}"]{background:${back}!important;box-shadow:0 0 0 ${width}px ${line}!important}`;
-  style.textContent = rule("new", "#d1fae5", "#059669") + rule("same", "#e5e7eb", "#6b7280") + rule("old", "#ffedd5", "#ea580c") + rule("bad", "#ffe4e6", "#e11d48", 3);
+  // An outline takes no room, so the table does not move.
+  const rule = (look: Look, back: string, line: string) =>
+    `[${NAME}="${look}"]{background:${back}!important;border-color:transparent!important;border-radius:4px!important;outline:1px solid ${line}!important;outline-offset:-1px!important}`;
+  style.textContent = rule("new", "#dafbe5", "#34a873") + rule("same", "#eff0f3", "#9298a4") + rule("old", "#fee9d0", "#ea8a3a") + rule("bad", "#fee3e7", "#e11d48");
   document.head.append(style);
   // The panel listens for this connection, so it breaks when the panel closes.
   const scope = globalThis as { sgsQuicksyncPort?: chrome.runtime.Port };

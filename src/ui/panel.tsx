@@ -5,17 +5,21 @@ import { openSettings } from "../core/settings";
 import { useSync } from "../core/use-sync";
 import { copyFrom } from "../page/clipboard";
 import { fromExtension } from "../page/from-extension";
-import { Brand, CopyOld, isBusy, Legend, MainButton, Questions, SecondButton, Settings, Status, useAnswers } from "./parts";
+import { Brand, CopyOld, isBusy, MainButton, Questions, SecondButton, Settings, Status, useAnswers } from "./parts";
 import { Roster } from "./roster";
 
-const jump = (box: string) => document.querySelector(`[data-box="${box}"]`)?.scrollIntoView({ block: "center" });
+function jump(id: string) {
+  const box = document.querySelector(`[data-box="${id}"]`);
+  box?.scrollIntoView({ block: "center" });
+  box?.querySelector("input")?.select();
+}
 
 /** The side panel and the small window: the same content in two places. The small window closes on a click outside it. */
 export function Panel({ layout }: { layout: "panel" | "popup" }) {
   const page = useMemo(fromExtension, []);
-  const { state, press, way } = useSync(page);
+  const { state, press, way, edit, batch } = useSync(page);
   const [away, setAway] = useState(false);
-  const answers = useAnswers(state);
+  const answers = useAnswers(state, batch);
   const words = say(answers.seen, layout, answers.how === "replace", way);
   useEffect(() => page.onAway(setAway), [page]);
   const { seen } = answers;
@@ -30,8 +34,7 @@ export function Panel({ layout }: { layout: "panel" | "popup" }) {
         <Settings busy={isBusy(state)} onOpen={() => void page.tab().then(openSettings)} />
       </header>
       <Status {...words} jump={jump} />
-      <Legend state={seen} />
-      <Roster state={seen} />
+      <Roster state={seen} edit={edit} batch={batch} />
       <div class="gap" />
       <div class="ft">
         {away && (
@@ -39,7 +42,7 @@ export function Panel({ layout }: { layout: "panel" | "popup" }) {
             กลับไปหน้า SGS
           </button>
         )}
-        <Questions state={state} answers={answers} />
+        <Questions state={state} answers={answers} jump={jump} />
         <CopyOld state={state} copy={(text) => copyFrom(document.body, text)} />
         <SecondButton second={words.second} press={press} />
         <MainButton key="main" state={state} action={words.action} off={answers.off} press={(does) => press(does, answers.how === "empty")} />

@@ -1,6 +1,9 @@
 import type { Column, Kind, Look, PageRead, Student, Task } from "./types";
 
-export type Cell = { id: string; column: string; value: string; before: string; state: "new" | "same" | "blank" | "bad" | "kept" };
+/** `key` names the box even when SGS loads the page again. `typed` is what the teacher put in our list instead of the score in the file. */
+export type Cell = { id: string; key: string; column: string; value: string; typed?: string; before: string; state: "new" | "same" | "blank" | "bad" | "kept" };
+/** Scores the teacher typed in our list, by the `key` of the cell. */
+export type Edits = Record<string, string>;
 /** `file` is the row in the copied cells, or null when the student is not in the file. `called` is the name in that row. */
 export type Row = { no: string; id: string; name: string; file: number | null; called: string; cells: Cell[] };
 /** A row of the file that goes nowhere, counted from 1. */
@@ -8,7 +11,7 @@ export type Skipped = { row: number; id: string; name: string };
 export type Problem = { id: string; who: string; column: string; value: string; max: number | null };
 
 /** `headings` are what the file calls each column, when it has a row of headings. */
-type Filled = { kind: Kind; place: string; matched: boolean; columns: Column[]; headings: string[]; rows: Row[]; more: number };
+type Filled = { kind: Kind; place: string; matched: boolean; columns: Column[]; headings: string[]; rows: Row[]; more: number; edited: number };
 export type Plan =
   | { status: "other" | "empty" | "no-save-button" }
   | { status: "no-class"; chosen: boolean }
@@ -84,7 +87,7 @@ function findScores(rows: string[][], width: number, idCol: number, want: number
 }
 
 /** Works out what goes where. Nothing is written here, and anything unclear stops the whole class. */
-export function makePlan(page: PageRead, copied: string): Plan {
+export function makePlan(page: PageRead, copied: string, edits: Edits = {}): Plan {
   if (page.status !== "ok") return page;
   const { kind, place, columns, students, total } = page;
 
@@ -174,12 +177,18 @@ export function makePlan(page: PageRead, copied: string): Plan {
   const problems: Problem[] = [];
   let locked = "";
   let same = 0;
+  let edited = 0;
   const list = students.map((student, index): Row => {
     const row = rowOf.get(index);
-    const cells = used.map(({ name, score }, col): Cell => {
+    const cells = used.map(({ name, field, score }, col): Cell => {
       const box = student.boxes[col];
-      const value = row === undefined ? "" : (rows[row][from[col]] ?? "");
-      const cell: Cell = { id: box?.id ?? "", column: name, value, before: box?.value.trim() ?? "", state: "blank" };
+      const inFile = row === undefined ? "" : (rows[row][from[col]] ?? "");
+      const key = `${student.who}|${field}`;
+      const typed: string | undefined = edits[key];
+      // "12." is the start of 12.5, not a mistake.
+      const value = typed === undefined ? inFile : clean(typed).replace(/^(\d+)\.$/, "$1");
+      if (value !== inFile) edited++;
+      const cell: Cell = { id: box?.id ?? "", key, column: name, value, typed, before: box?.value.trim() ?? "", state: "blank" };
       if (!value) return cell;
       if (!box || box.locked) {
         locked ||= name;
@@ -203,7 +212,7 @@ export function makePlan(page: PageRead, copied: string): Plan {
   });
 
   if (locked) return { status: "locked", kind, column: locked };
-  const filled: Filled = { kind, place, matched, columns: used, headings, rows: list, more: total - students.length };
+  const filled: Filled = { kind, place, matched, columns: used, headings, rows: list, more: total - students.length, edited };
   if (problems.length) return { status: "bad", problems, ...filled };
   if (tasks.length && !page.canSave) return { status: "no-save-button" };
   return { status: "ready", tasks, same, extra, noId, otherNames, clash, ...filled };
@@ -233,6 +242,10 @@ export const replacing = ({ rows }: Filled) =>
   rows.flatMap(({ no, cells }) => cells.filter(({ state, before }) => state === "new" && before).map((cell) => ({ no, ...cell })));
 
 const lookOf = ({ state, before }: Cell): Look | null => (state === "blank" ? null : state === "kept" || (state === "new" && before) ? "old" : state);
+
+/** The teacher should look at this student: a mistake, an old score, no score, or a name that is not the same. */
+export const needsLook = (plan: Filled & { otherNames?: string[] }, { no, file, cells }: Row) =>
+  file === null || !cells.some(({ value }) => value) || !!plan.otherNames?.includes(no) || cells.some((cell) => ["bad", "old"].includes(lookOf(cell) ?? ""));
 
 /** The boxes to colour in SGS while the teacher looks at the scores. */
 export const looksOf = (plan: Plan): { id: string; look: Look }[] =>

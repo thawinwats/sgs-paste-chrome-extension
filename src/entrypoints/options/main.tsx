@@ -1,17 +1,13 @@
 import { useEffect, useState } from "preact/hooks";
-import { DEFAULT_LAYOUT, DEFAULT_WAY, getLayout, getWay, type Layout, onWay, setLayout, setWay, type Way } from "../../core/settings";
+import { DEFAULT_LAYOUT, getLayout, getWay, type Layout, onWay, setLayout, type Way } from "../../core/settings";
 import { LayoutPicture } from "../../ui/layout-picture";
-import { Brand, GUIDE } from "../../ui/parts";
+import { Brand, CheckFirst, GUIDE } from "../../ui/parts";
 import { start } from "../../ui/start";
 
 const LAYOUTS: { id: Layout; name: string; about: string }[] = [
   { id: "panel", name: "แผงข้าง", about: "เห็นรายชื่อคู่กับหน้า SGS และเปิดค้างไว้ระหว่างบันทึก" },
   { id: "table", name: "บนตาราง SGS", about: "เห็นคะแนนใหม่ในช่องของ SGS ก่อนบันทึก หน้าจอกว้างเต็มที่" },
   { id: "popup", name: "หน้าต่างเล็ก", about: "เปิดจากไอคอนเหมือนเดิม แต่จะปิดเมื่อคลิกที่หน้า SGS ต้องกดไอคอนอีกครั้งเพื่อตรวจ" },
-];
-const WAYS: { id: Way; name: string; about: string }[] = [
-  { id: "check", name: "ตรวจก่อน", about: "เห็นคะแนนของทุกคนก่อน แล้วค่อยกดกรอกและบันทึก" },
-  { id: "now", name: "โหมด Light", about: "ลงคะแนนเลยเหมือนรุ่นแรก กดไอคอนครั้งเดียว กรอกและบันทึกทันที จะหยุดถามเมื่อมีอะไรไม่ตรง เช่น คะแนนเกินเต็ม หรือมีคะแนนเดิม" },
 ];
 const query = new URLSearchParams(location.search);
 const from = Number(query.get("from"));
@@ -32,7 +28,10 @@ function Options() {
   useEffect(() => void getLayout().then(choose), []);
   useEffect(() => {
     void getWay().then(chooseWay);
-    return onWay(chooseWay);
+    return onWay((next) => {
+      chooseWay(next);
+      setSaved(true);
+    });
   }, []);
   useEffect(() => void chrome.commands.getAll().then((all) => setShortcut(all.find(({ name }) => name === "_execute_action")?.shortcut ?? "")), []);
   if (!layout || !way) return null;
@@ -40,11 +39,6 @@ function Options() {
   const pick = async (next: Layout) => {
     choose(next);
     await setLayout(next);
-    setSaved(true);
-  };
-  const pickWay = async (next: Way) => {
-    chooseWay(next);
-    await setWay(next);
     setSaved(true);
   };
   return (
@@ -76,20 +70,9 @@ function Options() {
         </div>
       </fieldset>
       <fieldset>
-        <legend>เลือกว่าจะตรวจก่อน หรือใช้โหมด Light สลับได้จากสวิตช์ “ตรวจข้อมูลก่อนวาง” ในส่วนเสริมด้วย</legend>
-        <div class="lays">
-          {WAYS.map(({ id, name, about }) => (
-            <label key={id} class="lay" data-testid={`way-${id}`}>
-              <input type="radio" name="way" checked={way === id} onChange={() => pickWay(id)} />
-              <b>
-                <i />
-                {name}
-                {id === DEFAULT_WAY && <small>ค่าเริ่มต้น</small>}
-              </b>
-              <span>{about}</span>
-            </label>
-          ))}
-        </div>
+        <legend>ดูคะแนนก่อน หรือให้กรอกและบันทึกทันที เป็นสวิตช์เดียวกับในส่วนเสริม</legend>
+        <CheckFirst way={way} />
+        <p class="about-check">ถ้าปิด กดไอคอนครั้งเดียวจะกรอกและบันทึกให้เลย และจะหยุดถามเมื่อมีอะไรไม่ตรง เช่น คะแนนเกินเต็ม หรือมีคะแนนเดิม</p>
         <p class="caution" data-testid="no-id-note">
           ถ้าคัดลอกมาแค่คะแนน ไม่มีเลขประจำตัว จะใส่ตามลำดับแถวและขึ้นคำเตือน ไม่หยุดถาม ไฟล์ต้องเรียงนักเรียนเหมือนใน SGS
         </p>

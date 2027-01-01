@@ -369,7 +369,7 @@ describe("filling and checking", () => {
     dropped = ["2_S1"];
     const first = onlyEmpty(ready("11\n12\n13"));
     expect(first.tasks.map(({ value }) => value)).toEqual(["12", "13"]);
-    expect(say({ step: "plan", plan: first }, "panel").title).toBe("พร้อมกรอก 2 ช่อง ให้ 2 คน");
+    expect(say({ step: "plan", plan: first }, "panel").title).toBe("พร้อมกรอก 2 คน (2 ช่อง)");
     fillPage(first.tasks);
     await Bun.sleep(60);
     const second = keepOld(ready("11\n12\n13"), first);

@@ -46,6 +46,9 @@ const showRest = ({ rows, more }: Extract<Plan, { status: "ready" }>) => (more >
 const sayEdited = (count: number): Line => ({ text: `แก้ในนี้ ${count} ช่อง อย่าลืมแก้ในไฟล์ด้วย` });
 const SLOW: Line = { tone: "warn", text: "SGS ยังตอบช้า อย่าเพิ่งปิดหน้านี้" };
 
+/** How many students get a score. People come before boxes in every title: a teacher knows how many students there are. */
+const peopleIn = ({ rows }: { rows: Row[] }) => rows.filter(({ cells }) => cells.some(({ state }) => state === "new")).length;
+
 function sayPlan(plan: Plan, layout: Layout, replaces: boolean): Say {
   switch (plan.status) {
     case "other":
@@ -154,7 +157,7 @@ function sayPlan(plan: Plan, layout: Layout, replaces: boolean): Say {
           second: showRest(plan),
         };
       }
-      const people = rows.filter(({ cells }) => cells.some(({ state }) => state === "new")).length;
+      const people = peopleIn(plan);
       const missing = rows.filter((row) => row.file === null && !has(row)).map(({ no }) => no);
       const replaced = replacing(plan);
       const lines: Line[] = [];
@@ -177,7 +180,7 @@ function sayPlan(plan: Plan, layout: Layout, replaces: boolean): Say {
         tone: extra.length ? "warn" : undefined,
         place: plan.place,
         second: showRest(plan),
-        title: extra.length ? `มี ${extra.length} คนในไฟล์ที่ไม่อยู่ในกลุ่มนี้` : `พร้อมกรอก ${tasks.length} ช่อง ให้ ${people} คน`,
+        title: extra.length ? `มี ${extra.length} คนในไฟล์ที่ไม่อยู่ในกลุ่มนี้` : `พร้อมกรอก ${people} คน (${tasks.length} ช่อง)`,
         lines: [...lines, ...more(plan.more)],
         action: { label: extra.length ? `${fillLabel} ${people} คนที่ตรงกัน` : counted ? `${fillLabel} (แทน ${replaced.length} ช่อง)` : fillLabel, does: "fill" },
       };
@@ -225,7 +228,7 @@ function sayState(state: State, layout: Layout, replaces: boolean): Say {
     }
     case "saving":
       return {
-        title: `กำลังบันทึก ${state.plan.tasks.length} ช่อง`,
+        title: `กำลังบันทึก ${peopleIn(state.plan)} คน (${state.plan.tasks.length} ช่อง)`,
         place: state.plan.place,
         lines: [
           state.slow ? SLOW : { text: "หน้า SGS จะโหลดใหม่หนึ่งครั้ง แล้วเราจะตรวจทุกช่องให้" },
@@ -244,12 +247,11 @@ function sayState(state: State, layout: Layout, replaces: boolean): Say {
         return {
           tone: "good",
           place: plan.place,
-          // People first: a teacher knows how many students there are, not how many boxes.
           title: `บันทึกครบ ${saved} คน (${count + same} ช่อง)`,
           lines: [
             { text: plan.edited ? "อ่านกลับจาก SGS แล้ว ตรงกับที่กรอกทุกช่อง" : "อ่านกลับจาก SGS แล้ว ตรงกับไฟล์ทุกช่องที่กรอก" },
             ...(plan.edited ? [sayEdited(plan.edited)] : []),
-            // In Light mode this is the first time the teacher can read it.
+            // With the check switched off this is the first time the teacher can read it.
             ...(plan.matched ? [] : [{ tone: "warn", text: "ไฟล์นี้ไม่มีเลขประจำตัว ใส่ตามลำดับแถวแล้ว ดูอีกครั้งว่าคะแนนตรงคน" } as const]),
             ...(extra.length ? [{ tone: "warn", text: `ยังไม่ได้ใส่คะแนนของ${some(extra.map(whoIs))} เพราะไม่อยู่ในกลุ่มนี้` } as const] : []),
             ...(noId.length ? [{ tone: "warn", text: `ยังไม่ได้ใส่คะแนนของ${some(noId.map(whoIs), "แถว")} เพราะไม่มีเลขประจำตัว` } as const] : []),

@@ -29,12 +29,12 @@ export const Settings = ({ busy, onOpen }: { busy: boolean; onOpen: () => void }
   </button>
 );
 
-/** On: the teacher sees the scores first. Off is Light mode, the same choice as on the settings page. It counts from the next press of the icon. */
+/** On: the teacher sees the scores first. Off: one press of the icon fills and saves. The same switch is on the settings page. It counts from the next press of the icon. */
 export const CheckFirst = ({ way }: { way: Way }) => (
   <label class="all first" data-testid="check-first">
     <span>
       <b>ตรวจข้อมูลก่อนวาง</b>
-      <small>{way === "check" ? "ปิดเพื่อใช้โหมด Light" : "โหมด Light: กดไอคอนแล้วบันทึกทันที"}</small>
+      <small>{way === "check" ? "เห็นคะแนนก่อนกดบันทึก" : "ปิดอยู่ กดไอคอนแล้วบันทึกทันที"}</small>
     </span>
     <input type="checkbox" role="switch" checked={way === "check"} onChange={({ currentTarget }) => void setWay(currentTarget.checked ? "check" : "now")} />
     <i />

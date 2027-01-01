@@ -876,8 +876,9 @@
           const q = isQ(s), all = looks(s), hot = (i) => all[i].some((x) => x.k == "r" || x.k == "o");
           const rs = rows(s).map((r, i) => ({ r, i })).sort((a, b) => b.r.bad - a.r.bad);
           if (s.opt == "C" && lit(s)) {
+            const list = s.all ? rs : rs.filter(({ r, i }) => hot(i) || r.bad || i == 4);
             const box = (i, c) => ({ v, old, k, max }) => `<td class="${k == "r" || k == "o" ? k : ""}">${k == "o" && !q ? `<s>${old}</s>` : ""}<input data-in="e${i}-${c}" data-re="1" value="${esc(k == "o" && s.how == "keep" ? old : v)}" inputmode="decimal" autocomplete="off" aria-label="${q ? "ข้อ " + (c + 1) : c ? "กลางภาค" : "ช่อง 1"} เลขที่ ${i + 1}" ${k == "r" ? 'aria-invalid="true"' : ""}></td>`;
-            return `<div class="nl">${nkey(s)}<div class="nx" data-keep="n"><table class="ed ${q ? "q10" : "two"}"><thead><tr><th>ที่</th><th>นักเรียน</th>${q ? T10.map((k) => `<th>${k + 1}</th>`).join("") : "<th>ช่อง 1<small>เต็ม 25</small></th><th>กลางภาค<small>เต็ม 20</small></th>"}</tr></thead><tbody>${rs.map(({ r, i }) => { const bad = all[i].find((x) => x.k == "r"); return `<tr><td>${r.no}</td><td title="${r.id}">${q ? r.n.split(" ")[0] : r.n}</td>${all[i].map((x, c) => box(i, c)(x)).join("")}</tr>${bad ? `<tr class="why2"><td colspan="${q ? 12 : 4}">ใส่ได้ไม่เกิน ${bad.max} แก้ตรงช่องนี้ได้เลย</td></tr>` : ""}`; }).join("")}</tbody></table></div></div>`;
+            return `<div class="nl">${nkey(s)}<div class="nx" data-keep="n"><table class="ed ${q ? "q10" : "two"}"><thead><tr><th>ที่</th><th>นักเรียน</th>${q ? T10.map((k) => `<th>${k + 1}</th>`).join("") : "<th>ช่อง 1<small>เต็ม 25</small></th><th>กลางภาค<small>เต็ม 20</small></th>"}</tr></thead><tbody>${list.map(({ r, i }) => { const bad = all[i].find((x) => x.k == "r"); return `<tr><td>${r.no}</td><td title="${r.id}">${q ? r.n.split(" ")[0] : r.n}</td>${all[i].map((x, c) => box(i, c)(x)).join("")}</tr>${bad ? `<tr class="why2"><td colspan="${q ? 12 : 4}">ใส่ได้ไม่เกิน ${bad.max} แก้ตรงช่องนี้ได้เลย</td></tr>` : ""}`; }).join("")}</tbody></table></div><button type="button" class="nm" role="switch" aria-checked="${!!s.all}" data-a="all"><span>${s.all ? "ทั้งหมด 25 คน" : `อีก ${25 - list.length} คน ไม่มีอะไรต้องแก้`}</span><b>แสดงทุกคน: ${s.all ? "เปิด" : "ปิด"}</b></button></div>`;
           }
           const few = s.opt == "B" && lit(s) && !s.all;
           const shown = few ? rs.filter(({ i }) => hot(i) || i == 4) : rs;
@@ -948,10 +949,10 @@
         const scene = (opt, at, st, o) => ({ scr: "n", look: "B", opt, at, st, how: "", all: false, ...o });
         const S = [
           ["จัดวางใหม่ พร้อมสีแบบ B", [
-            ["เลือกรายชื่อในแผงข้าง", "แนะนำ C เพราะเห็นครบทุกคนและแก้คะแนนตรงนั้นได้เลย เหมือนตารางแปลงคะแนนของ Math Now ลองพิมพ์ทับ 27 ในจอ C1 ได้ ส่วน A ดูได้อย่างเดียว และ B แสดงเฉพาะคนที่ต้องดู", ["A", "B", "C"].flatMap((o) => [
-              [`${o}1 ${{ A: "เห็นทุกคน", B: "เห็นเฉพาะคนที่ต้องดู", C: "พิมพ์แก้ในตารางได้" }[o]}`, scene(o, "side", "bad")], [`${o}2 มีคะแนนเดิม`, scene(o, "side", "ready")], [`${o}3 หน้าคุณลักษณะฯ`, scene(o, "side", "trait")], [`${o}4 บันทึกครบ`, scene(o, "side", "done")]]), 1],
-            ["บนตาราง SGS", "แถบเตี้ยลง บังตารางน้อยลง", [["ต้องแก้ก่อน", scene("A", "bar", "bad")], ["มีคะแนนเดิม", scene("A", "bar", "ready")], ["บันทึกครบ", scene("A", "bar", "done")]], 2],
-            ["หน้าต่างเล็ก", "เหมือนแผงข้าง ใช้รายชื่อแบบที่เลือก", [["ต้องแก้ก่อน", scene("A", "pop", "bad")], ["มีคะแนนเดิม", scene("A", "pop", "ready")]], 2],
+            ["แผงข้าง", "แสดงเฉพาะคนที่ต้องดู กดแสดงทุกคนได้ และพิมพ์แก้คะแนนในตารางได้เลย", [
+              ["ต้องแก้ก่อน", scene("C", "side", "bad")], ["แสดงทุกคน", scene("C", "side", "ready", { all: true })], ["หน้าคุณลักษณะฯ", scene("C", "side", "trait")], ["บันทึกครบ", scene("C", "side", "done")]], 3],
+            ["บนตาราง SGS", "แถบเตี้ยลง บังตารางน้อยลง", [["ต้องแก้ก่อน", scene("A", "bar", "bad")], ["มีคะแนนเดิม", scene("A", "bar", "ready")], ["บันทึกครบ", scene("A", "bar", "done")]]],
+            ["หน้าต่างเล็ก", "เหมือนแผงข้าง", [["ต้องแก้ก่อน", scene("C", "pop", "bad")], ["มีคะแนนเดิม", scene("C", "pop", "ready")]]],
           ]],
           ["ตั้งค่า", [["หน้าตั้งค่า", "ครูเลือกแบบเอง เริ่มต้นเป็นแผงข้าง เปิดจากปุ่มตั้งค่าในทุกแบบ", [["เริ่มต้น", { scr: "set" }], ["เลือกแบบบนตาราง", { scr: "set", lay: "b", saved: true }]], 0]]],
           lane("a", "แบบเดิม: แผงข้าง"),

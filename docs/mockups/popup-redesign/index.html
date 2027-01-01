@@ -609,14 +609,51 @@
       .lk .g{--f:var(--g);--l:var(--gl)}.lk .s{--f:var(--s);--l:var(--sl)}.lk .o{--f:var(--o);--l:var(--ol)}.lk .r{--f:var(--r);--l:var(--rl)}
       .sgs.lk .in{color:#1d1d1f}.sgs.lk .in.r{color:#9f1239;font-weight:700}
       .sgs.lk td i{font-style:normal;margin-left:6px;color:#55555c}
-      .lkA .in:is(.g,.s,.o,.r),.lkA .lg i{border:0;border-radius:4px;background:var(--f)}
-      .lkB .in:is(.g,.s,.o,.r),.lkB .lg i{border:1px solid var(--l);border-radius:4px;background:color-mix(in srgb,var(--f) 55%,#fff)}
-      .lkC .in:is(.g,.s,.o,.r),.lkC .lg i{border:1px solid #cfd4d9;border-bottom:3px solid var(--l);border-radius:3px;background:#fff}
-      .lkD td:is(.g,.s,.o,.r){background:var(--f)}.lkD .lg i{background:var(--f)}
+.lk .in:is(.g,.s,.o,.r),.lk .sw,.lk .pill{border:1px solid var(--l);border-radius:4px;background:color-mix(in srgb,var(--f) 55%,#fff)}
       .lg{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 16px 12px;font-size:14px}
-      .lg li{display:flex;align-items:center;gap:6px;white-space:nowrap}.lg i{width:20px;height:16px;flex:none}
+      .lg li{display:flex;align-items:center;gap:6px;white-space:nowrap}.sw{display:block;width:16px;height:16px;flex:none}
       .bar .lg{flex:none;display:grid;padding:0}.bar:has(.lg) .out{display:none}
       .sgs.lk .in.t{height:19px}
+      /* The new arrangement: what is open, what to do, the list, the decision */
+      .n .side{width:360px}.n .popw{width:376px;height:592px}
+      .nh{display:flex;align-items:center;gap:8px;height:48px;padding:0 8px 0 16px;flex:none}
+      .nh>b{width:28px;height:28px;flex:none;border-radius:8px;display:grid;place-items:center;background:#9333ea;color:#fff}.nh>b svg{width:16px;height:16px}
+      .nh strong{font-size:15px;font-weight:700;white-space:nowrap}.nh small{flex:1;font-size:14px;color:#475569;white-space:nowrap}
+      .nh .set2{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 8px;border-radius:12px;color:#475569;font-size:14px}.nh .set2:hover{background:rgba(0,0,0,.06)}.nh .set2 svg{width:18px;height:18px}
+      .nt{padding:8px 16px 16px;flex:none}
+      .nt h2{font-size:20px;font-weight:800;line-height:1.35}
+      .nt h2.err{color:var(--rose)}.nt h2.good{color:var(--green)}
+      .nt .at{font-size:14px;color:#475569}
+      .nt .do{margin-top:8px;font-size:15px;line-height:1.5;color:#334155}.nt .do b{display:block;font-weight:700;color:var(--rose)}
+      .nt .do button{color:var(--deep);font-weight:700;text-decoration:underline;text-underline-offset:4px;min-height:24px}
+      .nl{display:flex;flex-direction:column;min-height:0;flex:0 1 auto;margin:0 16px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+      .nk{display:grid;grid-auto-flow:column;grid-auto-columns:auto;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.3}
+      .nk li{display:grid;grid-template-columns:16px auto;align-items:center;column-gap:6px;white-space:nowrap}.nk li b{font-weight:700;font-variant-numeric:tabular-nums}.nk li span{grid-column:1/-1;color:#475569}
+      .nx{overflow-y:auto;min-height:0}
+      .nx table{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed}
+      .nx th{position:sticky;top:0;z-index:1;height:32px;padding:0 4px;background:#fafafb;font-size:14px;font-weight:600;color:#55555c;text-align:right;white-space:nowrap;box-shadow:0 1px 0 var(--line)}
+      .nx td{height:36px;padding:0 4px;border-top:1px solid rgba(0,0,0,.05);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+      .nx :is(th,td):first-child{width:36px;padding-left:12px;text-align:left;color:#55555c}
+      .nx :is(th,td):nth-child(2){text-align:left;overflow:hidden;text-overflow:ellipsis}
+      .nx :is(th,td):last-child{padding-right:12px}
+      .nx th:nth-child(n+3){width:72px}.nx th:last-child{width:88px}
+      .nx td:nth-child(n+3){font-weight:700}
+      .nx .pill{display:inline-block;padding:1px 6px;margin-right:-7px}.nx .pill.r{color:#9f1239}.nx s{margin-right:4px;font-weight:400;color:#55555c}
+      .nx .na{font-weight:400!important;color:#55555c}
+      .nx .q10 th:nth-child(n+3){width:18px;padding:0}.nx .q10 td:nth-child(n+3){padding:0;text-align:center}.nx .q10 th:nth-child(n+3){text-align:center}.nx .q10 :is(th,td):last-child{padding-right:6px}.nx .q10 th:last-child{width:24px}.nx .q10 :is(th,td):first-child{width:28px;padding-left:8px}
+      .nx .q10 .pill{margin:0;padding:0 2px}
+      .nm{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0 12px;border-top:1px solid var(--line);font-size:14px;color:#334155;text-align:left}.nm b{color:var(--deep);font-weight:700}.nm:hover{background:#f5f5f7}
+      .nf{margin-top:auto;padding:16px;display:grid;gap:12px;flex:none}
+      .nq p{margin-bottom:8px;font-size:15px;font-weight:700}
+      .nq div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      .nq button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid #8b8b95;border-radius:12px;background:#fff;font-size:15px;font-weight:600;white-space:nowrap}
+      .nq i{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid #8b8b95;background:#fff}
+      .nq [aria-checked=true]{border-color:var(--indigo);background:var(--soft)}.nq [aria-checked=true] i{border:6px solid var(--indigo)}
+      .nb{position:absolute;left:20px;right:20px;bottom:16px;padding:12px 16px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.1),0 16px 44px -10px rgba(20,20,40,.45);display:flex;align-items:center;gap:24px}
+      .nb .nt{flex:1;padding:0}.nb .nt h2{font-size:18px}.nb .nt .do{margin:0;font-size:14px}.nb .nt .do b{display:inline;margin-right:8px}
+      .nb .nk{grid-auto-flow:row;grid-template-columns:auto auto;justify-content:start;gap:4px 16px;padding:0;border:0;flex:none}.nb .nk li{display:flex;gap:6px}.nb .nk li span{order:-1;color:inherit}.nb .nk li .sw{order:-2}
+      .nb .nq{flex:none}.nb .nq p{margin-bottom:4px;font-size:14px}.nb .nq button{min-height:40px}.nb .acts{display:flex;align-items:center;gap:8px;flex:none}
+      .nb .logo2{width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center;background:#9333ea;color:#fff;margin-right:-8px}.nb .logo2 svg{width:20px;height:20px}
       /* ---- end SCREENS CSS ---- */
       @media (prefers-reduced-motion: reduce) {
         * {
@@ -783,14 +820,14 @@
         const legend = (s) => {
           if (!lit(s)) return "";
           const all = looks(s).flat();
-          return `<ul class="lg">${Object.keys(LOOK).map((k) => [k, all.filter((x) => x.k == k).length]).filter(([, n]) => n).map(([k, n]) => `<li class="${k}"><i></i>${LOOK[k]} ${n}</li>`).join("")}</ul>`;
+          return `<ul class="lg">${Object.keys(LOOK).map((k) => [k, all.filter((x) => x.k == k).length]).filter(([, n]) => n).map(([k, n]) => `<li class="${k}"><i class="sw"></i>${LOOK[k]} ${n}</li>`).join("")}</ul>`;
         };
-        const lk = (s) => (lit(s) ? `lk lk${s.look}` : "");
+        const lk = (s) => (lit(s) ? `lk` : "");
         const sgsLook = (s, on) => {
           const q = isQ(s);
           const heads = q ? T10.map((k) => k + 1) : ["1 (25)", "กลางภาค (20)"];
           const all = looks(s);
-          return `<div class="sgs lk lk${s.look}"><h3>หน้า SGS จำลอง ข้อมูลสมมติ</h3><p>${q ? "บันทึก คุณลักษณะอันพึงประสงค์" : "บันทึกผลการเรียน ตลอดภาคเรียน"} · ค31101 คณิตศาสตร์ตัวอย่าง · กลุ่ม 1 · 25 รายการ</p><table><colgroup><col style="width:62px"><col style="width:110px"><col>${heads.map(() => `<col style="width:${q ? 48 : 150}px">`).join("")}${q ? "" : '<col style="width:110px">'}</colgroup><thead><tr><th>เลขที่</th><th>เลขประจำตัว</th><th>ชื่อ-นามสกุล</th>${heads.map((h) => `<th>${h}</th>`).join("")}${q ? "" : "<th>ปลายภาค (20)</th>"}</tr></thead><tbody>${rows(s).map((r, i) => `<tr><td>${r.no}</td><td>${r.id}</td><td>${r.n}</td>${all[i].map(({ v, old, k }) => `<td class="${k}"><span class="in ${q ? "t" : ""} ${k}">${on ? v : old}</span>${on && k == "o" && !q ? `<i>เดิม ${old}</i>` : ""}</td>`).join("")}${q ? "" : '<td><span class="in off"></span></td>'}</tr>`).join("")}</tbody></table></div>`;
+          return `<div class="sgs lk"><h3>หน้า SGS จำลอง ข้อมูลสมมติ</h3><p>${q ? "บันทึก คุณลักษณะอันพึงประสงค์" : "บันทึกผลการเรียน ตลอดภาคเรียน"} · ค31101 คณิตศาสตร์ตัวอย่าง · กลุ่ม 1 · 25 รายการ</p><table><colgroup><col style="width:62px"><col style="width:110px"><col>${heads.map(() => `<col style="width:${q ? 48 : 150}px">`).join("")}${q ? "" : '<col style="width:110px">'}</colgroup><thead><tr><th>เลขที่</th><th>เลขประจำตัว</th><th>ชื่อ-นามสกุล</th>${heads.map((h) => `<th>${h}</th>`).join("")}${q ? "" : "<th>ปลายภาค (20)</th>"}</tr></thead><tbody>${rows(s).map((r, i) => `<tr><td>${r.no}</td><td>${r.id}</td><td>${r.n}</td>${all[i].map(({ v, old, k }) => `<td class="${k}"><span class="in ${q ? "t" : ""} ${k}">${on ? v : old}</span>${on && k == "o" && !q ? `<i>เดิม ${old}</i>` : ""}</td>`).join("")}${q ? "" : '<td><span class="in off"></span></td>'}</tr>`).join("")}</tbody></table></div>`;
         };
         const page = (s, on) => (lit(s) ? sgsLook(s, on) : sgs(s, on));
         const br = `<div class="br"><span>หน้า SGS (จำลอง)</span><b title="SGS QuickSync">${zap}</b></div>`;
@@ -799,6 +836,44 @@
           b: (s) => `${br}<div class="body">${page(s, true)}<div class="bar ${lk(s)}"><div class="hd">${brand}</div>${say(s)}${legend(s)}${check(s)}${["saving", "done", "traitok", "other"].includes(s.st) ? "" : `<button type="button" class="out" data-a="to" data-v="empty">ยกเลิก</button>`}${go(s)}${gear}</div></div>`,
           c: (s) => `${br}<div class="body">${page(s)}<div class="ui popw ${lk(s)}">${hd}${say(s)}${legend(s)}${roster(s)}${ft(s)}</div></div>`,
         };
+        /* The new arrangement. s.opt: A shows every student, B only the ones to look at. s.at: side, pop or bar. */
+        const SET2 = '<button type="button" class="set2" data-a="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>ตั้งค่า</button>';
+        const counts = (s) => { const c = { r: 0, o: 0, g: 0, s: 0 }; looks(s).flat().forEach((x) => x.k && c[x.k]++); return c; };
+        const nkey = (s) => { const c = counts(s); return lit(s) ? `<ul class="nk">${[["r", "ต้องแก้"], ["o", "ไม่ตรงเดิม"], ["g", "จะกรอก"], ["s", "ตรงแล้ว"]].filter(([k]) => c[k]).map(([k, t]) => `<li class="${k}"><i class="sw"></i><b>${c[k]}</b><span>${t}</span></li>`).join("")}</ul>` : ""; };
+        const ntop = (s, bar) => {
+          const c = counts(s);
+          const at = `<p class="at">ค31101 คณิตศาสตร์ตัวอย่าง · กลุ่ม 1</p>`;
+          const fill = c.g + (s.how == "keep" ? 0 : c.o);
+          const [tone, t, d] = {
+            bad: ["err", "มี 1 ช่องต้องแก้ก่อน", `<b>เลขที่ 8 ช่อง 1 ได้ 27 แต่เต็ม 25</b>แก้ในไฟล์ แล้วคัดลอกใหม่ <button type="button" data-a="nop">วิธีใช้</button>`],
+            ready: ["", `พร้อมกรอก ${fill} ช่อง ให้ 24 คน`, "เลขที่ 5 ไม่มีคะแนน จะไม่เปลี่ยน"],
+            trait: ["", `พร้อมกรอก ${fill} ช่อง ให้ 24 คน`, "เลขที่ 5 ไม่มีคะแนน จะไม่เปลี่ยน"],
+            saving: ["", "กำลังบันทึก", "หน้า SGS จะโหลดใหม่หนึ่งครั้ง แล้วเราจะตรวจทุกช่องให้"],
+            done: ["good", "บันทึกครบทุกช่อง", "อ่านกลับจาก SGS แล้ว ตรงกับไฟล์ เปิดกลุ่มต่อไป แล้วคัดลอกคะแนนได้เลย"],
+          }[s.st];
+          return `<div class="nt" role="status"><h2 class="${tone}">${t}</h2>${bar ? "" : at}<p class="do">${d}</p></div>`;
+        };
+        const nlist = (s) => {
+          const q = isQ(s), all = looks(s), hot = (i) => all[i].some((x) => x.k == "r" || x.k == "o");
+          const rs = rows(s).map((r, i) => ({ r, i })).sort((a, b) => all[b.i].some((x) => x.k == "r") - all[a.i].some((x) => x.k == "r"));
+          const few = s.opt == "B" && lit(s) && !s.all;
+          const shown = few ? rs.filter(({ i }) => hot(i) || i == 4) : rs;
+          const one = ({ v, old, k }) => lit(s) && (k == "r" || k == "o") ? `<span class="pill ${k}">${k == "o" && s.how == "keep" ? old : (k == "o" && !q ? `<s>${old}</s>` : "") + v}</span>` : v;
+          return `<div class="nl">${nkey(s)}<div class="nx" data-keep="n"><table class="${q ? "q10" : ""}"><thead><tr><th>ที่</th><th>นักเรียน</th>${q ? T10.map((k) => `<th>${k + 1}</th>`).join("") : "<th>ช่อง 1</th><th>กลางภาค</th>"}</tr></thead><tbody>${shown.map(({ r, i }) => `<tr><td>${r.no}</td><td title="${r.id}">${q ? r.n.split(" ")[0] : r.n}</td>${i == 4 ? `<td class="na" colspan="${q ? 10 : 2}">ไม่มีคะแนน</td>` : all[i].map((x) => `<td>${one(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${s.opt == "B" && lit(s) ? `<button type="button" class="nm" data-a="all"><span>${few ? `อีก ${25 - shown.length} คน จะกรอกตามไฟล์` : "แสดงครบ 25 คน"}</span><b>${few ? "ดูทั้งหมด" : "ย่อ"}</b></button>` : ""}</div>`;
+        };
+        const nask = (s) => {
+          const c = counts(s);
+          if (!c.o || !["ready", "trait"].includes(s.st)) return "";
+          const b = (k, t) => `<button type="button" role="radio" aria-checked="${s.how == k}" data-a="how" data-v="${k}"><i></i>${t}</button>`;
+          return `<div class="nq"><p id="nq">${c.o} ช่องมีคะแนนเดิมอยู่</p><div role="radiogroup" aria-labelledby="nq">${b("keep", "เก็บของเดิม")}${b("new", "แทนด้วยของใหม่")}</div></div>`;
+        };
+        const ngo = (s) => s.st == "saving" ? `<button type="button" class="main" disabled>${spin}กำลังบันทึก</button>` : s.st == "bad" ? '<button type="button" class="main" data-a="to" data-v="ready">อ่านคะแนนที่คัดลอกใหม่</button>' : s.st == "done" ? '<button type="button" class="main" data-a="to" data-v="ready">อ่านคะแนนชุดต่อไป</button>' : `<button type="button" class="main" data-a="save" ${s.how ? "" : "disabled"}>กรอกและบันทึก</button>`;
+        const npanel = (s) => `<div class="nh"><b>${zap}</b><strong>SGS QuickSync</strong><small>โดย Math Now</small>${SET2}</div>${ntop(s)}${nlist(s)}<div class="nf">${nask(s)}${ngo(s)}</div>`;
+        const npage = (s, on) => lit(s) ? sgsLook(s, on) : sgsLook(s, true).replace(/class="(g|s|o|r)"/g, "").replace(/(class="in t? ?)(g|s|o|r)"/g, '$1"').replace(/<i>เดิม \d+<\/i>/g, "");
+        const nview = (s) => s.at == "bar"
+          ? `${br}<div class="body n">${npage(s, true)}<div class="nb lk"><b class="logo2" title="SGS QuickSync โดย Math Now">${zap}</b>${ntop(s, true)}${nkey(s)}${nask(s)}<div class="acts">${ngo(s)}${s.st == "saving" ? "" : '<button type="button" class="out" data-a="nop">ปิด</button>'}${gear}</div></div></div>`
+          : `${br}<div class="body n">${npage(s)}<${s.at == "pop" ? 'div class="ui popw lk"' : 'aside class="ui side lk"'}>${npanel(s)}</${s.at == "pop" ? "div" : "aside"}></div>`;
+        V.n = nview;
         /* Small pictures of the three layouts */
         const pic = (k) => `<svg class="pic" viewBox="0 0 240 150" aria-hidden="true"><rect width="240" height="150" fill="#fff"/><rect width="240" height="14" fill="#dfe1e6"/><rect y="14" width="${k == "a" ? 164 : 240}" height="10" fill="#0f7f86"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<rect x="10" y="${34 + i * 14}" width="58" height="5" rx="2" fill="#c9ccd3"/>${[0, 1].map((c) => { const x = (k == "a" ? 104 : 164) + c * 28; return `<rect x="${x}" y="${31 + i * 14}" width="20" height="10" rx="2" fill="${k == "b" ? "#c7d2fe" : "#fff"}" stroke="${k == "b" ? "#4f46e5" : "#a9b0ba"}" stroke-width="${k == "b" ? 1.5 : 1}"/>`; }).join("")}`).join("")}${{
           a: `<rect x="164" y="14" width="76" height="136" fill="#e0e7ff"/><rect x="171" y="21" width="44" height="6" rx="2" fill="#1d1d1f"/>${[0, 1, 2, 3, 4, 5, 6].map((i) => `<rect x="171" y="${35 + i * 13}" width="62" height="9" rx="2" fill="#fff"/>`).join("")}<rect x="171" y="131" width="62" height="12" rx="4" fill="#4f46e5"/>`,
@@ -813,11 +888,14 @@
         V.set = (s) => `<div class="br"><span>ตั้งค่า SGS QuickSync</span><b title="SGS QuickSync">${zap}</b></div><div class="set"><div><div class="hd" style="padding:0">${brand}</div><h1>ตั้งค่า</h1><p class="lead" id="lay-label">เลือกแบบที่ใช้ตรวจคะแนนก่อนกรอก</p><div class="lays" role="radiogroup" aria-labelledby="lay-label">${LAY.map(([k, n, t]) => `<button type="button" class="lay" role="radio" aria-checked="${s.lay == k}" data-a="lay" data-v="${k}">${pic(k)}<b><i></i>${n}${k == "a" ? "<small>ค่าเริ่มต้น</small>" : ""}</b><span>${t}</span></button>`).join("")}</div><div class="rowx"><p role="status" class="${s.saved ? "good" : ""}">${s.saved ? `บันทึกแล้ว ครั้งต่อไปจะใช้แบบ “${LAY.find(([k]) => k == s.lay)[1]}”` : "เปลี่ยนได้ทุกเมื่อ ทุกแบบตรวจและบันทึกคะแนนเหมือนกัน"}</p><button type="button" class="main" data-a="back">กลับไปหน้า SGS</button></div><ul class="about"><li>วิธีใช้<span>เปิดคู่มือบนเว็บ Math Now</span></li><li>เครื่องมืออื่นของ Math Now<span>แปลงคะแนนเต็ม รูปเป็น PDF</span></li><li>รุ่น<span>1.2.0</span></li></ul></div></div>`;
         const pops = () => "";
         const A = {
-          set: (s) => { s.lay = s.scr; s.scr = "set"; s.saved = false; },
+          set: (s) => { s.from = s.scr; s.lay = { side: "a", bar: "b", pop: "c" }[s.scr == "n" ? s.at : ""] ?? s.scr; s.scr = "set"; s.saved = false; },
           lay: (s, v) => { s.lay = v; s.saved = true; },
-          back: (s) => { s.scr = s.lay; },
-          to: (s, v) => { s.st = v; s.ok = false; },
+          back: (s) => { if (s.from == "n") { s.scr = "n"; s.at = { a: "side", b: "bar", c: "pop" }[s.lay]; } else s.scr = s.lay; },
+          to: (s, v) => { s.st = v; s.ok = false; s.how = ""; },
           ok: (s) => { s.ok = !s.ok; },
+          how: (s, v) => { s.how = v; },
+          all: (s) => { s.all = !s.all; },
+          nop: () => {},
           save: (s) => {
             s.st = "saving";
             setTimeout(() => {
@@ -834,13 +912,18 @@
             ["หน้าคุณลักษณะฯ", "หน้าการอ่านฯ ใช้แบบเดียวกัน มี 5 ข้อ ครูกดบันทึกของ SGS เอง", sc([["ตรวจก่อนกรอก", "trait"], ["กรอกแล้ว", "traitok"]])],
           ]];
         };
-        const WAYS = [["A", "พื้นสี ไม่มีขอบ"], ["B", "ขอบบาง พื้นสีจาง"], ["C", "กล่องขาว เส้นสีด้านล่าง"], ["D", "ระบายทั้งช่องของตาราง"]];
+        const scene = (opt, at, st, o) => ({ scr: "n", look: "B", opt, at, st, how: "", all: false, ...o });
         const S = [
-          ["สีของช่องก่อนบันทึก", [["เลือกแบบสีของช่อง", "แนะนำ A เพราะเบาตาที่สุดและยังเห็นครบทุกสี เขียว จะกรอก เทา ตรงอยู่แล้ว ส้ม ไม่ตรงกับเดิม แดง ต้องแก้", WAYS.flatMap(([w, t]) => [[`${w}1 ${t}`, { look: w, st: "bad" }], [`${w}2 บนตาราง SGS`, { look: w, scr: "b", lay: "b", st: "bad" }], [`${w}3 หน้าคุณลักษณะฯ`, { look: w, st: "trait" }]]), 1]]],
+          ["จัดวางใหม่ พร้อมสีแบบ B", [
+            ["เลือกรายชื่อในแผงข้าง", "แนะนำ A เพราะครูเห็นคะแนนครบทุกคนก่อนบันทึก ส่วน B แสดงเฉพาะคนที่ต้องดู และกดดูทั้งหมดได้", ["A", "B"].flatMap((o) => [
+              [`${o}1 ${o == "A" ? "เห็นทุกคน" : "เห็นเฉพาะคนที่ต้องดู"}`, scene(o, "side", "bad")], [`${o}2 มีคะแนนเดิม`, scene(o, "side", "ready")], [`${o}3 หน้าคุณลักษณะฯ`, scene(o, "side", "trait")], [`${o}4 บันทึกครบ`, scene(o, "side", "done")]]), 1],
+            ["บนตาราง SGS", "แถบเตี้ยลง บังตารางน้อยลง", [["ต้องแก้ก่อน", scene("A", "bar", "bad")], ["มีคะแนนเดิม", scene("A", "bar", "ready")], ["บันทึกครบ", scene("A", "bar", "done")]], 2],
+            ["หน้าต่างเล็ก", "เหมือนแผงข้าง ใช้รายชื่อแบบที่เลือก", [["ต้องแก้ก่อน", scene("A", "pop", "bad")], ["มีคะแนนเดิม", scene("A", "pop", "ready")]], 2],
+          ]],
           ["ตั้งค่า", [["หน้าตั้งค่า", "ครูเลือกแบบเอง เริ่มต้นเป็นแผงข้าง เปิดจากปุ่มตั้งค่าในทุกแบบ", [["เริ่มต้น", { scr: "set" }], ["เลือกแบบบนตาราง", { scr: "set", lay: "b", saved: true }]], 0]]],
-          lane("a", "แผงข้าง (ค่าเริ่มต้น)"),
-          lane("b", "บนตาราง SGS"),
-          lane("c", "หน้าต่างเล็ก"),
+          lane("a", "แบบเดิม: แผงข้าง"),
+          lane("b", "แบบเดิม: บนตาราง SGS"),
+          lane("c", "แบบเดิม: หน้าต่างเล็ก"),
         ];
         /* ---- end SCREENS content ---- */
 

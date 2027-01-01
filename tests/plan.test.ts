@@ -340,7 +340,7 @@ describe("filling and checking", () => {
     open(one);
     const plan = ready("90001\t11\n90099\t12");
     const { title, lines } = say({ step: "checked", plan, wrong: [] }, "panel");
-    expect(title).toBe("บันทึกครบ 1 ช่อง");
+    expect(title).toBe("บันทึกครบ 1 คน (1 ช่อง)");
     expect(lines.map(({ text }) => text).join()).toContain("90099");
   });
 
@@ -354,7 +354,7 @@ describe("filling and checking", () => {
     expect(second.tasks).toHaveLength(1);
     expect(replacedOld(second)).toBe(true);
     expect(oldScores(second)).toBe("90001\t5.0\n90002\t6.0\n90003\t");
-    expect(say({ step: "checked", plan: second, wrong: [] }, "panel").title).toBe("บันทึกครบแล้วทั้ง 3 ช่อง");
+    expect(say({ step: "checked", plan: second, wrong: [] }, "panel").title).toBe("บันทึกครบ 3 คน (3 ช่อง)");
   });
 
   test("only the empty boxes: old scores stay, also on a second try", async () => {
@@ -369,7 +369,7 @@ describe("filling and checking", () => {
     expect(second.tasks.map(({ value }) => value)).toEqual(["13"]);
     expect(replacedOld(second)).toBe(false);
     const { title, lines } = say({ step: "checked", plan: second, wrong: [] }, "panel");
-    expect(title).toBe("บันทึกครบแล้วทั้ง 2 ช่อง");
+    expect(title).toBe("บันทึกครบ 2 คน (2 ช่อง)");
     expect(lines.map(({ text }) => text).join()).toContain("เก็บคะแนนเดิมไว้ 1 ช่อง ที่เลขที่ 1");
   });
 

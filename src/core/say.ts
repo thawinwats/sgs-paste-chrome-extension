@@ -239,11 +239,13 @@ function sayState(state: State, layout: Layout, replaces: boolean): Say {
         const { extra, noId, same, rows } = plan;
         const without = rows.filter((row) => !has(row)).map(({ no }) => no);
         const missing = rows.some((row) => row.file === null && !has(row));
+        const saved = rows.filter(({ cells }) => cells.some(({ state }) => state === "new" || state === "same")).length;
         const gaps = gapsOf(plan);
         return {
           tone: "good",
           place: plan.place,
-          title: same ? `บันทึกครบแล้วทั้ง ${count + same} ช่อง` : `บันทึกครบ ${count} ช่อง`,
+          // People first: a teacher knows how many students there are, not how many boxes.
+          title: `บันทึกครบ ${saved} คน (${count + same} ช่อง)`,
           lines: [
             { text: plan.edited ? "อ่านกลับจาก SGS แล้ว ตรงกับที่กรอกทุกช่อง" : "อ่านกลับจาก SGS แล้ว ตรงกับไฟล์ทุกช่องที่กรอก" },
             ...(plan.edited ? [sayEdited(plan.edited)] : []),

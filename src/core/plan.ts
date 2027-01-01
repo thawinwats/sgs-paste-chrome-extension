@@ -229,10 +229,10 @@ export function keepOld(next: Ready, first: Ready): Ready {
 }
 
 /**
- * Without IDs the order is the only link between the file and SGS, so the teacher confirms it.
- * The same goes for a file whose names or headings do not fit.
+ * A file whose names or headings do not fit SGS is confirmed by the teacher first.
+ * One without IDs goes in by row order with only a warning: a different number of rows, or names in another order, stops it earlier.
  */
-export const needsConfirm = ({ tasks, matched, otherNames, clash, rows }: Ready) => tasks.length > 0 && (!matched || clash.length > 0 || otherNames.length > rows.length / 2);
+export const needsConfirm = ({ tasks, otherNames, clash, rows }: Ready) => tasks.length > 0 && (clash.length > 0 || otherNames.length > rows.length / 2);
 
 /** Whether the scores can go in without the teacher looking first: nothing to answer, and nobody left out. */
 export const isClear = (plan: Plan): plan is Ready =>

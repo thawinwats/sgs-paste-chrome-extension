@@ -11,7 +11,7 @@ const LAYOUTS: { id: Layout; name: string; about: string }[] = [
 ];
 const WAYS: { id: Way; name: string; about: string }[] = [
   { id: "check", name: "ตรวจก่อน", about: "เห็นคะแนนของทุกคนก่อน แล้วค่อยกดกรอกและบันทึก" },
-  { id: "now", name: "ลงคะแนนเลย", about: "กดไอคอนครั้งเดียว กรอกและบันทึกทันที จะหยุดถามเมื่อมีอะไรไม่ตรง เช่น คะแนนเกินเต็ม ไม่มีเลขประจำตัว หรือมีคะแนนเดิม" },
+  { id: "now", name: "โหมด Light", about: "ลงคะแนนเลยเหมือนรุ่นแรก กดไอคอนครั้งเดียว กรอกและบันทึกทันที จะหยุดถามเมื่อมีอะไรไม่ตรง เช่น คะแนนเกินเต็ม หรือมีคะแนนเดิม" },
 ];
 const query = new URLSearchParams(location.search);
 const from = Number(query.get("from"));
@@ -73,7 +73,7 @@ function Options() {
         </div>
       </fieldset>
       <fieldset>
-        <legend>เลือกว่าจะตรวจก่อน หรือลงคะแนนเลย</legend>
+        <legend>เลือกว่าจะตรวจก่อน หรือใช้โหมด Light</legend>
         <div class="lays">
           {WAYS.map(({ id, name, about }) => (
             <label key={id} class="lay" data-testid={`way-${id}`}>
@@ -87,6 +87,9 @@ function Options() {
             </label>
           ))}
         </div>
+        <p class="caution" data-testid="no-id-note">
+          ถ้าคัดลอกมาแค่คะแนน ไม่มีเลขประจำตัว จะใส่ตามลำดับแถวและขึ้นคำเตือน ไม่หยุดถาม ไฟล์ต้องเรียงนักเรียนเหมือนใน SGS
+        </p>
       </fieldset>
       <div class="rowx">
         <p role="status" data-testid="saved" class={saved ? "good" : ""}>

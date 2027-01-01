@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
-import { isClear, keepOld, looksOf, needsLook, makePlan, onlyEmpty, oldScores, type Plan, replacedOld } from "../src/core/plan";
+import { isClear, keepOld, looksOf, needsConfirm, needsLook, makePlan, onlyEmpty, oldScores, type Plan, replacedOld } from "../src/core/plan";
 import { say } from "../src/core/say";
+import type { State } from "../src/core/use-sync";
 import { checkPage, colourBoxes, fillPage, readPage, showAll } from "../src/page/in-page";
 import { boxId, type SgsPage, sgsPage } from "./sgs-page";
 
@@ -128,7 +129,7 @@ describe("matching by student ID", () => {
 });
 
 describe("matching by row order", () => {
-  test("fills the ticked columns in order, and asks for a look", () => {
+  test("fills the ticked columns in order", () => {
     open(page);
     expect(goes("11\t1\n12\t2\n13\t3\r\n")).toEqual({
       "00_S1": "11", "00_Midterm": "1", "01_S1": "12", "01_Midterm": "2", "02_S1": "13", "02_Midterm": "3",
@@ -259,8 +260,14 @@ describe("filling and checking", () => {
     const three = "90001\t11\n90002\t12\n90003\t13";
     open(one);
     expect(isClear(plan(three))).toBe(true);
-    // No IDs, a student of another group, over the full score, another heading, nothing new.
-    expect(isClear(plan("11\n12\n13"))).toBe(false);
+    // No IDs is only a warning.
+    const byOrder = ready("11\n12\n13");
+    expect(isClear(byOrder)).toBe(true);
+    expect(needsConfirm(byOrder)).toBe(false);
+    for (const step of [{ step: "plan", plan: byOrder }, { step: "checked", plan: byOrder, wrong: [] }] satisfies State[])
+      expect(say(step, "panel").lines).toContainEqual({ tone: "warn", text: expect.stringContaining("ไม่มีเลขประจำตัว") });
+    // Too few rows, a student of another group, over the full score, another heading, nothing new.
+    expect(isClear(plan("11\n12"))).toBe(false);
     expect(isClear(plan(`${three}\n90099\t9`))).toBe(false);
     expect(isClear(plan(three.replace("12", "26")))).toBe(false);
     expect(isClear(plan(`เลขประจำตัว\tปลายภาค\n${three}`))).toBe(false);

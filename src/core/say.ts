@@ -163,7 +163,7 @@ function sayPlan(plan: Plan, layout: Layout, replaces: boolean): Say {
       const typo = extra.length === 1 && missing.length === 1 ? rows.find(({ no }) => no === missing[0]) : undefined;
       if (typo) lines.push({ tone: "warn", text: `${whoIs(extra[0])} ไม่มีในหน้า SGS อาจเป็นเลขที่ ${typo.no} (${typo.id}) ที่พิมพ์เลขผิด จะข้ามไว้ก่อน` });
       else if (extra.length) lines.push({ tone: "warn", text: `${some(extra.map(whoIs))} ไม่มีในหน้า SGS จะข้าม${extra.length > 1 ? "คนเหล่านี้" : "คนนี้"}` });
-      if (!matched) lines.push({ tone: "warn", text: "ไฟล์นี้ไม่มีเลขประจำตัว จะใส่ตามลำดับแถว ตรวจสองคนนี้กับไฟล์ก่อน" });
+      if (!matched) lines.push({ tone: "warn", text: "ไฟล์นี้ไม่มีเลขประจำตัว จะใส่ตามลำดับแถว ไฟล์ต้องเรียงเหมือน SGS" });
       if (otherNames.length) lines.push({ tone: "warn", text: `ชื่อในไฟล์ไม่เหมือนใน SGS ที่เลขที่ ${some(otherNames)} ตรวจว่า${matched ? "เรียงไฟล์ครบทุกคอลัมน์" : "เป็นคนเดียวกัน"}` });
       if (missing.length && !typo) lines.push({ tone: "warn", text: `เลขที่ ${some(missing)} ไม่อยู่ในไฟล์ ตรวจว่าพิมพ์เลขประจำตัวผิดหรือไม่` });
       if (noId.length) lines.push({ tone: "warn", text: `ข้าม${some(noId.map(whoIs), "แถว")} เพราะไม่มีเลขประจำตัว` });
@@ -249,6 +249,8 @@ function sayState(state: State, layout: Layout, replaces: boolean): Say {
           lines: [
             { text: plan.edited ? "อ่านกลับจาก SGS แล้ว ตรงกับที่กรอกทุกช่อง" : "อ่านกลับจาก SGS แล้ว ตรงกับไฟล์ทุกช่องที่กรอก" },
             ...(plan.edited ? [sayEdited(plan.edited)] : []),
+            // In Light mode this is the first time the teacher can read it.
+            ...(plan.matched ? [] : [{ tone: "warn", text: "ไฟล์นี้ไม่มีเลขประจำตัว ใส่ตามลำดับแถวแล้ว ดูอีกครั้งว่าคะแนนตรงคน" } as const]),
             ...(extra.length ? [{ tone: "warn", text: `ยังไม่ได้ใส่คะแนนของ${some(extra.map(whoIs))} เพราะไม่อยู่ในกลุ่มนี้` } as const] : []),
             ...(noId.length ? [{ tone: "warn", text: `ยังไม่ได้ใส่คะแนนของ${some(noId.map(whoIs), "แถว")} เพราะไม่มีเลขประจำตัว` } as const] : []),
             ...(without.length ? [{ tone: missing ? "warn" : undefined, text: `ยังไม่มีคะแนนจากไฟล์: เลขที่ ${some(without)}` } as const] : []),

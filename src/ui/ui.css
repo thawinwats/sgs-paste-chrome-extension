@@ -75,7 +75,14 @@ svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; s
 .cardt th .from { max-width: 96px; margin-left: auto; overflow: hidden; text-overflow: ellipsis; }
 .cardt td small { display: block; font-size: 14px; color: var(--sub); }
 .cardt s { margin-right: 6px; font-weight: 400; color: var(--sub); }
-.cardt .old { background: #fef3c7; }
+.cardt .old { background: #ffedd5; }
+.legend { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; padding: 0 16px 10px; list-style: none; font-size: 14px; font-variant-numeric: tabular-nums; }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.legend i { width: 16px; height: 16px; flex: none; border: 2px solid #059669; border-radius: 3px; background: #d1fae5; }
+.legend .same i { border-color: #6b7280; background: #e5e7eb; }
+.legend .old i { border-color: #ea580c; background: #ffedd5; }
+.legend .bad i { border: 3px solid #e11d48; background: #ffe4e6; }
+.bar .legend { flex: none; flex-direction: column; padding: 0; }
 .cardt .hot td { background: #fff1f2; }
 .cardt .hot .x { color: var(--rose); }
 .cardt td.na { color: var(--sub); font-weight: 400; text-align: right; }
@@ -170,10 +177,12 @@ svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; s
   .bar .hd div { display: none; }
 }
 .marks { position: absolute; left: 0; top: 0; pointer-events: none; }
-.mark { position: absolute; display: grid; place-items: center; background: var(--soft); box-shadow: inset 0 0 0 2px var(--indigo); color: var(--deep); font-size: 14px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mark { position: absolute; display: grid; place-items: center; background: #d1fae5; box-shadow: inset 0 0 0 2px #059669; color: #064e3b; font-size: 14px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
 .mark.ring { background: none; }
 .mark.ok { box-shadow: 0 0 0 2px #059669; }
-.mark.no { background: #fff1f2; box-shadow: inset 0 0 0 2px #e11d48; color: var(--rose); }
+.mark.same { background: #e5e7eb; box-shadow: inset 0 0 0 2px #6b7280; color: #374151; }
+.mark.old { background: #ffedd5; box-shadow: inset 0 0 0 2px #ea580c; color: #7c2d12; }
+.mark.bad { background: #ffe4e6; box-shadow: inset 0 0 0 3px #e11d48; color: var(--rose); }
 /* Not only another colour: dashes, for anyone who cannot tell red from green. */
 .mark.no.ring { background: none; box-shadow: none; outline: 3px dashed #e11d48; outline-offset: 1px; }
 .mark s { position: absolute; left: calc(100% + 4px); padding: 1px 4px; border-radius: 4px; background: #fff; color: var(--sub); font-size: 13px; font-weight: 400; text-decoration: none; white-space: nowrap; }

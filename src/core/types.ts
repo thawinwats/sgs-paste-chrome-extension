@@ -16,4 +16,6 @@ export type PageRead =
 
 /** One box to fill. `who` is the student's row as it was read, so that a changed page is noticed. */
 export type Task = { id: string; value: string; before: string; who: string };
+/** How a box in SGS looks before saving: to be filled, already the same, another score in it, or a score that cannot go in. */
+export type Look = "new" | "same" | "old" | "bad";
 export type CheckResult = { status: "waiting" } | { status: "changed" } | { status: "checked"; wrong: string[] };

@@ -1,4 +1,4 @@
-import type { Column, Kind, PageRead, Student, Task } from "./types";
+import type { Column, Kind, Look, PageRead, Student, Task } from "./types";
 
 export type Cell = { id: string; column: string; value: string; before: string; state: "new" | "same" | "blank" | "bad" | "kept" };
 /** `file` is the row in the copied cells, or null when the student is not in the file. `called` is the name in that row. */
@@ -231,6 +231,19 @@ export const isClear = (plan: Plan): plan is Ready =>
 /** The boxes whose old score would be replaced. */
 export const replacing = ({ rows }: Filled) =>
   rows.flatMap(({ no, cells }) => cells.filter(({ state, before }) => state === "new" && before).map((cell) => ({ no, ...cell })));
+
+const lookOf = ({ state, before }: Cell): Look | null => (state === "blank" ? null : state === "kept" || (state === "new" && before) ? "old" : state);
+
+/** The boxes to colour in SGS while the teacher looks at the scores. */
+export const looksOf = (plan: Plan): { id: string; look: Look }[] =>
+  plan.status !== "ready" && plan.status !== "bad"
+    ? []
+    : plan.rows.flatMap(({ cells }) =>
+        cells.flatMap((cell) => {
+          const look = lookOf(cell);
+          return look ? [{ id: cell.id, look }] : [];
+        }),
+      );
 
 /** The same plan, but every box that has a score already stays as it is. */
 export function onlyEmpty(plan: Ready, kept = new Set(replacing(plan).map(({ id }) => id))): Ready {

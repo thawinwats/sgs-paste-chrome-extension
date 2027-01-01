@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { Window } from "happy-dom";
-import { isClear, keepOld, makePlan, onlyEmpty, oldScores, type Plan, replacedOld } from "../src/core/plan";
+import { isClear, keepOld, looksOf, makePlan, onlyEmpty, oldScores, type Plan, replacedOld } from "../src/core/plan";
 import { say } from "../src/core/say";
-import { checkPage, fillPage, readPage, showAll } from "../src/page/in-page";
+import { checkPage, colourBoxes, fillPage, readPage, showAll } from "../src/page/in-page";
 import { boxId, type SgsPage, sgsPage } from "./sgs-page";
 
 let changes: string[] = [];
@@ -256,6 +256,20 @@ describe("filling and checking", () => {
     expect(isClear(plan(three))).toBe(false);
     open({ ...one, saved: { "0_S1": "11.0", "1_S1": "12.0", "2_S1": "13.0" } });
     expect(isClear(plan(three))).toBe(false);
+  });
+
+  test("colours the boxes in SGS, and takes the colours away", () => {
+    open({ ...one, students: 4, saved: { "1_S1": "12.0", "2_S1": "6.0" } });
+    const looks = looksOf(plan("90001\t11\n90002\t12\n90003\t13\n90004\t26"));
+    expect(looks.map(({ look }) => look)).toEqual(["new", "same", "old", "bad"]);
+    const seen = () => [0, 1, 2, 3].map((row) => box("", row, "S1").getAttribute("data-sgs-look"));
+    colourBoxes(looks);
+    expect(seen()).toEqual(["new", "same", "old", "bad"]);
+    colourBoxes(looks.slice(0, 1));
+    expect(seen()).toEqual(["new", null, null, null]);
+    colourBoxes([]);
+    expect(seen()).toEqual([null, null, null, null]);
+    expect(document.querySelector("style")).toBeNull();
   });
 
   test("the buttons say so when scores go in without a look", () => {

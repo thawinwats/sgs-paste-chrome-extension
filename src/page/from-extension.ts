@@ -1,6 +1,7 @@
 import type { SgsPage } from "../core/use-sync";
 import { pasteInto } from "./clipboard";
-import { checkPage, fillPage, readPage, showAll } from "./in-page";
+import type { Look } from "../core/types";
+import { checkPage, colourBoxes, fillPage, readPage, showAll } from "./in-page";
 
 async function activeTab(): Promise<number> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -12,6 +13,8 @@ export type ExtensionPage = SgsPage & {
   /** Calls back with whether the SGS page we read is behind another tab. */
   onAway(tell: (away: boolean) => void): () => void;
   goBack(): Promise<unknown>;
+  /** Colours the boxes in SGS until this layout closes. */
+  colour(looks: { id: string; look: Look }[]): void;
   /** The SGS tab, or the one in front when there is none. */
   tab(): Promise<number>;
 };
@@ -33,6 +36,8 @@ export function fromExtension(): ExtensionPage {
     chrome.tabs.onActivated.addListener(back);
     return () => chrome.tabs.onActivated.removeListener(back);
   };
+  // The coloured page connects to us, to notice when we close.
+  chrome.runtime.onConnect.addListener(() => {});
   return {
     // The first way fails while the SGS page, not the panel, has the keyboard.
     clipboard: () =>
@@ -77,6 +82,7 @@ export function fromExtension(): ExtensionPage {
       return () => chrome.runtime.onMessage.removeListener(heard);
     },
     onAway: (tell) => activated(() => void activeTab().then((front) => tell(sgs > 0 && front !== sgs))),
+    colour: (looks) => void (sgs && runIn(sgs, colourBoxes, looks)),
     tab: async () => sgs || activeTab(),
     goBack: () => chrome.tabs.update(sgs, { active: true }),
   };

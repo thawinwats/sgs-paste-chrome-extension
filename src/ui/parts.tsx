@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { needsConfirm, oldScores, onlyEmpty, replacedOld, replacing } from "../core/plan";
+import { looksOf, needsConfirm, oldScores, onlyEmpty, replacedOld, replacing } from "../core/plan";
 import type { Say } from "../core/say";
 import type { State } from "../core/use-sync";
 import { Alert, Sliders, Spin, Tick, Zap } from "./icons";
@@ -26,6 +26,27 @@ export const Settings = ({ busy, onOpen }: { busy: boolean; onOpen: () => void }
     ตั้งค่า
   </button>
 );
+
+const LOOKS = { bad: "ต้องแก้", old: "ไม่ตรงกับเดิม", new: "จะกรอก", same: "ตรงอยู่แล้ว" };
+
+/** What the colours in the SGS table mean, with how many boxes have each. */
+export function Legend({ state }: { state: State }) {
+  const looks = state.step === "plan" ? looksOf(state.plan) : [];
+  if (!looks.length) return null;
+  return (
+    <ul class="legend" aria-label="สีของช่องในตาราง SGS" data-testid="legend">
+      {(Object.keys(LOOKS) as (keyof typeof LOOKS)[]).map((each) => {
+        const count = looks.filter(({ look }) => look === each).length;
+        return count ? (
+          <li key={each} class={each}>
+            <i />
+            {LOOKS[each]} {count}
+          </li>
+        ) : null;
+      })}
+    </ul>
+  );
+}
 
 /** `jump` shows a box in SGS, where the layout can do that. */
 export const Status = ({ tone, title, place, lines, help, jump }: Say & { jump?: (box: string) => void }) => (

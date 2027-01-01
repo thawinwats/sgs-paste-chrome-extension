@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
+import { looksOf } from "../core/plan";
 import { say } from "../core/say";
 import { openSettings } from "../core/settings";
 import { useSync } from "../core/use-sync";
 import { copyFrom } from "../page/clipboard";
 import { fromExtension } from "../page/from-extension";
-import { Brand, CopyOld, isBusy, MainButton, Questions, SecondButton, Settings, Status, useAnswers } from "./parts";
+import { Brand, CopyOld, isBusy, Legend, MainButton, Questions, SecondButton, Settings, Status, useAnswers } from "./parts";
 import { Roster } from "./roster";
 
 const jump = (box: string) => document.querySelector(`[data-box="${box}"]`)?.scrollIntoView({ block: "center" });
@@ -17,6 +18,10 @@ export function Panel({ layout }: { layout: "panel" | "popup" }) {
   const answers = useAnswers(state);
   const words = say(answers.seen, layout, answers.how === "replace", way);
   useEffect(() => page.onAway(setAway), [page]);
+  const { seen } = answers;
+  // `seen` is a new object on every draw while an answer is given, so compare what it says.
+  const looks = JSON.stringify(seen.step === "plan" ? looksOf(seen.plan) : []);
+  useEffect(() => page.colour(JSON.parse(looks)), [page, looks, state]);
 
   return (
     <div class="ui">
@@ -25,7 +30,8 @@ export function Panel({ layout }: { layout: "panel" | "popup" }) {
         <Settings busy={isBusy(state)} onOpen={() => void page.tab().then(openSettings)} />
       </header>
       <Status {...words} jump={jump} />
-      <Roster state={answers.seen} />
+      <Legend state={seen} />
+      <Roster state={seen} />
       <div class="gap" />
       <div class="ft">
         {away && (

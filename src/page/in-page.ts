@@ -1,4 +1,4 @@
-import type { CheckResult, Column, Kind, PageRead, Student, Task } from "../core/types";
+import type { CheckResult, Column, Kind, Look, PageRead, Student, Task } from "../core/types";
 
 /*
  * These functions run inside the SGS page. The side panel and the small window send them there as
@@ -157,4 +157,29 @@ export function showAll(total: number): boolean {
   size.value = String(total);
   setTimeout(() => button.click(), 50);
   return true;
+}
+
+/** Colours SGS's own boxes, and takes away the colours from before. They also go when the layout that asked for them closes. */
+export function colourBoxes(looks: { id: string; look: Look }[]): void {
+  const NAME = "data-sgs-look";
+  const clear = () => {
+    document.getElementById("sgs-quicksync-look")?.remove();
+    for (const box of document.querySelectorAll(`[${NAME}]`)) box.removeAttribute(NAME);
+  };
+  clear();
+  if (!looks.length) return;
+  for (const { id, look } of looks) document.getElementById(id)?.setAttribute(NAME, look);
+  const style = document.createElement("style");
+  style.id = "sgs-quicksync-look";
+  const rule = (look: Look, back: string, line: string, width = 2) => `[${NAME}="${look}"]{background:${back}!important;box-shadow:0 0 0 ${width}px ${line}!important}`;
+  style.textContent = rule("new", "#d1fae5", "#059669") + rule("same", "#e5e7eb", "#6b7280") + rule("old", "#ffedd5", "#ea580c") + rule("bad", "#ffe4e6", "#e11d48", 3);
+  document.head.append(style);
+  // The panel listens for this connection, so it breaks when the panel closes.
+  const scope = globalThis as { sgsQuicksyncPort?: chrome.runtime.Port };
+  if (scope.sgsQuicksyncPort || typeof chrome === "undefined") return;
+  scope.sgsQuicksyncPort = chrome.runtime.connect({ name: "colours" });
+  scope.sgsQuicksyncPort.onDisconnect.addListener(() => {
+    scope.sgsQuicksyncPort = undefined;
+    clear();
+  });
 }

@@ -3,7 +3,7 @@ import { say } from "../core/say";
 import { type Job, type SgsPage, useSync } from "../core/use-sync";
 import { copyFrom } from "../page/clipboard";
 import { ask } from "../page/from-table";
-import { Brand, CopyOld, isBusy, MainButton, Questions, SecondButton, Settings, Status, useAnswers } from "./parts";
+import { Brand, CopyOld, isBusy, Legend, MainButton, Questions, SecondButton, Settings, Status, useAnswers } from "./parts";
 import { Example, Roster } from "./roster";
 import { ScoreMarks } from "./score-marks";
 
@@ -50,6 +50,7 @@ export function TableBar({ page, job, onClose }: { page: SgsPage; job: Job | nul
           <Brand />
         </header>
         <Status {...words} jump={jump} />
+        <Legend state={answers.seen} />
         {/* The scores are drawn over the page, where a screen reader cannot find them. */}
         <div class="sr">
           <Roster state={answers.seen} hidden />

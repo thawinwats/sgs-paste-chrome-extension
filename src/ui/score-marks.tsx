@@ -1,24 +1,29 @@
 import { useLayoutEffect, useState } from "preact/hooks";
+import type { Look } from "../core/types";
+import { looksOf } from "../core/plan";
 import type { State } from "../core/use-sync";
 
-type Mark = { id: string; text: string; tone: "new" | "ok" | "no"; old: string };
+type Mark = { id: string; text: string; tone: Look | "ok" | "no"; old: string };
 type Place = Mark & { x: number; y: number; width: number; height: number; roomForOld: boolean };
 
 function marksOf(state: State): Mark[] {
   const plan = "plan" in state ? state.plan : null;
   if (plan?.status !== "ready" && plan?.status !== "bad") return [];
-  const filled = state.step === "saving" || state.step === "checked";
+  const cells = plan.rows.flatMap((row) => row.cells);
+  if (state.step === "plan") {
+    const looks = new Map(looksOf(plan).map(({ id, look }) => [id, look]));
+    return cells.flatMap(({ id, value, before, state: cell }) => {
+      const tone = looks.get(id);
+      // A score that stays as it is shows what SGS has.
+      const stays = cell === "kept" || cell === "same";
+      return tone ? [{ id, tone, text: stays ? before : value, old: stays ? "" : before }] : [];
+    });
+  }
+  // SGS has the scores now and its own boxes show them, so only draw around them.
   const wrong = state.step === "checked" ? state.wrong : [];
-  return plan.rows
-    .flatMap(({ cells }) => cells)
-    .filter(({ state: cell }) => cell === "new" || cell === "bad" || (cell === "same" && state.step === "checked"))
-    .map(({ id, value, before, state: cell }) => ({
-      id,
-      // Once SGS has the scores, its own boxes show them. We only draw around them.
-      text: filled ? "" : value,
-      tone: cell === "bad" || wrong.includes(id) ? "no" : state.step === "checked" ? "ok" : "new",
-      old: filled ? "" : before,
-    }));
+  return cells
+    .filter(({ state: cell }) => cell === "new" || (cell === "same" && state.step === "checked"))
+    .map(({ id }) => ({ id, text: "", old: "", tone: wrong.includes(id) ? "no" : state.step === "checked" ? "ok" : "new" }));
 }
 
 /** The old score goes beside the box, but never over the next one. */

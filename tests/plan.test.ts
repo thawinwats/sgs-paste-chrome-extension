@@ -56,6 +56,16 @@ const words = (result: Plan) => {
 const page: SgsPage = { kind: "", students: 3, ticked: ["S1", "Midterm"] };
 
 describe("matching by student ID", () => {
+  test("8 traits go in the first 8 of SGS's 10 boxes, and the two blank columns are not missing marks", () => {
+    open({ kind: "Q", students: 2 });
+    const eight = ["90001", "90002"].map((id) => [id, ...Array(8).fill("3")].join("\t"));
+    for (const copied of [eight.join("\n"), eight.map((row) => `${row}\t\t`).join("\n")]) {
+      const result = ready(copied);
+      expect(result.tasks.map(({ id }) => id.split("_ctl").pop())).toEqual(["00", "01"].flatMap((row) => [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `${row}_Q${n}`)));
+      expect(result.rows.some((row) => needsLook(result, row))).toBe(false);
+    }
+  });
+
   test("the order in the file does not matter", () => {
     open(page);
     expect(goes("90003\t13\t3\n90001\t11\t1\n90002\t12\t2")).toEqual({

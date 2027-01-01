@@ -82,7 +82,8 @@ function findScores(rows: string[][], width: number, idCol: number, want: number
   while (cols.length && isText(cols[cols.length - 1])) cols.pop();
   const tooMany = () => cols.length > want;
   if (cols.length > 1 && isCount(cols[0]) && (tooMany() || !exact)) cols.shift();
-  while (tooMany() && !cells(cols[cols.length - 1]).length) cols.pop();
+  // SGS has 10 boxes for traits and schools use 8, so items that are blank for the whole class are not missing.
+  while ((tooMany() || (!exact && cols.length > 1)) && !cells(cols[cols.length - 1]).length) cols.pop();
   return cols;
 }
 

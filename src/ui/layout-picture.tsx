@@ -35,9 +35,9 @@ export function LayoutPicture({ layout }: { layout: Layout }) {
       )}
       {table && (
         <>
-          <rect x="8" y="124" width="224" height="20" rx="6" fill="#fff" stroke="#b9bcc6" />
-          <rect x="16" y="131" width="80" height="6" rx="2" fill="#1d1d1f" />
-          <rect x="182" y="128" width="44" height="12" rx="4" fill="#4f46e5" />
+          <rect x="160" y="122" width="72" height="20" rx="10" fill="#fff" stroke="#b9bcc6" />
+          <rect x="163" y="125" width="44" height="14" rx="7" fill="#4f46e5" />
+          <circle cx="219" cy="132" r="3" fill="#8b8b95" />
         </>
       )}
       {layout === "popup" && (

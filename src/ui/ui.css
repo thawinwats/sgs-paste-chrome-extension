@@ -15,7 +15,7 @@
 }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 * { box-sizing: border-box; margin: 0; min-width: 0; }
-body, .bar, .marks {
+body, .bar, .win, .marks {
   font: 400 15px/1.5 "SGS QuickSync", Prompt, sans-serif;
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
@@ -26,10 +26,8 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
 :focus-visible { outline: 3px solid #8b5cf6; outline-offset: 2px; }
 svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* The side panel and the small window */
+/* The side panel, and the same content in the small window */
 .sidepanel, .sidepanel #app, .sidepanel .ui { height: 100vh; }
-.mini { width: 400px; }
-.mini .ui { height: 592px; }
 .ui {
   display: flex;
   flex-direction: column;
@@ -168,50 +166,54 @@ svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; s
   .sidepanel .ft { position: sticky; bottom: 0; z-index: 2; background: #f5f5f7; }
 }
 
-/* The bar on the SGS page */
-.bar { position: fixed; left: 20px; right: 20px; bottom: 16px; max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 16px 44px -10px rgba(20, 20, 40, 0.45); }
+/* The bar on the SGS page: one round button in the corner, longer only when it has something to say */
+.bar { position: fixed; right: 20px; bottom: 16px; max-width: calc(100vw - 40px); display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 30px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 16px 44px -10px rgba(20, 20, 40, 0.45); }
 /* It takes the keyboard when it opens, but is not a control itself. */
 .bar:focus { outline: none; }
 .bar > .sr { bottom: 0; }
-.bar .hd { height: auto; margin-right: 4px; padding: 0; }
-.bar .hd div { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.bar .logo { width: 36px; height: 36px; border-radius: 10px; }
-.bar .logo svg { width: 20px; height: 20px; }
-.bar .place { display: none; }
-.bar .what { flex: 1 1 240px; margin-right: 20px; }
-.bar .legend { flex-wrap: wrap; justify-content: start; gap: 2px 16px; margin-top: 4px; padding: 0; }
-.bar .legend li { display: flex; gap: 6px; }
-.bar .legend b { order: 1; }
-.bar .legend li > span { color: inherit; }
-.bar .how label { padding: 4px 16px; }
-.bar .sure { flex: none; max-width: 400px; margin-right: 20px; }
+.bar > .logo { width: 44px; height: 44px; margin: 2px; border-radius: 50%; }
+.bar > .logo svg { width: 24px; height: 24px; }
+.bar .what { max-width: 480px; padding: 4px 8px 4px 0; }
+.bar .what strong { display: flex; align-items: center; gap: 8px; font-size: 17px; line-height: 1.35; }
+.bar .what strong.good svg { color: #059669; stroke-width: 2.8; }
+.bar .what strong.err { color: var(--rose); }
+.bar .what .spin { color: var(--indigo); }
+.bar .what p { color: var(--body); font-size: 14px; line-height: 1.45; text-wrap: pretty; }
+.bar .what p.warn { color: var(--amber); }
+.bar .what p.err { color: var(--rose); }
+.bar .sure { max-width: 400px; }
 .bar .sure ul { padding: 0; border: 0; }
-.bar .eg { flex: 0 1 400px; margin: 0; padding: 0; border: 0; }
-.bar .eg p:last-child { display: none; }
-.bar .eg td { padding: 2px 10px; }
-.bar .first { flex: none; white-space: nowrap; }
-.bar .first small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.bar .say { padding: 0; }
-.bar .say h2 { font-size: 18px; }
-.bar .say p { font-size: 14px; }
-.bar > :is(.ck, .out, .main) { flex: none; white-space: nowrap; }
-.bar .out { min-height: 48px; padding: 0 16px; border: 1px solid rgba(0, 0, 0, 0.14); }
-.bar .ib { min-width: 44px; margin: 0 -8px 0 -4px; justify-content: center; }
+.bar > :is(.out, .main) { flex: none; min-height: 48px; border-radius: 24px; white-space: nowrap; }
+.bar .out { padding: 0 16px; border: 1px solid rgba(0, 0, 0, 0.14); }
+.bar .main { padding: 0 20px; font-size: 17px; box-shadow: none; }
+.bar .main:has(.logo) { padding-left: 8px; gap: 10px; }
+.bar .main .logo { width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #432dd7; }
+.bar .main .logo svg { width: 19px; height: 19px; }
+.bar .ib { width: 44px; padding: 0; border-radius: 50%; justify-content: center; }
+.bar .ib + .ib { margin-left: -8px; }
 .bar .ib span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .ib[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
-/* A narrow window, or a page that is zoomed in: the message gets a row of its own. */
-@media (max-width: 1120px) {
-  .bar { left: 12px; right: 12px; bottom: 12px; flex-wrap: wrap; gap: 8px 12px; max-height: 60vh; overflow-y: auto; }
-  .bar .what { order: -1; flex: 1 1 100%; margin: 0; }
-  .bar .sure { margin-right: 0; }
-  .bar .hd { margin-right: auto; }
+/* Little room: the words get a row of their own. */
+@media (max-width: 900px) {
+  .bar { right: 12px; bottom: 12px; max-width: calc(100vw - 24px); max-height: 60vh; overflow-y: auto; flex-wrap: wrap; justify-content: flex-end; }
+  .bar .what { flex: 1 1 200px; }
 }
-/* Little room: the words and the guide say the same as the example, and the buttons must stay in sight. */
-@media (max-width: 1120px), (max-height: 640px) {
-  .bar .eg { display: none; }
-}
+/* The small window on the SGS page. It moves by its top. */
+.win { position: fixed; width: min(400px, calc(100vw - 16px)); overflow: hidden; border-radius: 16px; background: #f5f5f7; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14), 0 24px 60px -12px rgba(20, 20, 40, 0.5); }
+.win:focus { outline: none; }
+.win .ui { max-height: min(592px, calc(100vh - 16px)); }
+.win .rows { overscroll-behavior: contain; }
+.win .hd { padding: 0 4px; gap: 4px; cursor: grab; touch-action: none; user-select: none; }
+.win .hd:active { cursor: grabbing; }
+.win .hd .logo { margin-right: 4px; }
+.win .grip { display: grid; place-items: center; width: 24px; height: 44px; flex: none; border-radius: 8px; color: #64748b; cursor: inherit; }
+.win .grip svg { width: 16px; height: 16px; stroke-width: 3.4; }
+.win .ib { width: 44px; justify-content: center; }
+.win .ib span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-height: 480px) {
-  .bar .hd { display: none; }
+  .win .ui { overflow-y: auto; }
+  .win .list { flex: none; max-height: 240px; }
+  .win .hd { position: sticky; top: 0; z-index: 3; background: #f5f5f7; }
 }
 .marks { position: absolute; left: 0; top: 0; pointer-events: none; }
 .mark { position: absolute; display: grid; place-items: center; border-radius: 4px; background: #dafbe5; box-shadow: inset 0 0 0 1px #34a873; color: var(--ink); font-size: 14px; line-height: 1; font-variant-numeric: tabular-nums; }

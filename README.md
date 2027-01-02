@@ -30,7 +30,7 @@
 5. กด **กรอกและบันทึก** แล้วรอจนขึ้นว่า **บันทึกครบ** หน้า SGS จะโหลดใหม่หนึ่งครั้ง
 6. ถ้ามีชุดต่อไป ให้เปิดกลุ่มหรือช่องใหม่ใน SGS คัดลอกคะแนน แล้วกด **อ่านคะแนนชุดต่อไป**
 
-ถ้าไม่ต้องการดูคะแนนก่อนทุกครั้ง ปิดสวิตช์ **ตรวจข้อมูลก่อนวาง** ในส่วนเสริมหรือในหน้าตั้งค่า แล้วกดไอคอนครั้งเดียว ส่วนเสริมจะกรอก บันทึก และตรวจให้ทันที แต่จะหยุดถามก่อนเมื่อมีอะไรไม่ตรง เช่น คะแนนเกินคะแนนเต็ม มีนักเรียนที่ไม่อยู่ในกลุ่ม หรือช่องมีคะแนนเดิมอยู่
+ถ้าไม่ต้องการดูคะแนนก่อนทุกครั้ง ปิดสวิตช์ **ตรวจข้อมูลก่อนวาง** ในหน้าตั้งค่า แผงข้าง หรือหน้าต่างเล็ก แล้วกดไอคอนครั้งเดียว ส่วนเสริมจะกรอก บันทึก และตรวจให้ทันที แต่จะหยุดถามก่อนเมื่อมีอะไรไม่ตรง เช่น คะแนนเกินคะแนนเต็ม มีนักเรียนที่ไม่อยู่ในกลุ่ม หรือช่องมีคะแนนเดิมอยู่
 
 ถ้าคัดลอกแถวหัวตารางมาด้วย ส่วนเสริมจะแสดงชื่อช่องในไฟล์ไว้ใต้ชื่อช่องของ SGS ให้เทียบกัน
 
@@ -41,8 +41,8 @@
 กดปุ่มตั้งค่าในส่วนเสริม แล้วเลือกว่าจะตรวจคะแนนที่ไหน
 
 - **แผงข้าง** (ค่าเริ่มต้น): เห็นรายชื่อคู่กับหน้า SGS แก้คะแนนในรายชื่อได้ และเปิดค้างไว้ได้
-- **บนตาราง SGS**: เห็นคะแนนใหม่ในช่องของ SGS ก่อนบันทึก
-- **หน้าต่างเล็ก**: เปิดจากไอคอน และจะปิดเมื่อคลิกที่หน้า SGS ต้องกดไอคอนอีกครั้งเพื่อตรวจ
+- **บนตาราง SGS**: ปุ่มเล็กมุมจอ มีแค่ที่จำเป็น เหมาะกับคนที่ใช้คล่องแล้ว เห็นคะแนนใหม่ในช่องของ SGS ก่อนบันทึก
+- **หน้าต่างเล็ก**: ลากแถบบนไปวางตรงไหนก็ได้ในหน้า SGS เปิดค้างไว้ระหว่างบันทึก และครั้งต่อไปจะเปิดที่เดิม
 
 ## แก้คะแนนในส่วนเสริมได้เลย
 
@@ -59,7 +59,7 @@
 | ส้ม | มีคะแนนเดิม และไม่ตรงกับไฟล์ |
 | แดง | ต้องแก้ก่อน คะแนนเกินคะแนนเต็มหรือไม่ถูกต้อง |
 
-ส่วนเสริมบอกจำนวนช่องของแต่ละสีไว้ด้วย สีจะหายไปเมื่อบันทึกหรือปิดส่วนเสริม ถ้าปิดสวิตช์ **ตรวจข้อมูลก่อนวาง** จะเห็นสีเฉพาะตอนที่ส่วนเสริมหยุดถาม
+แผงข้างและหน้าต่างเล็กบอกจำนวนช่องของแต่ละสีไว้ด้วย สีจะหายไปเมื่อบันทึกหรือปิดส่วนเสริม ถ้าปิดสวิตช์ **ตรวจข้อมูลก่อนวาง** จะเห็นสีเฉพาะตอนที่ส่วนเสริมหยุดถาม
 
 ## ส่วนเสริมตรวจอะไรให้ก่อนกรอก
 
@@ -99,7 +99,7 @@ Chrome ให้ส่วนเสริมอ่านเฉพาะแท็�
 
 ## ความเป็นส่วนตัว
 
-ส่วนเสริมไม่ส่งคะแนนไปที่อื่นนอกจากหน้า SGS ที่เปิดอยู่ แบบบนตาราง SGS จะพักคะแนนไว้ในหน่วยความจำของ Chrome ระหว่างที่หน้า SGS โหลดใหม่ และลบเมื่อตรวจเสร็จ สิ่งที่จำไว้ถาวรมีแค่แบบที่เลือกในหน้าตั้งค่า และสวิตช์แสดงทุกคน อ่านเพิ่มได้ที่[หน้าความเป็นส่วนตัวของ Math Now](https://math-now-th.vercel.app/privacy)
+ส่วนเสริมไม่ส่งคะแนนไปที่อื่นนอกจากหน้า SGS ที่เปิดอยู่ แบบบนตาราง SGS และหน้าต่างเล็กจะพักคะแนนไว้ในหน่วยความจำของ Chrome ระหว่างที่หน้า SGS โหลดใหม่ และลบเมื่อตรวจเสร็จ สิ่งที่จำไว้ถาวรมีแค่แบบที่เลือกในหน้าตั้งค่า ตำแหน่งของหน้าต่างเล็ก และสวิตช์ทั้งสอง อ่านเพิ่มได้ที่[หน้าความเป็นส่วนตัวของ Math Now](https://math-now-th.vercel.app/privacy)
 
 | สิทธิ์ที่ขอ | ใช้ทำอะไร |
 | --- | --- |
@@ -119,7 +119,7 @@ Chrome ให้ส่วนเสริมอ่านเฉพาะแท็�
 
 SGS QuickSync is a free Chrome extension for Thai teachers. It pastes scores copied from Excel or Google Sheets into SGS (Secondary Grading System), the online grading system used by Thai secondary schools. It is not an official SGS product.
 
-It fills three SGS pages: course scores, desirable characteristics, and reading, analytical thinking and writing. It matches students by ID, or by row order when the copied cells have no IDs, and shows every score before it fills anything, unless the teacher turned off the "check first" switch in the extension or in the settings, which fills at once. It then presses SGS's save button and reads the page again to check each score. `Alt+Shift+S` opens it. Teachers choose between a side panel, a bar on the SGS page and a popup. Scores go only into the open SGS page.
+It fills three SGS pages: course scores, desirable characteristics, and reading, analytical thinking and writing. It matches students by ID, or by row order when the copied cells have no IDs, and shows every score before it fills anything, unless the teacher turned off the "check first" switch, which fills at once. It then presses SGS's save button and reads the page again to check each score. `Alt+Shift+S` opens it. Teachers choose between a side panel, a bar on the SGS page and a small window they can move around that page. Scores go only into the open SGS page.
 
 ### Development
 
@@ -147,7 +147,7 @@ The extension uses [WXT](https://wxt.dev), Preact and TypeScript.
 | `src/core/say.ts` | Everything the teacher reads |
 | `src/page/in-page.ts` | Reads, fills and checks the SGS page. These functions run inside it, so they cannot use imports |
 | `src/ui/` | The three layouts and their styles |
-| `src/entrypoints/` | The side panel, the popup (`mini`), the bar on the page (`overlay`), the settings and the background script |
+| `src/entrypoints/` | The side panel, the two layouts in the SGS page (`overlay`: the bar and the small window), the settings and the background script |
 | `tests/` | Tests on small made-up copies of the SGS pages |
 | `wxt.config.ts` | Name and permissions. The version is in `package.json` |
 

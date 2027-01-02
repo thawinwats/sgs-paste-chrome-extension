@@ -7,8 +7,6 @@ export type Ask = { ask: "job" } | { ask: "keep"; job: Job | null } | { ask: "se
 export default defineBackground(() => {
   const applySaved = async () => {
     const layout = await getLayout();
-    // Chrome opens the small window by itself, and the click below never reaches us.
-    await chrome.action.setPopup({ popup: layout === "popup" ? "mini.html" : "" });
     await chrome.sidePanel.setOptions({ path: "sidepanel.html", enabled: layout === "panel" });
   };
   chrome.runtime.onInstalled.addListener(applySaved);
@@ -16,25 +14,26 @@ export default defineBackground(() => {
   chrome.storage.local.onChanged.addListener(({ layout }) => layout && applySaved());
 
   const key = (tabId: number) => `job-${tabId}`;
-  const openOnTable = (tabId: number) => chrome.scripting.executeScript({ target: { tabId }, files: ["/overlay.js"] });
+  /** The bar and the small window both live in the SGS page. */
+  const openInPage = (tabId: number) => chrome.scripting.executeScript({ target: { tabId }, files: ["/overlay.js"] });
 
   chrome.action.onClicked.addListener(async ({ id }) => {
     if (!id) return;
     // Chrome opens the panel only straight after the click, so there is no time to look up the layout.
-    // The panel is turned off for the layout on the table, and then this fails.
+    // The panel is turned off for the two layouts in the page, and then this fails.
     const isPanel = await chrome.sidePanel.open({ tabId: id }).then(() => true, () => false);
     // A panel that was open already gets no click of its own. A new one is not listening yet.
     if (isPanel) return void chrome.runtime.sendMessage("icon").catch(() => {});
     await chrome.storage.session.remove(key(id));
     // Chrome allows no extension on its own pages, such as a new tab.
-    await openOnTable(id).catch(() => openSettings(id, true));
+    await openInPage(id).catch(() => openSettings(id, true));
   });
 
-  // Saving loads the SGS page again and takes our bar away. Put it back, so that it can check the scores.
+  // Saving loads the SGS page again and takes our bar or window away. Put it back, so that it can check the scores.
   chrome.tabs.onUpdated.addListener(async (tabId, { status }) => {
     if (status !== "complete") return;
     const kept = await chrome.storage.session.get(key(tabId));
-    if (kept[key(tabId)]) await openOnTable(tabId).catch(() => chrome.storage.session.remove(key(tabId)));
+    if (kept[key(tabId)]) await openInPage(tabId).catch(() => chrome.storage.session.remove(key(tabId)));
   });
   chrome.tabs.onRemoved.addListener((tabId) => chrome.storage.session.remove(key(tabId)));
 

@@ -1,26 +1,28 @@
 import { render } from "preact";
 import { fromTable, getJob } from "../../page/from-table";
+import { getLayout, getPlace } from "../../core/settings";
+import { FloatingWindow } from "../../ui/floating-window";
 import { TableBar } from "../../ui/table-bar";
 import css from "../../ui/ui.css?inline";
 import { addFonts } from "../../ui/fonts-in-page";
 
 const NAME = "sgs-quicksync";
 
-/** The layout on the table: a bar at the bottom of the SGS page, and the new scores over its boxes. */
+/** The two layouts in the SGS page: a bar at the bottom, or a small window that the teacher can move. Both draw the new scores over the boxes. */
 export default defineUnlistedScript({
   async main() {
     const old = document.querySelector(NAME);
-    const job = await getJob();
-    // SGS replaced only a part of the page, so the bar that asked for it is still here.
+    const [job, layout, place] = await Promise.all([getJob(), getLayout(), getPlace()]);
+    // SGS replaced only a part of the page, so the layout that asked for it is still here.
     if (old && job) return;
     old?.remove();
 
     const host = document.createElement(NAME);
-    // The page's own styles must not reach the bar.
+    // The page's own styles must not reach ours.
     host.style.cssText = "all:initial;position:absolute;left:0;top:0;width:0;height:0;z-index:2147483647";
     const root = host.attachShadow({ mode: "open" });
     host.lang = "th";
-    // Typing in the bar is not for SGS.
+    // Typing in ours is not for SGS.
     for (const type of ["keydown", "keyup", "keypress"]) root.addEventListener(type, (event) => event.stopPropagation());
     const style = document.createElement("style");
     style.textContent = css;
@@ -42,9 +44,11 @@ export default defineUnlistedScript({
       document.body.style.paddingBottom = paddingBottom;
       chrome.storage.local.onChanged.removeListener(changed);
     };
-    const changed = ({ layout }: { [key: string]: chrome.storage.StorageChange }) => layout && layout.newValue !== "table" && close();
+    const changed = ({ layout: next }: { [key: string]: chrome.storage.StorageChange }) => next && next.newValue !== layout && close();
     chrome.storage.local.onChanged.addListener(changed);
-    render(<TableBar page={fromTable(root)} job={job} onClose={close} />, app);
+    const shared = { page: fromTable(root), job, onClose: close };
+    if (layout === "popup") return render(<FloatingWindow {...shared} place={place} />, app);
+    render(<TableBar {...shared} />, app);
     const bar = app.querySelector(".bar");
     if (bar) height.observe(bar);
   },

@@ -1,3 +1,4 @@
+import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { looksOf, needsConfirm, oldScores, onlyEmpty, replacedOld, replacing } from "../core/plan";
 import type { Say } from "../core/say";
@@ -21,7 +22,7 @@ export const Brand = ({ heading: Name = "strong" }: { heading?: "h1" | "strong" 
   </>
 );
 
-/** While SGS is saving, opening another page would close the small window before the scores are checked. */
+/** Not while SGS is saving, so that the teacher stays until the scores are checked. */
 export const Settings = ({ busy, onOpen }: { busy: boolean; onOpen: () => void }) => (
   <button type="button" class="ib" data-testid="settings" aria-disabled={busy} onClick={() => !busy && onOpen()}>
     <Sliders />
@@ -189,7 +190,7 @@ export function CopyOld({ state, copy }: { state: State; copy: (text: string) =>
  * The same button stays in place through every step, so that the keyboard does not lose it.
  * For the same reason it says that it is off instead of being disabled.
  */
-export function MainButton({ state, action, off, press }: { state: State; action: Say["action"]; off: boolean; press: Press }) {
+export function MainButton({ state, action, off, press, children }: { state: State; action: Say["action"]; off: boolean; press: Press; children?: ComponentChildren }) {
   const busy = isBusy(state) || state.step === "reading";
   if (!busy && !action) return null;
   return (
@@ -214,7 +215,10 @@ export function MainButton({ state, action, off, press }: { state: State; action
           {state.step === "saving" ? "กำลังบันทึก" : "รอสักครู่"}
         </>
       ) : (
-        action?.label
+        <>
+          {children}
+          {action?.label}
+        </>
       )}
     </button>
   );

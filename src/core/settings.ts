@@ -25,6 +25,11 @@ export function onWay(changed: (way: Way) => void) {
 export const getEveryone = async () => (await chrome.storage.local.get("everyone")).everyone === true;
 export const setEveryone = (everyone: boolean) => chrome.storage.local.set({ everyone });
 
+/** Where the teacher left the small window, from the left and the top of the page's visible part. */
+export type Place = { x: number; y: number };
+export const getPlace = async (): Promise<Place | null> => (await chrome.storage.local.get<{ place?: Place }>("place")).place ?? null;
+export const setPlace = (place: Place) => chrome.storage.local.set({ place });
+
 /** Opens the settings page, which can then bring the teacher back to this tab. `blocked` says that Chrome does not let us work there. */
 export const openSettings = (tabId?: number, blocked = false) =>
   chrome.tabs.create({ url: chrome.runtime.getURL(`/options.html${tabId ? `?from=${tabId}${blocked ? "&blocked" : ""}` : ""}`), openerTabId: tabId });

@@ -39,15 +39,15 @@ const NOTICES: Record<Notice, string> = {
   "same-copy": "ยังเป็นคะแนนชุดเดิม ถ้าจะกรอกชุดใหม่ ให้คัดลอกจากไฟล์อีกครั้งก่อน",
   still: "ตรวจแล้ว ยังเหมือนเดิม",
 };
-/** The small window closes when the teacher clicks in SGS, and the bar goes when SGS `loads` another class. Their buttons are gone by then. */
-const press = (layout: Layout, button: string, loads = false) => (layout === "popup" || (loads && layout === "table") ? "กดไอคอน SGS QuickSync อีกครั้ง" : `กด “${button}”`);
+/** The bar and the small window go when SGS `loads` another class, and their buttons with them. */
+const press = (layout: Layout, button: string, loads = false) => (loads && layout !== "panel" ? "กดไอคอน SGS QuickSync อีกครั้ง" : `กด “${button}”`);
 const whoIs = ({ row, id, name }: Skipped) => `แถวที่ ${row} ${[name, id && `(${id})`].filter(Boolean).join(" ")}`.trim();
 const showRest = ({ rows, more }: Extract<Plan, { status: "ready" }>) => (more > 0 ? ({ label: `แสดงครบ ${rows.length + more} คน`, does: "show-all" } as const) : undefined);
 const sayEdited = (count: number): Line => ({ text: `แก้ในนี้ ${count} ช่อง อย่าลืมแก้ในไฟล์ด้วย` });
 const SLOW: Line = { tone: "warn", text: "SGS ยังตอบช้า อย่าเพิ่งปิดหน้านี้" };
 
 /** How many students get a score. People come before boxes in every title: a teacher knows how many students there are. */
-const peopleIn = ({ rows }: { rows: Row[] }) => rows.filter(({ cells }) => cells.some(({ state }) => state === "new")).length;
+export const peopleIn = ({ rows }: { rows: Row[] }) => rows.filter(({ cells }) => cells.some(({ state }) => state === "new")).length;
 
 function sayPlan(plan: Plan, layout: Layout, replaces: boolean): Say {
   switch (plan.status) {
@@ -230,10 +230,7 @@ function sayState(state: State, layout: Layout, replaces: boolean): Say {
       return {
         title: `กำลังบันทึก ${peopleIn(state.plan)} คน (${state.plan.tasks.length} ช่อง)`,
         place: state.plan.place,
-        lines: [
-          state.slow ? SLOW : { text: "หน้า SGS จะโหลดใหม่หนึ่งครั้ง แล้วเราจะตรวจทุกช่องให้" },
-          ...(layout === "popup" ? [{ tone: "warn", text: "อย่าเพิ่งคลิกที่อื่น หน้าต่างนี้จะปิดก่อนตรวจเสร็จ" } as const] : []),
-        ],
+        lines: [state.slow ? SLOW : { text: "หน้า SGS จะโหลดใหม่หนึ่งครั้ง แล้วเราจะตรวจทุกช่องให้" }],
       };
     case "checked": {
       const { wrong, plan } = state;

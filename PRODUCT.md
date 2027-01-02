@@ -20,7 +20,7 @@ It fills the class at once, saves with SGS's own button, then reads the page aga
 
 ## Operating Context
 
-- The teacher chooses where to check scores: a side panel (the default), a bar on the SGS page itself, or a popup. All three behave the same. (Confirmed 2026-12-31.)
+- The teacher chooses where to check scores: a side panel (the default), a bar on the SGS page itself, or a small window they can drag around the SGS page. All three behave the same. (Confirmed 2026-12-31.)
 - Score files come both ways: some have the student ID (เลขประจำตัว) beside the scores, and some have only scores. Both must work.
 - SGS shows 10 students at a time until the teacher changes the page size.
 - SGS says on the score page that pressing Save is not needed, so teachers may skip it.

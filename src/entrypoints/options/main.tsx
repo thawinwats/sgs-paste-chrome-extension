@@ -6,8 +6,8 @@ import { start } from "../../ui/start";
 
 const LAYOUTS: { id: Layout; name: string; about: string }[] = [
   { id: "panel", name: "แผงข้าง", about: "เห็นรายชื่อคู่กับหน้า SGS และเปิดค้างไว้ระหว่างบันทึก" },
-  { id: "table", name: "บนตาราง SGS", about: "เห็นคะแนนใหม่ในช่องของ SGS ก่อนบันทึก หน้าจอกว้างเต็มที่" },
-  { id: "popup", name: "หน้าต่างเล็ก", about: "เปิดจากไอคอนเหมือนเดิม แต่จะปิดเมื่อคลิกที่หน้า SGS ต้องกดไอคอนอีกครั้งเพื่อตรวจ" },
+  { id: "table", name: "บนตาราง SGS", about: "ปุ่มเล็กมุมจอ มีแค่ที่จำเป็น เหมาะกับคนที่ใช้คล่องแล้ว เห็นคะแนนใหม่ในช่องของ SGS" },
+  { id: "popup", name: "หน้าต่างเล็ก", about: "ลากไปวางตรงไหนก็ได้ในหน้า SGS เปิดค้างไว้ระหว่างบันทึก และจำที่เดิมไว้" },
 ];
 const query = new URLSearchParams(location.search);
 const from = Number(query.get("from"));
@@ -70,7 +70,7 @@ function Options() {
         </div>
       </fieldset>
       <fieldset>
-        <legend>ดูคะแนนก่อน หรือให้กรอกและบันทึกทันที เป็นสวิตช์เดียวกับในส่วนเสริม</legend>
+        <legend>ดูคะแนนก่อน หรือให้กรอกและบันทึกทันที ใช้กับทุกแบบ</legend>
         <CheckFirst way={way} />
         <p class="about-check">ถ้าปิด กดไอคอนครั้งเดียวจะกรอกและบันทึกให้เลย และจะหยุดถามเมื่อมีอะไรไม่ตรง เช่น คะแนนเกินเต็ม หรือมีคะแนนเดิม</p>
         <p class="caution" data-testid="no-id-note">

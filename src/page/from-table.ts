@@ -1,0 +1,20 @@
+import type { Ask } from "../entrypoints/background";
+import type { Job, SgsPage } from "../core/use-sync";
+import { pasteInto } from "./clipboard";
+import { checkPage, fillPage, readPage } from "./in-page";
+
+export const ask = <Answer>(message: Ask): Promise<Answer> => chrome.runtime.sendMessage(message);
+export const getJob = () => ask<Job | null>({ ask: "job" });
+
+/** Reaches the SGS page from inside it. `root` is where our own elements live. */
+export const fromTable = (root: ShadowRoot): SgsPage => ({
+  clipboard: async () => {
+    // Asking the page's own clipboard would show a permission question from SGS.
+    return pasteInto(root);
+  },
+  read: async () => readPage(),
+  fill: async (tasks) => fillPage(tasks),
+  check: async (tasks) => checkPage(tasks),
+  showAll: (total) => ask({ ask: "all", total }),
+  keep: async (job) => void (await ask({ ask: "keep", job })),
+});

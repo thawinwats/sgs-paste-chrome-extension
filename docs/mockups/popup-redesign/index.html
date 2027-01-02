@@ -1,0 +1,1478 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SGS QuickSync แบบใหม่</title>
+    <meta name="claude:search" content="Mockup board for a Chrome extension that pastes a class of scores into a school grade page. It shows a side panel, marks drawn on the page itself, a small popup, and a settings page for choosing between them, with every state clickable on a zoomable canvas and made-up students.">
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5f5f7;
+        --card: #fff;
+        --ink: #1d1d1f;
+        --sub: #63636a;
+        --line: rgba(0,0,0,.08);
+        --indigo: #4f46e5;
+        --deep: #4338ca;
+        --soft: #eef2ff;
+        --field: #c7d2fe;
+        --ring: #8b5cf6;
+        --amber: #92400e;
+        --rose: #be123c;
+        --green: #047857;
+        --ease: cubic-bezier(.25,1,.5,1);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        min-width: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        font:
+          400 14px/1.5 Inter,
+          Prompt,
+          sans-serif;
+        color: var(--ink);
+        background: #e4e4e9;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+        caret-color: var(--indigo);
+      }
+      ::selection {
+        background: #ddd6fe;
+      }
+      button,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        border: 0;
+        background: none;
+        padding: 0;
+        cursor: pointer;
+        text-align: inherit;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+      svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      :focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+      }
+
+      /* Board: a canvas like Figma. Screens sit at real size, the canvas moves and zooms. */
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+      .top {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        height: 60px;
+        padding: 0 16px;
+        background: #fff;
+        box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
+      }
+      .top h1 {
+        font-size: 16px;
+        font-weight: 800;
+        line-height: 1.4;
+        white-space: nowrap;
+      }
+      .top p {
+        flex: 1;
+        font-size: 13px;
+        color: #55555c;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .mb {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        flex: none;
+      }
+      .mb:hover,
+      .mb[aria-expanded="true"] {
+        background: #ededf0;
+      }
+      .seg {
+        display: flex;
+        flex: none;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 13px;
+        background: #ededf0;
+      }
+      .seg button {
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 44px;
+        border-radius: 10px;
+        color: #55555c;
+      }
+      .seg [aria-pressed="true"] {
+        background: #fff;
+        color: var(--pri, #4f46e5);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+      }
+      .list {
+        position: fixed;
+        z-index: 15;
+        top: 60px;
+        bottom: 0;
+        left: 0;
+        width: 248px;
+        padding: 16px 10px;
+        overflow-y: auto;
+        background: #fff;
+        box-shadow: 1px 0 0 rgba(0, 0, 0, 0.1);
+        visibility: hidden;
+        transform: translateX(-100%);
+        transition:
+          transform 0.25s var(--ease),
+          visibility 0.25s;
+      }
+      .open .list {
+        visibility: visible;
+        transform: none;
+      }
+      .list > b {
+        display: block;
+        padding: 4px 10px 6px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #55555c;
+      }
+      .list ul {
+        margin-bottom: 16px;
+      }
+      .list button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 40px;
+        padding: 4px 10px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.4;
+      }
+      .list button:hover {
+        background: var(--bg);
+      }
+      .list small {
+        margin-left: auto;
+        font-size: 13px;
+        font-weight: 500;
+        color: #63636a;
+      }
+      .cnv {
+        position: fixed;
+        inset: 60px 0 0;
+        overflow: hidden;
+        touch-action: none;
+        cursor: grab;
+        user-select: none;
+        -webkit-user-select: none;
+        background: #e4e4e9 radial-gradient(circle, rgba(0, 0, 0, 0.09) 1px, transparent 1.2px) 0 0/24px 24px;
+      }
+      .open .cnv {
+        left: 248px;
+      }
+      .cnv.moving,
+      .cnv.moving * {
+        cursor: grabbing !important;
+      }
+      .cnv.grabby,
+      .cnv.grabby * {
+        cursor: grab !important;
+      }
+      .cnv input,
+      .cnv textarea {
+        user-select: text;
+        -webkit-user-select: text;
+      }
+      #board {
+        position: absolute;
+        top: 0;
+        left: 0;
+        display: flex;
+        align-items: flex-start;
+        gap: 320px;
+        width: max-content;
+        padding: 80px;
+        transform-origin: 0 0;
+      }
+      .lane > h1 {
+        height: 380px;
+        display: flex;
+        align-items: flex-end;
+        padding-bottom: 40px;
+        font-weight: 800;
+        line-height: 1.3;
+        white-space: nowrap;
+      }
+      .sec {
+        width: max-content;
+        margin-bottom: 160px;
+        padding: 0 70px 70px;
+        border-radius: 40px;
+        background: rgba(255, 255, 255, 0.42);
+        box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.05);
+      }
+      .sh {
+        height: 300px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        width: 0;
+        white-space: nowrap;
+      }
+      .part {
+        font-weight: 800;
+        line-height: 1.35;
+      }
+      .why {
+        color: #55555c;
+        line-height: 1.5;
+      }
+      .far .why {
+        display: none;
+      }
+      .choose {
+        background: #ffe9a8;
+        box-shadow: inset 0 0 0 8px #f5b301;
+      }
+      .isnew {
+        background: #cdf3e1;
+        box-shadow: inset 0 0 0 8px #10b981;
+      }
+      .part i {
+        padding: 0 0.5em;
+        margin-right: 0.4em;
+        border-radius: 1em;
+        background: #1d1d1f;
+        color: #fff;
+        font-style: normal;
+      }
+      .isnew .part i {
+        background: #047857;
+      }
+      .list .choose,
+      .list .isnew {
+        box-shadow: none;
+      }
+      .cap .mk,
+      .list .mk {
+        flex: none;
+        padding: 0 0.6em;
+        border-radius: 1em;
+        background: #047857;
+        color: #fff;
+        font-style: normal;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .list .mk {
+        margin-left: auto;
+        font-size: 12px;
+      }
+      .list .choose .mk {
+        background: #1d1d1f;
+      }
+      .list .mk + small {
+        margin-left: 0;
+      }
+      section:has(> .cap .mk) .frame {
+        outline: 8px solid #10b981;
+        outline-offset: 6px;
+      }
+      .shot {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      /* One group per device on show, side by side. The one being viewed is lit. */
+      .devs {
+        display: flex;
+        align-items: flex-start;
+        gap: 120px;
+      }
+      .dv {
+        width: max-content;
+        padding: 40px 60px 60px;
+        border-radius: 40px;
+        background: rgba(255, 255, 255, 0.6);
+      }
+      .dv[hidden] {
+        display: none;
+      }
+      .dv.now {
+        background: #e4e7ff;
+        box-shadow: 0 0 0 calc(3px / var(--z, 1)) #4f46e5;
+      }
+      .dtag {
+        position: absolute;
+        z-index: 6;
+        top: 0;
+        left: 0;
+        padding: 5px 12px;
+        border-radius: 10px;
+        background: #fff;
+        color: #55555c;
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.5;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      .dtag.now {
+        background: #4f46e5;
+        color: #fff;
+        box-shadow: none;
+      }
+      .dtag.side {
+        padding: 12px 2px;
+        writing-mode: vertical-rl;
+        font-size: 13px;
+      }
+      .dtag[hidden] {
+        display: none;
+      }
+      .stage {
+        display: flex;
+        gap: 70px;
+      }
+      .stage:has(.optr) {
+        flex-direction: column;
+        gap: 50px;
+      }
+      .optr {
+        display: flex;
+        gap: 70px;
+      }
+      .cap {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        width: 0;
+        min-width: 100%;
+        height: 130px;
+        padding: 0 8px 14px;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+      .cap b {
+        flex: none;
+        padding: 0 0.5em;
+        border-radius: 0.5em;
+        background: #1d1d1f;
+        color: #fff;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .cap span {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .cap button {
+        flex: none;
+        padding: 0 6px;
+        line-height: inherit;
+        font-size: inherit;
+        font-weight: 600;
+        color: var(--deep);
+        white-space: nowrap;
+      }
+      .far .cap button {
+        display: none;
+      }
+      /* Zoomed out, a phone's label is too narrow for both: the device goes above, so the number stays readable */
+      .far [data-d="390"] .cap {
+        flex-wrap: wrap;
+        align-content: flex-end;
+        gap: 0 12px;
+      }
+      .far [data-d="390"] .cap b,
+      .far [data-d="390"] .cap .mk {
+        font-size: 0.7em;
+      }
+      .far [data-d="390"] .cap span {
+        flex: 0 0 100%;
+      }
+      .frame {
+        position: relative;
+        border-radius: 24px;
+        overflow: hidden;
+        background: var(--bg);
+        container-type: inline-size;
+        contain: strict;
+        cursor: default;
+        box-shadow:
+          0 0 0 1px rgba(0, 0, 0, 0.1),
+          0 20px 48px -16px rgba(20, 20, 40, 0.3);
+      }
+      .far .frame {
+        cursor: zoom-in;
+      }
+      .chosen .frame {
+        outline: 4px solid var(--indigo);
+        outline-offset: 4px;
+      }
+      .zm {
+        position: fixed;
+        right: 16px;
+        bottom: calc(16px + env(safe-area-inset-bottom));
+        z-index: 15;
+        display: flex;
+        padding: 4px;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow:
+          0 0 0 1px rgba(0, 0, 0, 0.08),
+          0 8px 24px -8px rgba(0, 0, 0, 0.3);
+      }
+      .zm button {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0 10px;
+        border-radius: 10px;
+        text-align: center;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .zm button:hover {
+        background: var(--bg);
+      }
+      #pct {
+        min-width: 60px;
+      }
+      @media (max-width: 1100px) {
+        .top p {
+          display: none;
+        }
+        .seg {
+          margin-left: auto;
+        }
+      }
+      @media (max-width: 899px) {
+        .open .cnv {
+          left: 0;
+        }
+        .list {
+          box-shadow: 0 0 40px rgba(0, 0, 0, 0.25);
+        }
+      }
+      @media (max-width: 700px) {
+        .top {
+          gap: 8px;
+          padding: 0 8px;
+        }
+        .top h1 {
+          display: none;
+        }
+      }
+
+      /* ---- SCREENS: your CSS. Screens size with @container, never @media: the frame is the device. ---- */
+      .app{position:relative;display:flex;flex-direction:column;height:100%}
+      .say p{text-wrap:pretty}
+      .br{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;background:#dfe1e6;flex:none}
+      .br span{flex:1;height:34px;display:flex;align-items:center;padding:0 16px;border-radius:17px;background:#fff;color:#55555c;font-size:14px}
+      .br b{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#9333ea;color:#fff}
+      .br svg,.hd svg{width:20px;height:20px}
+      .body{position:relative;flex:1;display:flex;min-height:0}
+      .sgs{flex:1;overflow:hidden;background:#fff;color:#223;font-size:13px}
+      .sgs h3{padding:10px 20px;background:#0f7f86;color:#fff;font-size:15px;font-weight:600}
+      .sgs p{padding:8px 20px;color:#444}
+      .sgs table{width:calc(100% - 40px);margin:0 20px;border-collapse:collapse;table-layout:fixed}
+      .sgs th{background:#d6efef;font-weight:600;text-align:left;padding:4px 8px;height:34px}
+      .sgs td{height:25px;padding:0 8px;border-bottom:1px solid #e3e6ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .sgs .in{vertical-align:middle;display:inline-grid;place-items:center;width:52px;height:20px;border:1px solid #9aa3ad;background:#fff;font-variant-numeric:tabular-nums}
+      .sgs .off{background:#eceef0;border-color:#cfd4d9}
+      .sgs .new{background:var(--soft);border:2px solid var(--indigo);color:var(--deep);font-weight:700}
+      .sgs .ok{background:#ecfdf5;border:2px solid #059669;color:var(--green);font-weight:700}
+      .sgs .no{background:#fff1f2;border:2px solid #e11d48;color:var(--rose);font-weight:700}
+      .sgs s{text-decoration:none;margin-left:6px;color:#55555c}
+      .sgs tr.hot td{background:#fff1f2}
+      .sgs td em{margin-left:8px;font-style:normal;font-weight:700;color:var(--rose)}
+      .ui{display:flex;flex-direction:column;background:#f5f5f7 radial-gradient(120% 220px at 0 0,#c7d2fe99,transparent) no-repeat;background-image:radial-gradient(90% 200px at 0 0,#c7d2feb0,transparent),radial-gradient(90% 200px at 100% 0,#f5d0feb0,transparent)}
+      .side{width:408px;flex:none;box-shadow:-1px 0 0 rgba(0,0,0,.14)}
+      .popw{position:absolute;right:20px;top:6px;width:400px;height:592px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.1),0 24px 60px -12px rgba(20,20,40,.45)}
+      .hd{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
+      .hd>b{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#9333ea;color:#fff}
+      .hd div{flex:1}.hd strong{display:block;font-size:16px;font-weight:800;line-height:1.35}.hd small{font-size:13px;color:#475569}
+      .say{padding:4px 16px 12px}
+      .say h2{font-size:20px;font-weight:800;line-height:1.4}
+      .say p{font-size:14px;color:#334155}
+      .say .warn{color:var(--amber);font-weight:600}
+      .say .err{color:var(--rose);font-weight:600}
+      .cardt{flex:1;margin:0 16px;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:16px}
+      .cardt table{width:100%;border-collapse:collapse;font-size:14px}
+      .cardt th{position:sticky;top:0;z-index:1;background:#fafafb;padding:8px 6px;font-size:13px;font-weight:600;color:#55555c;text-align:right;box-shadow:0 1px 0 var(--line)}
+      .cardt th small{display:block;font-size:12px;font-weight:500}
+      .cardt td{padding:0 6px;height:40px;border-top:1px solid rgba(0,0,0,.05);text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+      .cardt th:first-child,.cardt td:first-child{padding-left:14px;text-align:left}
+      .cardt th:nth-child(2),.cardt td:nth-child(2){text-align:left}
+      .cardt th:last-child,.cardt td:last-child{padding-right:14px}
+      .cardt td:nth-child(2){font-weight:500;line-height:1.3}
+      .cardt td small{display:block;font-size:12px;color:#63636a;font-weight:500}
+      .cardt s{margin-right:6px;font-weight:500;color:#63636a}
+      .cardt .hot td{background:#fff1f2}.cardt .hot .x{color:var(--rose)}
+      .cardt .na{color:#63636a;font-weight:500}
+      .cardt .tick{display:inline-block;vertical-align:-3px;margin-left:4px;width:16px;height:16px;color:#059669;stroke-width:2.6}
+      .ft{padding:12px 16px 16px;display:grid;gap:10px}
+      .main{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;background:var(--indigo);color:#fff;font-size:16px;font-weight:700;box-shadow:0 4px 10px -2px rgba(79,70,229,.3)}
+      .main:hover{background:var(--deep)}
+      .main:disabled{background:#d9dae0;color:#5b5b63;box-shadow:none;cursor:not-allowed}
+      .out{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;background:#fff;border:1px solid rgba(0,0,0,.14);font-weight:700}
+      .out:hover{background:#f5f5f7}
+      .ck{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;font-size:14px}
+      .ck i{width:22px;height:22px;flex:none;border-radius:6px;border:2px solid #8b8b95;background:#fff;display:grid;place-items:center;color:#fff}
+      .ck[aria-checked=true] i{background:var(--indigo);border-color:var(--indigo)}.ck svg{width:14px;height:14px;stroke-width:3.4}
+      .spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
+      .link{font-size:14px;font-weight:600;color:var(--deep);text-align:center;min-height:32px}
+      .bar{position:absolute;left:20px;right:20px;bottom:16px;display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.1),0 16px 44px -10px rgba(20,20,40,.45)}
+      .bar .hd{padding:0;flex:none;width:176px}.bar .say{flex:1;padding:0}.bar .say h2{font-size:18px}
+      .bar .ck{flex:none}
+      .ib{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;color:#475569}
+      .ib:hover{background:rgba(0,0,0,.06)}.hd .ib{margin:-4px -6px -4px 0}
+      .eg{margin:0 16px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:16px;font-size:14px}
+      .eg p{margin-bottom:10px;color:#334155}
+      .eg table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+      .eg td{border:1px solid #d5d7dd;padding:6px 10px}.eg .on{background:var(--soft);font-weight:700}
+      .eg tr:first-child .on:not(.on ~ .on){box-shadow:none}
+      .eg li{padding:8px 0}.eg li+li{border-top:1px solid var(--line)}
+      .gap{flex:1}
+      .nil{margin:60px auto;text-align:center;color:#55555c;font-size:14px}
+      .q td:nth-child(n+3),.q th:nth-child(n+3){padding:0 1px!important;text-align:center!important;width:21px}
+      .sgs .in.t{width:32px}.sgs td:has(.t){padding:0 6px;text-overflow:clip}
+      .bar .out{flex:none;border-color:transparent;padding:0 10px}
+      .bar .sub{flex:none}
+      .set{flex:1;overflow:auto;background:#f5f5f7;background-image:radial-gradient(60% 300px at 0 0,#c7d2feb0,transparent),radial-gradient(60% 300px at 100% 0,#f5d0feb0,transparent)}
+      .set>div{width:920px;margin:0 auto;padding:36px 0 40px}
+      .set h1{font-size:24px;font-weight:800;line-height:1.4;margin:26px 0 4px}
+      .set .lead{color:#475569;font-size:15px;margin-bottom:18px}
+      .lays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+      .lay{display:flex;flex-direction:column;padding:14px;border-radius:16px;background:#fff;border:2px solid rgba(0,0,0,.1)}
+      .lay:hover{border-color:var(--field)}
+      .lay[aria-checked=true]{border-color:var(--indigo);background:var(--soft)}
+      .lay svg.pic{width:100%;height:auto;border-radius:10px;stroke:none;background:#fff;border:1px solid rgba(0,0,0,.08)}
+      .lay b{display:flex;align-items:center;gap:8px;margin:14px 0 4px;font-size:16px;font-weight:800;line-height:1.4}
+      .lay b i{width:20px;height:20px;border-radius:50%;border:2px solid #8b8b95;background:#fff;flex:none}
+      .lay[aria-checked=true] b i{border:6px solid var(--indigo)}
+      .lay b small{margin-left:auto;font-size:13px;font-weight:600;color:var(--deep)}
+      .lay span{font-size:14px;color:#334155;line-height:1.55}
+      .rowx{display:flex;align-items:center;gap:16px;margin-top:20px;min-height:48px}
+      .rowx p{flex:1;font-size:15px;color:#334155}.rowx p.good{color:var(--green);font-weight:600}
+      .about{margin-top:32px;background:#fff;border:1px solid var(--line);border-radius:16px;font-size:15px}
+      .about li{display:flex;align-items:center;min-height:52px;padding:0 18px;font-weight:600}.about li+li{border-top:1px solid var(--line)}
+      .about span{margin-left:auto;font-weight:500;color:#55555c}
+      /* Ways to colour SGS's own boxes before saving: g fill, s same, o old, r wrong */
+      .lk{--g:#bbf7d0;--gl:#34a873;--s:#e2e4e9;--sl:#9298a4;--o:#fed7aa;--ol:#ea8a3a;--r:#fecdd3;--rl:#e11d48}
+      .lk .g{--f:var(--g);--l:var(--gl)}.lk .s{--f:var(--s);--l:var(--sl)}.lk .o{--f:var(--o);--l:var(--ol)}.lk .r{--f:var(--r);--l:var(--rl)}
+      .sgs.lk .in{color:#1d1d1f}.sgs.lk .in.r{color:#9f1239;font-weight:700}
+      .sgs.lk td i{font-style:normal;margin-left:6px;color:#55555c}
+.lk .in:is(.g,.s,.o,.r),.lk .sw,.lk .pill{border:1px solid var(--l);border-radius:4px;background:color-mix(in srgb,var(--f) 55%,#fff)}
+      .lg{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 16px 12px;font-size:14px}
+      .lg li{display:flex;align-items:center;gap:6px;white-space:nowrap}.sw{display:block;width:16px;height:16px;flex:none}
+      .bar .lg{flex:none;display:grid;padding:0}.bar:has(.lg) .out{display:none}
+      .sgs.lk .in.t{height:19px}
+      /* The new arrangement: what is open, what to do, the list, the decision */
+      .n .side{width:360px}.n .popw{width:376px;height:592px}
+      .nh{display:flex;align-items:center;gap:8px;height:48px;padding:0 8px 0 16px;flex:none}
+      .nh>b{width:28px;height:28px;flex:none;border-radius:8px;display:grid;place-items:center;background:#9333ea;color:#fff}.nh>b svg{width:16px;height:16px}
+      .nh strong{font-size:15px;font-weight:700;white-space:nowrap}.nh small{flex:1;font-size:14px;color:#475569;white-space:nowrap}
+      .nh .set2{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 8px;border-radius:12px;color:#475569;font-size:14px}.nh .set2:hover{background:rgba(0,0,0,.06)}.nh .set2 svg{width:18px;height:18px}
+      .nt{padding:8px 16px 16px;flex:none}
+      .nt h2{font-size:20px;font-weight:800;line-height:1.35}
+      .nt h2.err{color:var(--rose)}.nt h2.good{color:var(--green)}
+      .nt .at{font-size:14px;color:#475569}
+      .nt .do{margin-top:8px;font-size:15px;line-height:1.5;color:#334155}.nt .do b{display:block;font-weight:700;color:var(--rose)}
+      .nt .do button{color:var(--deep);font-weight:700;text-decoration:underline;text-underline-offset:4px;min-height:24px}
+      .nl{display:flex;flex-direction:column;min-height:0;flex:0 1 auto;margin:0 16px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+      .nk{display:grid;grid-auto-flow:column;grid-auto-columns:auto;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.3}
+      .nk li{display:grid;grid-template-columns:16px auto;align-items:center;column-gap:6px;white-space:nowrap}.nk li b{font-weight:700;font-variant-numeric:tabular-nums}.nk li span{grid-column:1/-1;color:#475569}
+      .nx{overflow-y:auto;min-height:0}
+      .nx table{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed}
+      .nx th{position:sticky;top:0;z-index:1;height:32px;padding:0 4px;background:#fafafb;font-size:14px;font-weight:600;color:#55555c;text-align:right;white-space:nowrap;box-shadow:0 1px 0 var(--line)}
+      .nx td{height:36px;padding:0 4px;border-top:1px solid rgba(0,0,0,.05);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+      .nx :is(th,td):first-child{width:36px;padding-left:12px;text-align:left;color:#55555c}
+      .nx :is(th,td):nth-child(2){text-align:left;overflow:hidden;text-overflow:ellipsis}
+      .nx :is(th,td):last-child{padding-right:12px}
+      .nx th:nth-child(n+3){width:72px}.nx th:last-child{width:88px}
+      .nx td:nth-child(n+3){font-weight:700}
+      .nx .pill{display:inline-block;padding:1px 6px;margin-right:-7px}.nx .pill.r{color:#9f1239}.nx s{margin-right:4px;font-weight:400;color:#55555c}
+      .nx .na{font-weight:400!important;color:#55555c}
+      .nx .q10 th:nth-child(n+3){width:18px;padding:0}.nx .q10 td:nth-child(n+3){padding:0;text-align:center}.nx .q10 th:nth-child(n+3){text-align:center}.nx .q10 :is(th,td):last-child{padding-right:6px}.nx .q10 th:last-child{width:24px}.nx .q10 :is(th,td):first-child{width:28px;padding-left:8px}
+      .nx .q10 .pill{margin:0;padding:0 2px}
+      .nm{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0 12px;border-top:1px solid var(--line);font-size:14px;color:#334155;text-align:left}.nm b{color:var(--deep);font-weight:700}.nm:hover{background:#f5f5f7}
+      .nf{margin-top:auto;padding:16px;display:grid;gap:12px;flex:none}
+      .nq p{margin-bottom:8px;font-size:15px;font-weight:700}
+      .nq div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      .nq button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid #8b8b95;border-radius:12px;background:#fff;font-size:15px;font-weight:600;white-space:nowrap}
+      .nq i{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid #8b8b95;background:#fff}
+      .nq [aria-checked=true]{border-color:var(--indigo);background:var(--soft)}.nq [aria-checked=true] i{border:6px solid var(--indigo)}
+      .nb{position:absolute;left:20px;right:20px;bottom:16px;padding:12px 16px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.1),0 16px 44px -10px rgba(20,20,40,.45);display:flex;align-items:center;gap:24px}
+      .nb .nt{flex:1;padding:0}.nb .nt h2{font-size:18px}.nb .nt .do{margin:0;font-size:14px}.nb .nt .do b{display:inline;margin-right:8px}
+      .nb .nk{grid-auto-flow:row;grid-template-columns:auto auto;justify-content:start;gap:4px 16px;padding:0;border:0;flex:none}.nb .nk li{display:flex;gap:6px}.nb .nk li span{order:-1;color:inherit}.nb .nk li .sw{order:-2}
+      .nb .nq{flex:none}.nb .nq p{margin-bottom:4px;font-size:14px}.nb .nq button{min-height:40px}.nb .acts{display:flex;align-items:center;gap:8px;flex:none}
+      .nb .logo2{width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center;background:#9333ea;color:#fff;margin-right:-8px}.nb .logo2 svg{width:20px;height:20px}
+      /* C: the list is Math Now's score table, so a score can be put right here */
+      .nx .ed td:nth-child(n+3){padding:0;border-left:1px solid #e5e5e5}
+      .nx .ed.two th:nth-child(n+3){width:82px;height:48px;line-height:1.25}.nx .ed th small{display:block;font-weight:400}
+      .nx .ed input{display:block;width:100%;height:35px;padding:0 12px 0 4px;border:0;background:transparent;font:inherit;text-align:right;font-variant-numeric:tabular-nums;user-select:text}
+      .nx .ed.q10 input{padding:0;text-align:center}.nx .ed.q10 td:nth-child(n+3){border-left-color:#f0f0f0}
+      .nx .ed input:hover{background:#f5f5f7}
+      .nx .ed input:focus{position:relative;z-index:1;background:#fff;outline:2px solid var(--indigo);outline-offset:-2px}
+      .nx .ed td:is(.r,.o){background:color-mix(in srgb,var(--f) 55%,#fff)}.nx .ed td.r{box-shadow:inset 0 0 0 1px var(--l)}.nx .ed td.r input{color:#9f1239}
+      .nx .ed td.o{position:relative}.nx .ed td.o s{position:absolute;left:8px;top:7px;margin:0;font-size:14px;pointer-events:none}
+      .nx .ed tr.why2 td{height:auto;padding:6px 12px;border-left:0;background:#fff1f2;color:#9f1239;font-size:14px;font-weight:700;text-align:left;white-space:normal}
+      .nt .do button+button{margin-left:12px}
+      /* A shorter top, and a bar with room around its groups */
+      .nt.short{padding-bottom:12px}
+      .wide,.slim{display:flex;flex-direction:column;height:100%}.slim{width:1210px;box-shadow:0 0 0 1px var(--line)}.wide>.body,.slim>.body{flex:1;min-height:0}
+      .nb{max-width:1200px;margin:0 auto}
+      .nb .what,.nb .doing,.nb .acts{display:flex;align-items:center}.nb .what{gap:16px;flex:1;min-width:0}.nb .what>div{min-width:0}.nb .logo2{margin:0}
+      .nb .nt{flex:none}.nb .nt h2{line-height:1.4}
+      .nb .nk{display:flex;gap:16px;margin-top:4px}.nb .nq button{min-height:44px;padding:0 16px}.nb .acts{gap:12px}.nb .acts .out{border:1px solid rgba(0,0,0,.14);padding:0 16px;min-height:48px}
+      .nbA{padding:16px 20px;gap:32px}.nbA .doing{gap:32px;flex:none}.nbA .nq p{margin-bottom:8px}.nbA .nq div{gap:8px}
+      .nbB{display:block;padding:0}.nbB .what{padding:12px 20px}.nbB .what>div{display:flex;align-items:center;gap:32px;flex:1}.nbB .nk{margin:0}
+      .nbB .doing{justify-content:space-between;gap:32px;padding:16px 20px;border-top:1px solid var(--line)}.nbB .nq{display:flex;align-items:center;gap:16px}.nbB .nq p{margin:0;font-size:15px}.nbB .acts{margin-left:auto}
+      .nbB .nt{display:flex;align-items:baseline;gap:16px}
+      /* ---- end SCREENS CSS ---- */
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <button type="button" id="mb" class="mb" aria-expanded="true" aria-controls="list" aria-label="รายการหน้าจอ">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+      </button>
+      <h1>SGS QuickSync แบบใหม่</h1>
+      <p>ลากเพื่อเลื่อน บีบนิ้วหรือ Ctrl + ล้อเมาส์เพื่อซูม แตะจอเพื่อเข้าไปใช้งาน</p>
+      <div class="seg" role="group" data-multi aria-label="แสดงหรือซ่อนขนาดจอ เลือกได้หลายขนาด">
+        <button type="button" hidden data-w="390" aria-label="มือถือ" title="มือถือ">
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="7.5" y="4" width="9" height="16" rx="2" />
+            <path d="M11 17.2h2" />
+          </svg></button
+        ><button type="button" hidden data-w="834" aria-label="iPad แนวตั้ง" title="iPad แนวตั้ง">
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="5" y="2.5" width="14" height="19" rx="2" />
+            <path d="M10.5 18.7h3" />
+          </svg></button
+        ><button type="button" hidden data-w="1194" aria-label="iPad แนวนอน" title="iPad แนวนอน">
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="2.5" y="5" width="19" height="14" rx="2" />
+            <path d="M10.5 16.2h3" />
+          </svg></button
+        ><button type="button" data-w="1440" aria-label="คอม" title="คอม">
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="1.5" y="3" width="21" height="14" rx="2" />
+            <path d="M12 17v4M7.5 21h9" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <nav id="list" class="list" aria-label="หน้าจอทั้งหมด"></nav>
+    <main id="view" class="cnv"><div id="board"></div></main>
+    <div class="zm" role="group" aria-label="ซูม">
+      <button type="button" data-z="out" aria-label="ซูมออก">−</button
+      ><button type="button" data-z="1" id="pct" aria-label="ซูมเป็น 100%">100%</button
+      ><button type="button" data-z="in" aria-label="ซูมเข้า">+</button><button type="button" data-z="fit">เห็นทั้งหมด</button>
+    </div>
+    <script>
+      {
+        /* ---- SCREENS: your content ---- */
+        const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+        const base = () => ({ scr: "a", st: "ready", ok: false, lay: "a", saved: false });
+        const zap = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>';
+        const tick = '<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
+        const spin = '<svg class="spin" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6-8.5"/></svg>';
+        const NAMES = "กานต์ ขวัญ คีตา จอม ฉัตร ชาลี ซัน ณิชา ดาว ต้นน้ำ ทิวา ธาร นที บัว ปลาย ผิง ฝน พีท ฟ้า ภูมิ มะลิ ยิ้ม รุ้ง ลม วิน".split(" ");
+        /* Made-up class. เลขที่ 5 has no score, เลขที่ 3 already has one in SGS, เลขที่ 8 is over the full score when st is "bad". */
+        const rows = (s) => NAMES.map((n, i) => ({ no: i + 1, id: 90001 + i, n: n + " ตัวอย่าง", old: i == 2 ? 12 : "", a: i == 4 ? "" : i == 7 && s.st == "bad" ? 27 : 14 + ((i * 7) % 12), b: i == 4 ? "" : 9 + ((i * 5) % 12), bad: i == 7 && (s.st == "bad" || s.st == "part") }));
+        const gear = '<button type="button" class="ib" data-a="set" aria-label="ตั้งค่า" title="ตั้งค่า"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>';
+        const brand = `<b>${zap}</b><div><strong>SGS QuickSync</strong><small>โดย Math Now</small></div>`;
+        const hd = `<div class="hd">${brand}${gear}</div>`;
+        const SAY = {
+          ready: ["พร้อมกรอก 48 ช่อง ให้ 24 คน", "<p>จับคู่ด้วยเลขประจำตัวแล้ว เลขที่ 5 ไม่มีคะแนน จะไม่เปลี่ยน</p><p class='warn'>แทนคะแนนเดิม 1 ช่อง ที่เลขที่ 3</p>"],
+          noid: ["พร้อมกรอก 48 ช่อง ให้ 24 คน", "<p class='warn'>ไฟล์นี้ไม่มีเลขประจำตัว จะใส่ตามลำดับแถว ตรวจคนแรกและคนสุดท้ายกับไฟล์ก่อน</p><p>แทนคะแนนเดิม 1 ช่อง ที่เลขที่ 3</p>"],
+          bad: ["ยังไม่ได้กรอก มี 1 ช่องต้องแก้", "<p class='err'>เลขที่ 8 ช่อง 1 ได้ 27 แต่คะแนนเต็ม 25 แก้ในไฟล์ แล้วคัดลอกใหม่</p>"],
+          empty: ["คัดลอกคะแนนจากไฟล์ก่อน", "<p>เปิด Excel หรือ Google Sheets เลือกคะแนนทั้งห้อง แล้วคัดลอก</p>"],
+          other: ["เปิดหน้าบันทึกคะแนนใน SGS ก่อน", "<p>ใช้ได้กับ 3 หน้า: ผลการเรียน คุณลักษณะอันพึงประสงค์ และการอ่าน คิดวิเคราะห์ และเขียน</p>"],
+          noclass: ["เลือกวิชาและกลุ่มใน SGS ก่อน", "<p>เมื่อรายชื่อนักเรียนขึ้นแล้ว กดอ่านคะแนนอีกครั้ง</p>"],
+          few: ["SGS แสดงแค่ 10 จาก 25 คน", "<p>คัดลอกมา 25 คน ต้องแสดงให้ครบก่อนจึงจะกรอกได้</p>"],
+          notick: ["เลือกช่องใน SGS อีก 1 ช่อง", "<p>คัดลอกมา 2 ช่อง แต่ติ๊กหัวช่องใน SGS ไว้ช่องเดียว คือช่อง 1</p>"],
+          extra: ["มี 1 คนในไฟล์ที่ไม่อยู่ในกลุ่มนี้", "<p class='warn'>เลขประจำตัว 90099 ไม่มีในหน้า SGS จะข้ามคนนี้</p><p>อีก 24 คนจับคู่ได้ครบ</p>"],
+          part: ["SGS ไม่ได้บันทึก 2 จาก 48 ช่อง", "<p class='err'>เลขที่ 8 ยังไม่มีคะแนนใน SGS ทั้ง 2 ช่อง</p><p>อีก 46 ช่องบันทึกแล้ว</p>"],
+          trait: ["พร้อมกรอก 240 ช่อง ให้ 24 คน", "<p>จับคู่ด้วยเลขประจำตัวแล้ว เลขที่ 5 ไม่มีคะแนน จะไม่เปลี่ยน</p>"],
+          traitok: ["กรอกแล้ว 240 ช่อง ยังไม่ได้บันทึก", "<p class='warn'>กดปุ่มบันทึกของ SGS ก่อนออกจากหน้านี้</p>"],
+          saving: ["กำลังบันทึก 48 ช่อง", "<p>หน้า SGS จะโหลดใหม่หนึ่งครั้ง แล้วเราจะตรวจทุกช่องให้</p>"],
+          done: ["บันทึกครบ 48 ช่อง", "<p>อ่านกลับจาก SGS แล้ว ตรงกับไฟล์ทุกช่อง</p>"],
+        };
+        const say = (s) => `<div class="say" role="status"><h2>${SAY[s.st][0]}</h2>${SAY[s.st][1]}</div>`;
+        const check = (s) => s.st == "noid" ? `<button type="button" class="ck" role="checkbox" aria-checked="${s.ok}" data-a="ok"><i>${s.ok ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>' : ""}</i>ลำดับในไฟล์ตรงกับ SGS</button>` : "";
+        const again = (t) => `<button type="button" class="main" data-a="to" data-v="ready">${t}</button>`;
+        const go = (s) =>
+          ({ empty: again("อ่านคะแนนที่คัดลอก"), noclass: again("อ่านคะแนนที่คัดลอก"), notick: again("ติ๊กแล้ว ตรวจอีกครั้ง"), few: again("แสดงครบ 25 คน"), part: '<button type="button" class="main" data-a="save">บันทึก 2 ช่องที่เหลือ</button>', extra: '<button type="button" class="main" data-a="save">กรอก 24 คนที่ตรงกัน</button>', trait: '<button type="button" class="main" data-a="to" data-v="traitok">กรอกคะแนน</button>', traitok: '<button type="button" class="main" data-a="to" data-v="trait">วางคะแนนชุดต่อไป</button>', other: " " }[s.st] ?? (s.st == "bad" ? '<button type="button" class="main" data-a="to" data-v="ready">อ่านคะแนนที่คัดลอกใหม่</button>'
+          : s.st == "saving" ? `<button type="button" class="main" disabled>${spin}กำลังบันทึก</button>`
+          : s.st == "done" ? '<button type="button" class="main" data-a="to" data-v="ready">วางคะแนนชุดต่อไป</button>'
+          : `<button type="button" class="main" data-a="save" ${s.st == "noid" && !s.ok ? "disabled" : ""}>กรอกและบันทึก</button>`));
+        const ft = (s) => s.st == "other" ? "" : `<div class="ft">${check(s)}${go(s)}</div>`;
+        /* The student list in the panel and in the popup */
+        const isQ = (s) => s.st == "trait" || s.st == "traitok";
+        const tr = (i, k) => (i == 4 ? "" : 3 - ((i * 3 + k * 5) % 7 == 0 ? 1 : 0));
+        const T10 = [...Array(10).keys()];
+        const EG = {
+          empty: '<div class="eg"><p>ลากเลือกตั้งแต่เลขประจำตัวถึงคะแนนช่องสุดท้าย มีชื่ออยู่ตรงกลางได้</p><table><tr><td class="on">90001</td><td class="on">กานต์ ตัวอย่าง</td><td class="on">14</td><td class="on">9</td></tr><tr><td class="on">90002</td><td class="on">ขวัญ ตัวอย่าง</td><td class="on">21</td><td class="on">14</td></tr><tr><td class="on">90003</td><td class="on">คีตา ตัวอย่าง</td><td class="on">16</td><td class="on">19</td></tr></table><p style="margin:12px 0 0">ไฟล์ไม่มีเลขประจำตัวก็ใช้ได้ จะใส่ตามลำดับแถว</p></div><div class="gap"></div>',
+          other: '<div class="gap"></div>',
+          noclass: '<div class="gap"></div>',
+        };
+        const roster = (s) => EG[s.st] ?? (isQ(s) ? `<div class="cardt q" data-keep="r"><table><thead><tr><th>เลขที่</th><th>นักเรียน</th>${T10.map((k) => `<th>${k + 1}</th>`).join("")}</tr></thead><tbody>${rows(s).map((r, i) => `<tr><td>${r.no}</td><td>${r.n.split(" ")[0]}<small>${r.id}</small></td>${i == 4 ? '<td colspan="10" class="na">ไม่มีคะแนน</td>' : T10.map((k) => `<td>${tr(i, k)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : `<div class="cardt" data-keep="r"><table><thead><tr><th>เลขที่</th><th>นักเรียน</th><th>ช่อง 1<small>เต็ม 25</small></th><th>กลางภาค<small>เต็ม 20</small></th></tr></thead><tbody>${[...rows(s)].sort((x, y) => y.bad - x.bad).map((r) => {
+          const k = s.st == "done" || (s.st == "part" && !r.bad) ? tick : "";
+          return `<tr class="${r.bad ? "hot" : ""}"><td>${r.no}</td><td>${r.n}<small>${s.st == "noid" ? "แถวที่ " + r.no + " ในไฟล์" : r.id}</small></td>${r.a === "" ? '<td colspan="2" class="na">ไม่มีคะแนน</td>' : `<td class="${r.bad ? "x" : ""}">${r.old && s.st != "done" && s.st != "part" ? `<s>${r.old}</s>` : ""}${r.a}${k}</td><td>${r.b}${k}</td>`}</tr>`;
+        }).join("")}</tbody></table></div>`);
+        /* A plain stand-in for the SGS page. "on" draws the new scores in its own boxes. */
+        const sgs = (s, on) => {
+          if (s.st == "other") return '<div class="sgs"><h3>หน้า SGS จำลอง ข้อมูลสมมติ</h3><p class="nil">หน้าหลัก ยังไม่ใช่หน้าบันทึกคะแนน</p></div>';
+          const top = (t) => `<div class="sgs"><h3>หน้า SGS จำลอง ข้อมูลสมมติ</h3><p>${t}</p>`;
+          if (s.st == "noclass") return `${top("บันทึกผลการเรียน ตลอดภาคเรียน · วิชา: โปรดเลือก · กลุ่ม: โปรดเลือก")}<p class="nil">ไม่มีรายการ</p></div>`;
+          if (isQ(s)) return `${top("บันทึก คุณลักษณะอันพึงประสงค์ · ค31101 คณิตศาสตร์ตัวอย่าง · กลุ่ม 1 · 25 รายการ")}<table><colgroup><col style="width:52px"><col style="width:100px"><col>${'<col style="width:48px">'.repeat(10)}</colgroup><thead><tr><th>เลขที่</th><th>เลขประจำตัว</th><th>ชื่อ-นามสกุล</th>${T10.map((k) => `<th>${k + 1}</th>`).join("")}</tr></thead><tbody>${rows(s).map((r, i) => `<tr><td>${r.no}</td><td>${r.id}</td><td>${r.n}</td>${T10.map((k) => `<td><span class="in t ${on && i != 4 ? "new" : ""}">${on || s.st == "traitok" ? tr(i, k) : ""}</span></td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+          const quiet = s.st == "empty" || s.st == "few" || s.st == "notick";
+          if (quiet) on = false;
+          const full = s.st == "done" || s.st == "saving" || s.st == "part";
+          const cell = (r, v, old, bad) => {
+            const shown = bad && s.st == "part" ? "" : full || on ? v : old;
+            const c = v === "" ? "" : (s.st == "done" || (s.st == "part" && !bad)) ? (on ? "ok" : "") : on ? (bad ? "no" : "new") : "";
+            return `<span class="in ${c}">${shown}</span>${on && old && !full ? `<s>เดิม ${old}</s>` : ""}`;
+          };
+          return `<div class="sgs"><h3>หน้า SGS จำลอง ข้อมูลสมมติ</h3><p>บันทึกผลการเรียน ตลอดภาคเรียน · ค31101 คณิตศาสตร์ตัวอย่าง · กลุ่ม 1 · 25 รายการ${s.st == "few" ? " · แสดง 10 ต่อหน้า" : ""}</p><table><colgroup><col style="width:62px"><col style="width:110px"><col><col style="width:150px"><col style="width:120px"><col style="width:110px"></colgroup><thead><tr><th>เลขที่</th><th>เลขประจำตัว</th><th>ชื่อ-นามสกุล</th><th>1 (25)</th><th>กลางภาค (20)</th><th>ปลายภาค (20)</th></tr></thead><tbody>${rows(s).slice(0, s.st == "few" ? 10 : 25).map((r) => `<tr class="${on && r.bad ? "hot" : ""}"><td>${r.no}</td><td>${r.id}</td><td>${r.n}${on && r.bad ? `<em>${s.st == "part" ? "SGS ไม่ได้บันทึก" : "เกินคะแนนเต็ม 25"}</em>` : ""}</td><td>${cell(r, r.a, r.old, r.bad)}</td><td>${cell(r, r.b, "", r.bad && s.st == "part")}</td><td><span class="in off"></span></td></tr>`).join("")}</tbody></table></div>`;
+        };
+        /* The colours are only there while the teacher looks at the scores. */
+        const LOOK = { r: "ต้องแก้", o: "ไม่ตรงกับเดิม", g: "จะกรอก", s: "ตรงอยู่แล้ว" };
+        const lit = (s) => s.look && ["ready", "bad", "trait"].includes(s.st);
+        const had = (i, c, q) => (q ? { "0-0": 2, "0-1": 3, "0-2": 3, "5-4": 1 } : { "0-0": 14, "2-0": 12, "5-1": 3 })[`${i}-${c}`] ?? "";
+        const looks = (s) => rows(s).map((r, i) => (isQ(s) ? T10.map((k) => tr(i, k)) : [r.a, r.b]).map((file, c) => {
+          const old = had(i, c, isQ(s));
+          const v = s[`e${i}-${c}`] ?? file;
+          const max = isQ(s) ? 3 : c ? 20 : 25;
+          const bad = v !== "" && !(/^\d+(\.\d+)?$/.test(v) && +v <= max);
+          return { v, old, max, fixed: String(v) !== String(file), k: v === "" ? "" : bad ? "r" : old === "" ? "g" : old == v ? "s" : "o" };
+        }));
+        const legend = (s) => {
+          if (!lit(s)) return "";
+          const all = looks(s).flat();
+          return `<ul class="lg">${Object.keys(LOOK).map((k) => [k, all.filter((x) => x.k == k).length]).filter(([, n]) => n).map(([k, n]) => `<li class="${k}"><i class="sw"></i>${LOOK[k]} ${n}</li>`).join("")}</ul>`;
+        };
+        const lk = (s) => (lit(s) ? `lk` : "");
+        const sgsLook = (s, on) => {
+          const q = isQ(s);
+          const heads = q ? T10.map((k) => k + 1) : ["1 (25)", "กลางภาค (20)"];
+          const all = looks(s);
+          return `<div class="sgs lk"><h3>หน้า SGS จำลอง ข้อมูลสมมติ</h3><p>${q ? "บันทึก คุณลักษณะอันพึงประสงค์" : "บันทึกผลการเรียน ตลอดภาคเรียน"} · ค31101 คณิตศาสตร์ตัวอย่าง · กลุ่ม 1 · 25 รายการ</p><table><colgroup><col style="width:62px"><col style="width:110px"><col>${heads.map(() => `<col style="width:${q ? 48 : 150}px">`).join("")}${q ? "" : '<col style="width:110px">'}</colgroup><thead><tr><th>เลขที่</th><th>เลขประจำตัว</th><th>ชื่อ-นามสกุล</th>${heads.map((h) => `<th>${h}</th>`).join("")}${q ? "" : "<th>ปลายภาค (20)</th>"}</tr></thead><tbody>${rows(s).map((r, i) => `<tr><td>${r.no}</td><td>${r.id}</td><td>${r.n}</td>${all[i].map(({ v, old, k }) => `<td class="${k}"><span class="in ${q ? "t" : ""} ${k}">${on ? v : old}</span>${on && k == "o" && !q ? `<i>เดิม ${old}</i>` : ""}</td>`).join("")}${q ? "" : '<td><span class="in off"></span></td>'}</tr>`).join("")}</tbody></table></div>`;
+        };
+        const page = (s, on) => (lit(s) ? sgsLook(s, on) : sgs(s, on));
+        const br = `<div class="br"><span>หน้า SGS (จำลอง)</span><b title="SGS QuickSync">${zap}</b></div>`;
+        const V = {
+          a: (s) => `${br}<div class="body">${page(s)}<aside class="ui side ${lk(s)}">${hd}${say(s)}${legend(s)}${roster(s)}${ft(s)}</aside></div>`,
+          b: (s) => `${br}<div class="body">${page(s, true)}<div class="bar ${lk(s)}"><div class="hd">${brand}</div>${say(s)}${legend(s)}${check(s)}${["saving", "done", "traitok", "other"].includes(s.st) ? "" : `<button type="button" class="out" data-a="to" data-v="empty">ยกเลิก</button>`}${go(s)}${gear}</div></div>`,
+          c: (s) => `${br}<div class="body">${page(s)}<div class="ui popw ${lk(s)}">${hd}${say(s)}${legend(s)}${roster(s)}${ft(s)}</div></div>`,
+        };
+        /* The new arrangement. s.opt: A shows every student, B only the ones to look at. s.at: side, pop or bar. */
+        const SET2 = '<button type="button" class="set2" data-a="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>ตั้งค่า</button>';
+        const counts = (s) => { const c = { r: 0, o: 0, g: 0, s: 0 }; looks(s).flat().forEach((x) => x.k && c[x.k]++); return c; };
+        const nkey = (s) => { const c = counts(s); return lit(s) ? `<ul class="nk">${[["r", "ต้องแก้"], ["o", "ไม่ตรงเดิม"], ["g", "จะกรอก"], ["s", "ตรงแล้ว"]].filter(([k]) => c[k]).map(([k, t]) => `<li class="${k}"><i class="sw"></i><b>${c[k]}</b><span>${t}</span></li>`).join("")}</ul>` : ""; };
+        const fixes = (s) => looks(s).flat().filter((x) => x.fixed).length;
+        /* Putting the last mistake right in the table makes the plan ready. */
+        const now = (s) => (s.opt == "C" && lit(s) ? (counts(s).r ? "bad" : s.st == "trait" ? "trait" : "ready") : s.st);
+        const ntop = (s, bar) => {
+          const c = counts(s), mine = s.opt == "C", n = mine ? fixes(s) : 0;
+          const worst = looks(s).flatMap((r, i) => r.map((x, c) => ({ ...x, i, c }))).find((x) => x.k == "r");
+          const also = n ? `แก้ในนี้ ${n} ช่อง อย่าลืมแก้ในไฟล์ด้วย` : "เลขที่ 5 ไม่มีคะแนน จะไม่เปลี่ยน";
+          const at = `<p class="at">ค31101 คณิตศาสตร์ตัวอย่าง · กลุ่ม 1</p>`;
+          const fill = c.g + (s.how == "keep" ? 0 : c.o);
+          const [tone, t, d] = {
+            bad: mine ? ["err", `มี ${c.r} ช่องต้องแก้ก่อน`, `<b>เลขที่ ${(worst?.i ?? 0) + 1} ${isQ(s) ? "ข้อ " + (worst?.c + 1) : worst?.c ? "กลางภาค" : "ช่อง 1"} ใส่ได้ไม่เกิน ${worst?.max}</b>พิมพ์แก้ในตารางนี้ได้เลย`] : ["err", "มี 1 ช่องต้องแก้ก่อน", `<b>เลขที่ 8 ช่อง 1 ได้ 27 แต่เต็ม 25</b>แก้ในไฟล์ แล้วคัดลอกใหม่ <button type="button" data-a="nop">วิธีใช้</button>`],
+            ready: ["", `พร้อมกรอก ${fill} ช่อง ให้ ${looks(s).filter((r) => r.some((x) => x.k == "g" || (x.k == "o" && s.how != "keep"))).length} คน`, also],
+            trait: ["", `พร้อมกรอก ${fill} ช่อง ให้ ${looks(s).filter((r) => r.some((x) => x.k == "g" || (x.k == "o" && s.how != "keep"))).length} คน`, also],
+            saving: ["", "กำลังบันทึก", "หน้า SGS จะโหลดใหม่หนึ่งครั้ง แล้วเราจะตรวจทุกช่องให้"],
+            done: ["good", "บันทึกครบทุกช่อง", "อ่านกลับจาก SGS แล้ว ตรงกับไฟล์ เปิดกลุ่มต่อไป แล้วคัดลอกคะแนนได้เลย"],
+          }[now(s)];
+          const told = mine && !bar && lit(s);
+          return `<div class="nt${told ? " short" : ""}" role="status"><h2 class="${tone}">${t}</h2>${bar ? "" : at}${told || (bar && now(s) == "ready") ? "" : `<p class="do">${d}</p>`}</div>`;
+        };
+        const nlist = (s) => {
+          const q = isQ(s), all = looks(s), hot = (i) => all[i].some((x) => x.k == "r" || x.k == "o");
+          const rs = rows(s).map((r, i) => ({ r, i })).sort((a, b) => b.r.bad - a.r.bad);
+          if (s.opt == "C" && lit(s)) {
+            const list = s.all ? rs : rs.filter(({ r, i }) => hot(i) || r.bad || i == 4);
+            const box = (i, c) => ({ v, old, k, max }) => `<td class="${k == "r" || k == "o" ? k : ""}">${k == "o" && !q ? `<s>${old}</s>` : ""}<input data-in="e${i}-${c}" data-re="1" value="${esc(k == "o" && s.how == "keep" ? old : v)}" inputmode="decimal" autocomplete="off" aria-label="${q ? "ข้อ " + (c + 1) : c ? "กลางภาค" : "ช่อง 1"} เลขที่ ${i + 1}" ${k == "r" ? 'aria-invalid="true"' : ""}></td>`;
+            return `<div class="nl">${nkey(s)}<div class="nx" data-keep="n"><table class="ed ${q ? "q10" : "two"}"><thead><tr><th>ที่</th><th>นักเรียน</th>${q ? T10.map((k) => `<th>${k + 1}</th>`).join("") : "<th>ช่อง 1<small>เต็ม 25</small></th><th>กลางภาค<small>เต็ม 20</small></th>"}</tr></thead><tbody>${list.map(({ r, i }) => { const bad = all[i].find((x) => x.k == "r"); return `<tr><td>${r.no}</td><td title="${r.id}">${q ? r.n.split(" ")[0] : r.n}</td>${all[i].map((x, c) => box(i, c)(x)).join("")}</tr>${bad ? `<tr class="why2"><td colspan="${q ? 12 : 4}">ใส่ได้ไม่เกิน ${bad.max} แก้ตรงช่องนี้ได้เลย</td></tr>` : ""}`; }).join("")}</tbody></table></div><button type="button" class="nm" role="switch" aria-checked="${!!s.all}" data-a="all"><span>${s.all ? "ทั้งหมด 25 คน" : `อีก ${25 - list.length} คน ไม่มีอะไรต้องแก้`}</span><b>แสดงทุกคน: ${s.all ? "เปิด" : "ปิด"}</b></button></div>`;
+          }
+          const few = s.opt == "B" && lit(s) && !s.all;
+          const shown = few ? rs.filter(({ i }) => hot(i) || i == 4) : rs;
+          const one = ({ v, old, k }) => lit(s) && (k == "r" || k == "o") ? `<span class="pill ${k}">${k == "o" && s.how == "keep" ? old : (k == "o" && !q ? `<s>${old}</s>` : "") + v}</span>` : v;
+          return `<div class="nl">${nkey(s)}<div class="nx" data-keep="n"><table class="${q ? "q10" : ""}"><thead><tr><th>ที่</th><th>นักเรียน</th>${q ? T10.map((k) => `<th>${k + 1}</th>`).join("") : "<th>ช่อง 1</th><th>กลางภาค</th>"}</tr></thead><tbody>${shown.map(({ r, i }) => `<tr><td>${r.no}</td><td title="${r.id}">${q ? r.n.split(" ")[0] : r.n}</td>${i == 4 ? `<td class="na" colspan="${q ? 10 : 2}">ไม่มีคะแนน</td>` : all[i].map((x) => `<td>${one(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${s.opt == "B" && lit(s) ? `<button type="button" class="nm" data-a="all"><span>${few ? `อีก ${25 - shown.length} คน จะกรอกตามไฟล์` : "แสดงครบ 25 คน"}</span><b>${few ? "ดูทั้งหมด" : "ย่อ"}</b></button>` : ""}</div>`;
+        };
+        const nask = (s) => {
+          const c = counts(s);
+          if (!c.o || !["ready", "trait"].includes(now(s))) return "";
+          const b = (k, t) => `<button type="button" role="radio" aria-checked="${s.how == k}" data-a="how" data-v="${k}"><i></i>${t}</button>`;
+          return `<div class="nq"><p id="nq">${c.o} ช่องมีคะแนนเดิมอยู่</p><div role="radiogroup" aria-labelledby="nq">${b("keep", "เก็บของเดิม")}${b("new", "แทนด้วยของใหม่")}</div></div>`;
+        };
+        const ngo = (s) => s.st == "saving" ? `<button type="button" class="main" disabled>${spin}กำลังบันทึก</button>` : now(s) == "bad" ? '<button type="button" class="main" data-a="to" data-v="ready">อ่านคะแนนที่คัดลอกใหม่</button>' : s.st == "done" ? '<button type="button" class="main" data-a="to" data-v="ready">อ่านคะแนนชุดต่อไป</button>' : `<button type="button" class="main" data-a="save" ${s.how || !counts(s).o ? "" : "disabled"}>กรอกและบันทึก</button>`;
+        const npanel = (s) => `<div class="nh"><b>${zap}</b><strong>SGS QuickSync</strong><small>โดย Math Now</small>${SET2}</div>${ntop(s)}${nlist(s)}<div class="nf">${nask(s)}${ngo(s)}</div>`;
+        const npage = (s, on) => lit(s) ? sgsLook(s, on) : sgsLook(s, true).replace(/class="(g|s|o|r)"/g, "").replace(/(class="in t? ?)(g|s|o|r)"/g, '$1"').replace(/<i>เดิม \d+<\/i>/g, "");
+        /* B gets its second row only when there is a question to answer. */
+        const two = (s) => s.bar == "B" && !!nask(s);
+        const nview = (s) => s.at == "bar"
+          ? `<div class="${s.slim ? "slim" : "wide"}">${br}<div class="body n">${npage(s, true)}<div class="nb lk nb${two(s) ? "B" : "A"}"><div class="what"><b class="logo2" title="SGS QuickSync โดย Math Now">${zap}</b><div>${ntop(s, true)}${nkey(s)}</div>${two(s) ? gear : ""}</div><div class="doing">${nask(s)}<div class="acts">${s.st == "saving" ? "" : `<button type="button" class="out" data-a="nop">${s.st == "done" ? "ปิด" : "ยกเลิก"}</button>`}${ngo(s)}${two(s) ? "" : gear}</div></div></div></div></div>`
+          : `${br}<div class="body n">${npage(s)}<${s.at == "pop" ? 'div class="ui popw lk"' : 'aside class="ui side lk"'}>${npanel(s)}</${s.at == "pop" ? "div" : "aside"}></div>`;
+        V.n = nview;
+        /* Like Math Now's table: Enter and the arrows go up and down a column. */
+        document.addEventListener("keydown", (e) => {
+          const m = e.target.closest?.(".nx .ed input") && e.target.dataset.in.match(/^e(\d+)-(\d+)$/);
+          const step = { Enter: 1, ArrowDown: 1, ArrowUp: -1 }[e.key];
+          if (!m || !step || e.isComposing) return;
+          e.preventDefault();
+          const col = [...e.target.closest("table").querySelectorAll(`input[data-in$="-${m[2]}"]`)];
+          const to = col[col.indexOf(e.target) + step];
+          to?.focus(); to?.select(); to?.scrollIntoView({ block: "nearest" });
+        }, true);
+        /* Small pictures of the three layouts */
+        const pic = (k) => `<svg class="pic" viewBox="0 0 240 150" aria-hidden="true"><rect width="240" height="150" fill="#fff"/><rect width="240" height="14" fill="#dfe1e6"/><rect y="14" width="${k == "a" ? 164 : 240}" height="10" fill="#0f7f86"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<rect x="10" y="${34 + i * 14}" width="58" height="5" rx="2" fill="#c9ccd3"/>${[0, 1].map((c) => { const x = (k == "a" ? 104 : 164) + c * 28; return `<rect x="${x}" y="${31 + i * 14}" width="20" height="10" rx="2" fill="${k == "b" ? "#c7d2fe" : "#fff"}" stroke="${k == "b" ? "#4f46e5" : "#a9b0ba"}" stroke-width="${k == "b" ? 1.5 : 1}"/>`; }).join("")}`).join("")}${{
+          a: `<rect x="164" y="14" width="76" height="136" fill="#e0e7ff"/><rect x="171" y="21" width="44" height="6" rx="2" fill="#1d1d1f"/>${[0, 1, 2, 3, 4, 5, 6].map((i) => `<rect x="171" y="${35 + i * 13}" width="62" height="9" rx="2" fill="#fff"/>`).join("")}<rect x="171" y="131" width="62" height="12" rx="4" fill="#4f46e5"/>`,
+          b: '<rect x="8" y="124" width="224" height="20" rx="6" fill="#fff" stroke="#b9bcc6"/><rect x="16" y="131" width="80" height="6" rx="2" fill="#1d1d1f"/><rect x="182" y="128" width="44" height="12" rx="4" fill="#4f46e5"/>',
+          c: `<rect x="146" y="18" width="86" height="98" rx="8" fill="#e0e7ff" stroke="#b9bcc6"/><rect x="154" y="26" width="44" height="6" rx="2" fill="#1d1d1f"/>${[0, 1, 2, 3].map((i) => `<rect x="154" y="${39 + i * 13}" width="70" height="9" rx="2" fill="#fff"/>`).join("")}<rect x="154" y="97" width="70" height="12" rx="4" fill="#4f46e5"/>`,
+        }[k]}</svg>`;
+        const LAY = [
+          ["a", "แผงข้าง", "เห็นรายชื่อคู่กับหน้า SGS และเปิดค้างไว้ระหว่างบันทึก"],
+          ["b", "บนตาราง SGS", "เห็นคะแนนใหม่ในช่องของ SGS ก่อนบันทึก หน้าจอกว้างเต็มที่"],
+          ["c", "หน้าต่างเล็ก", "เปิดจากไอคอนเหมือนเดิม แต่จะปิดเมื่อคลิกที่หน้า SGS"],
+        ];
+        V.set = (s) => `<div class="br"><span>ตั้งค่า SGS QuickSync</span><b title="SGS QuickSync">${zap}</b></div><div class="set"><div><div class="hd" style="padding:0">${brand}</div><h1>ตั้งค่า</h1><p class="lead" id="lay-label">เลือกแบบที่ใช้ตรวจคะแนนก่อนกรอก</p><div class="lays" role="radiogroup" aria-labelledby="lay-label">${LAY.map(([k, n, t]) => `<button type="button" class="lay" role="radio" aria-checked="${s.lay == k}" data-a="lay" data-v="${k}">${pic(k)}<b><i></i>${n}${k == "a" ? "<small>ค่าเริ่มต้น</small>" : ""}</b><span>${t}</span></button>`).join("")}</div><div class="rowx"><p role="status" class="${s.saved ? "good" : ""}">${s.saved ? `บันทึกแล้ว ครั้งต่อไปจะใช้แบบ “${LAY.find(([k]) => k == s.lay)[1]}”` : "เปลี่ยนได้ทุกเมื่อ ทุกแบบตรวจและบันทึกคะแนนเหมือนกัน"}</p><button type="button" class="main" data-a="back">กลับไปหน้า SGS</button></div><ul class="about"><li>วิธีใช้<span>เปิดคู่มือบนเว็บ Math Now</span></li><li>เครื่องมืออื่นของ Math Now<span>แปลงคะแนนเต็ม รูปเป็น PDF</span></li><li>รุ่น<span>1.2.0</span></li></ul></div></div>`;
+        const pops = () => "";
+        const A = {
+          set: (s) => { s.from = s.scr; s.lay = { side: "a", bar: "b", pop: "c" }[s.scr == "n" ? s.at : ""] ?? s.scr; s.scr = "set"; s.saved = false; },
+          lay: (s, v) => { s.lay = v; s.saved = true; },
+          back: (s) => { if (s.from == "n") { s.scr = "n"; s.at = { a: "side", b: "bar", c: "pop" }[s.lay]; } else s.scr = s.lay; },
+          to: (s, v) => { s.st = v; s.ok = false; s.how = ""; },
+          ok: (s) => { s.ok = !s.ok; },
+          how: (s, v) => { s.how = v; },
+          all: (s) => { s.all = !s.all; },
+          nop: () => {},
+          save: (s) => {
+            s.st = "saving";
+            setTimeout(() => {
+              const f = frames.find((f) => f.s === s);
+              if (f && f.on && s.st == "saving") { s.st = "done"; draw(f); }
+            }, 1800);
+          },
+        };
+        const lane = (k, name) => {
+          const sc = (l) => l.map(([t, st, m]) => [t, { scr: k, lay: k, st }, m]);
+          return [name, [
+            ["กรอกคะแนน", "ตั้งแต่ยังไม่ได้คัดลอก จนบันทึกครบ", sc([["ยังไม่ได้คัดลอก", "empty"], ["ตรวจก่อนกรอก", "ready"], ["ไฟล์ไม่มีเลขประจำตัว", "noid"], ["กำลังบันทึก", "saving"], ["บันทึกครบ", "done"]])],
+            ["ต้องแก้ก่อน", "บอกว่าอะไรผิด และต้องทำอะไรต่อ", sc([["คะแนนเกินเต็ม", "bad"], ["SGS แสดงไม่ครบห้อง", "few"], ["ยังไม่ได้ติ๊กช่อง", "notick"], ["มีคนที่ไม่อยู่ในกลุ่ม", "extra"], ["SGS บันทึกไม่ครบ", "part"], ["ยังไม่ได้เลือกกลุ่ม", "noclass"], ["ไม่ใช่หน้าบันทึกคะแนน", "other"]])],
+            ["หน้าคุณลักษณะฯ", "หน้าการอ่านฯ ใช้แบบเดียวกัน มี 5 ข้อ ครูกดบันทึกของ SGS เอง", sc([["ตรวจก่อนกรอก", "trait"], ["กรอกแล้ว", "traitok"]])],
+          ]];
+        };
+        const scene = (opt, at, st, o) => ({ scr: "n", look: "B", opt, at, st, how: "", all: false, ...o });
+        const S = [
+          ["จัดวางใหม่ พร้อมสีแบบ B", [
+            ["แผงข้าง", "ส่วนบนเหลือสองบรรทัด รายชื่อจึงได้ที่มากขึ้น เรื่องอื่นดูได้ในรายชื่ออยู่แล้ว", [
+              ["มีคะแนนเดิม", scene("C", "side", "ready")], ["แสดงทุกคน", scene("C", "side", "ready", { all: true })], ["ต้องแก้ก่อน", scene("C", "side", "bad")], ["หน้าคุณลักษณะฯ", scene("C", "side", "trait")], ["บันทึกครบ", scene("C", "side", "done")]], 3],
+            ["แถบบนตาราง SGS", "แถวเดียว สีและจำนวนอยู่ใต้หัวข้อ คำถามมีที่มากขึ้น", [
+              ["มีคะแนนเดิม", scene("A", "bar", "ready")], ["หน้าต่างแคบ", scene("A", "bar", "ready", { slim: true })], ["ต้องแก้ก่อน", scene("A", "bar", "bad")], ["บันทึกครบ", scene("A", "bar", "done")]], 3],
+            ["หน้าต่างเล็ก", "เหมือนแผงข้าง", [["ต้องแก้ก่อน", scene("C", "pop", "bad")], ["มีคะแนนเดิม", scene("C", "pop", "ready")]], 3],
+          ]],
+          ["ตั้งค่า", [["หน้าตั้งค่า", "ครูเลือกแบบเอง เริ่มต้นเป็นแผงข้าง เปิดจากปุ่มตั้งค่าในทุกแบบ", [["เริ่มต้น", { scr: "set" }], ["เลือกแบบบนตาราง", { scr: "set", lay: "b", saved: true }]], 0]]],
+          lane("a", "แบบเดิม: แผงข้าง"),
+          lane("b", "แบบเดิม: บนตาราง SGS"),
+          lane("c", "แบบเดิม: หน้าต่างเล็ก"),
+        ];
+        /* ---- end SCREENS content ---- */
+
+        /* ---- CANVAS: leave as is ---- */
+        let id = 0;
+        const fresh = (p) => ({ ...base(), ...structuredClone(p), id: "f" + id++ });
+        /* Redraw one frame, keeping focus, caret and scroll */
+        function draw(f) {
+          W = f.d;
+          const el = f.el,
+            a = el.contains(document.activeElement) && document.activeElement,
+            key = a && [a.dataset.in, a.dataset.a, a.dataset.v, a.selectionStart],
+            keep = {};
+          if (f.s.img) {
+            el.innerHTML = `<img class="shot" src="shots/${W}-${f.s.img}.webp" alt="${esc(f.box.getAttribute("aria-label"))}" draggable="false">`;
+            return;
+          }
+          el.querySelectorAll("[data-keep]").forEach((q) => (keep[q.dataset.keep] = [q.scrollTop, q.scrollLeft]));
+          el.innerHTML = `<div class="app">${V[f.s.scr](f.s)}${pops(f.s)}</div>`;
+          el.querySelectorAll("[data-keep]").forEach((q) => {
+            const k = keep[q.dataset.keep];
+            if (k) [q.scrollTop, q.scrollLeft] = k;
+          });
+          if (key) {
+            const t = [...el.querySelectorAll("[data-in],[data-a]")].find(
+              (q) => q.dataset.in == key[0] && q.dataset.a == key[1] && q.dataset.v == key[2]
+            );
+            if (t) {
+              t.focus({ preventScroll: true });
+              if (key[3] != null && t.setSelectionRange) t.setSelectionRange(key[3], key[3]);
+            }
+          }
+        }
+        const act = (f, a, v) => {
+          A[a](f.s, v);
+          draw(f);
+        };
+        /* Canvas: every screen at real size on one surface. Drag or scroll to move, pinch or Ctrl + scroll to zoom. */
+        const view = document.getElementById("view"),
+          board = document.getElementById("board"),
+          list = document.getElementById("list"),
+          frames = [];
+        /* Each device has its own copy of every screen. DEV holds the devices on show; W is the one being drawn or used. */
+        const DN = { 390: "มือถือ", 834: "iPad แนวตั้ง", 1194: "iPad", 1440: "คอม" },
+          HS = { 390: 844, 834: 1194, 1194: 834, 1440: 900 },
+          DS = [390, 834, 1194, 1440],
+          DEV = new Set([1440]);
+        let W = 1440,
+          X = 0,
+          Y = 0,
+          Z = 0.1,
+          on = null;
+        const lab = document.styleSheets[document.styleSheets.length - 1],
+          rule = (t) => {
+            lab.insertRule(t, lab.cssRules.length);
+            return lab.cssRules[lab.cssRules.length - 1].style;
+          },
+          rc = rule(".cap{font-size:14px}"),
+          rp = rule(".part{font-size:30px}"),
+          rw = rule(".why{font-size:16px}"),
+          rl = rule(".lane>h1{font-size:60px}"),
+          rd = rule(".dv{padding-left:84px}");
+        /* A choice: one row per option letter (A1 A2 A3), the options going down. Everything else is one row. */
+        const MARK = ["", "รอเลือก", "ใหม่", "แก้แล้ว"];
+        const mk = (t) => (t ? `<i class="mk">${t}</i>` : "");
+        const put = (stage, box, cap, pick) => {
+          const k = pick == 1 && (/^(?:แบบ )?([A-Z])\d* /.exec(cap) || [])[1];
+          if (!k) return stage.append(box);
+          let row = stage.querySelector(`[data-opt=${k}]`);
+          if (!row) {
+            row = document.createElement("div");
+            row.className = "optr";
+            row.dataset.opt = k;
+            stage.append(row);
+          }
+          row.append(box);
+        };
+        S.forEach(([lname, secs]) => {
+          const lane = document.createElement("div");
+          lane.className = "lane";
+          lane.innerHTML = `<h1>${lname}</h1>`;
+          board.append(lane);
+          list.insertAdjacentHTML("beforeend", `<b>${lname}</b>`);
+          const ul = document.createElement("ul");
+          list.append(ul);
+          for (const [name, why, screens, pick] of secs) {
+            const sec = document.createElement("div");
+            const tag = ["", "choose", "isnew", "isnew"][pick || 0];
+            sec.className = "sec " + tag;
+            sec.innerHTML = `<div class="sh"><h2 class="part">${pick ? `<i>${MARK[pick]}</i>` : ""}${name}</h2><p class="why">${why}</p></div><div class="devs">${DS.map((d) => `<div class="dv" data-d="${d}" hidden></div>`).join("")}</div>`;
+            lane.append(sec);
+            const li = document.createElement("li");
+            /* In the list too: "ใหม่" for the section, or how many of its screens are marked */
+            const some = [2, 3].flatMap((m) => {
+              const n = screens.filter((s) => s[2] == m).length;
+              return n ? `${MARK[m]} ${n}` : [];
+            });
+            li.innerHTML = `<button type="button" class="${tag}">${name}${mk(pick ? MARK[pick] : some.join(" · "))}<small>${screens.length}</small></button>`;
+            ul.append(li);
+            sec.count = () => (li.querySelector("small").textContent = screens.filter(([, p]) => !p.phone || DEV.has(390)).length);
+            li.firstChild.onclick = () => {
+              pickF(null);
+              fit(sec);
+              if (innerWidth < 900) menu(false);
+            };
+            /* One device's copy of the section, made the first time that device is shown */
+            sec.mk = (dv) => {
+              const d = +dv.dataset.d,
+                stage = (dv.stage = document.createElement("div"));
+              stage.className = "stage";
+              for (const [k, [cap, p, mark]] of screens.entries()) {
+                if (p.phone && d != 390) continue;
+                const box = document.createElement("section");
+                box.setAttribute("aria-label", `${DN[d]} · ${cap}`);
+                box.innerHTML = `<div class="cap"><b>${DN[d]}</b>${mk(mark && MARK[mark])}<span>${cap}</span><button type="button" ${p.img ? "hidden" : ""}>เริ่มใหม่</button></div><div class="frame"></div>`;
+                put(stage, box, cap, pick);
+                const f = { el: box.querySelector(".frame"), box, sec, d, k, on: false, s: fresh(p) };
+                frames.push(f);
+                box.addEventListener("pointerdown", () => (W = d), true);
+                box.querySelector(".cap button").onclick = () => {
+                  f.s = fresh(p);
+                  draw(f);
+                };
+                f.el.addEventListener("click", (e) => {
+                  const b = e.target.closest("[data-a]");
+                  if (b && !b.disabled) act(f, b.dataset.a, b.dataset.v);
+                });
+                f.el.addEventListener("input", (e) => {
+                  const d = e.target.dataset;
+                  if (!d.in) return;
+                  f.s[d.in] = e.target.value;
+                  if (d.re) draw(f);
+                });
+                f.el.addEventListener("keydown", (e) => {
+                  if (e.key == "Escape" && f.s.pop) {
+                    f.s.pop = "";
+                    draw(f);
+                  }
+                });
+              }
+            };
+          }
+        });
+        /* Draw the devices on show and take the others off the page; their screens keep their state */
+        function size() {
+          for (const sec of board.querySelectorAll(".sec")) {
+            sec.count();
+            for (const dv of sec.lastChild.children) {
+              const on = DEV.has(+dv.dataset.d);
+              if (on && !dv.stage) sec.mk(dv);
+              /* Only on a change: a screen put back on the page starts again */
+              if (on == !dv.firstChild) dv.replaceChildren(...(on ? [dv.stage] : []));
+              dv.hidden = !dv.querySelector(".frame");
+            }
+          }
+          for (const f of frames) {
+            const now = DEV.has(f.d);
+            if (now == f.on) continue;
+            f.on = now;
+            if (!now) f.el.replaceChildren();
+            else {
+              f.el.style.width = f.d + "px";
+              f.el.style.height = HS[f.d] + "px";
+              draw(f);
+            }
+          }
+          document.querySelectorAll(".seg button").forEach((b) => b.setAttribute("aria-pressed", DEV.has(+b.dataset.w)));
+          where();
+        }
+        /* Device names stay beside their group and inside the canvas. The device being viewed is lit: the opened screen's,
+   or else the group nearest the middle. */
+        let whereQ = 0;
+        const tags = document.createElement("div");
+        tags.setAttribute("aria-hidden", "true");
+        view.append(tags);
+        const at = (e) => {
+          const q = e.getBoundingClientRect(),
+            v = view.getBoundingClientRect();
+          return { l: q.left - v.left, r: q.right - v.left, t: q.top - v.top, b: q.bottom - v.top };
+        };
+        function where() {
+          whereQ ||= requestAnimationFrame(() => {
+            whereQ = 0;
+            const vw = view.clientWidth,
+              vh = view.clientHeight,
+              gs = [...board.querySelectorAll(".dv:not([hidden])")].filter((e) => e.offsetWidth).map((e) => ({ e, q: at(e) })),
+              o = on && at(on.box),
+              seen = o && o.r > 0 && o.l < vw && o.b > 0 && o.t < vh,
+              far = ({ q }) => Math.hypot(Math.max(q.l - vw / 2, 0, vw / 2 - q.r), Math.max(q.t - vh / 2, 0, vh / 2 - q.b)),
+              cur = (seen && gs.find((g) => g.e.contains(on.box))) || gs.reduce((a, g) => (a && far(a) <= far(g) ? a : g), null);
+            while (tags.children.length < gs.length) tags.append(document.createElement("div"));
+            [...tags.children].forEach((n, i) => {
+              const g = gs[i],
+                now = g == cur;
+              n.hidden = !g || g.q.b - g.q.t < 40 || g.q.r < (now ? 0 : 60) || g.q.l > vw || g.q.b < 0 || g.q.t > vh;
+              if (!g) return;
+              g.e.classList.toggle("now", now);
+              if (n.hidden) return;
+              n.className = "dtag" + (now ? " now" : "");
+              n.textContent = DN[g.e.dataset.d];
+              const w = n.offsetWidth,
+                h = n.offsetHeight;
+              let x = Math.max(Math.min(Math.max(g.q.l + 8, 8), g.q.r - w - 8), g.q.l, now ? 8 : -1e9),
+                y = Math.max(Math.min(Math.max(g.q.t + 8, 8), g.q.b - h - 8), g.q.t);
+              /* Never over the opened screen: down its left side if there is room, or above it */
+              if (now && seen && o.l < x + w + 4 && o.r > x) {
+                const side = o.l >= 34;
+                n.classList.toggle("side", side);
+                x = side ? o.l - 32 : Math.max(8, o.l);
+                y = Math.max(8, side ? o.t + 8 : o.t - h - 6);
+              }
+              n.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+            });
+          });
+        }
+        let labZ;
+        function paint() {
+          board.style.transform = `translate(${X}px,${Y}px) scale(${Z})`;
+          view.style.backgroundPosition = `${X}px ${Y}px`;
+          where();
+          if (labZ == Z) return;
+          labZ = Z;
+          board.style.setProperty("--z", Z);
+          const px = (n, max) => Math.min(n / Z, max) + "px";
+          rc.fontSize = px(13, 48);
+          rp.fontSize = px(17, 150);
+          rw.fontSize = px(13, 44);
+          rl.fontSize = px(22, 300);
+          rd.paddingLeft = px(84, 2400);
+          board.classList.toggle("far", Z < 0.3);
+          document.getElementById("pct").textContent = Math.round(Z * 100) + "%";
+        }
+        function zoom(z, cx = view.clientWidth / 2, cy = view.clientHeight / 2) {
+          z = Math.max(0.02, Math.min(2, z));
+          X = cx - ((cx - X) * z) / Z;
+          Y = cy - ((cy - Y) * z) / Z;
+          Z = z;
+          paint();
+        }
+        const rect = (el) => {
+          const r = el.getBoundingClientRect(),
+            v = view.getBoundingClientRect();
+          return [(r.left - v.left - X) / Z, (r.top - v.top - Y) / Z, r.width / Z, r.height / Z];
+        };
+        /* room for the zoom bar at the bottom */
+        const BAR = 76;
+        const fitZ = (w, h) => {
+          const m = innerWidth < 900 ? 12 : 32;
+          return Math.min(1, (view.clientWidth - 2 * m) / w, (view.clientHeight - m - BAR) / h);
+        };
+        /* Labels and the room for device names change size with the zoom, so later passes land exactly */
+        function fit(el) {
+          for (let i = 0; i < 5; i++) {
+            const [x, y, w, h] = rect(el);
+            Z = fitZ(w, h);
+            X = (view.clientWidth - w * Z) / 2 - x * Z;
+            Y = (view.clientHeight - BAR - h * Z) / 2 - y * Z;
+            paint();
+          }
+        }
+        const usable = () => Z >= 0.35 || Z >= fitZ(W, HS[W]) * 0.8;
+        const pickF = (f) => {
+          if (on) on.box.classList.remove("chosen");
+          on = f;
+          if (f) {
+            W = f.d;
+            f.box.classList.add("chosen");
+          }
+          where();
+        };
+        /* What the wheel or a finger scrolls inside the chosen screen, if it still can */
+        const inner = (t, dx, dy) => {
+          if (!on || !on.el.contains(t)) return;
+          for (let e = t; e && e != on.el; e = e.parentElement) {
+            const o = getComputedStyle(e),
+              v = Math.abs(dy) >= Math.abs(dx);
+            if (
+              v &&
+              /auto|scroll/.test(o.overflowY) &&
+              e.scrollHeight > e.clientHeight + 1 &&
+              (dy < 0 ? e.scrollTop > 0 : e.scrollTop + e.clientHeight < e.scrollHeight - 1)
+            )
+              return e;
+            if (
+              !v &&
+              /auto|scroll/.test(o.overflowX) &&
+              e.scrollWidth > e.clientWidth + 1 &&
+              (dx < 0 ? e.scrollLeft > 0 : e.scrollLeft + e.clientWidth < e.scrollWidth - 1)
+            )
+              return e;
+          }
+        };
+        view.addEventListener(
+          "wheel",
+          (e) => {
+            e.preventDefault();
+            const k = e.deltaMode ? 16 : 1,
+              dx = (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX) * k,
+              dy = (e.shiftKey && !e.deltaX ? 0 : e.deltaY) * k,
+              v = view.getBoundingClientRect();
+            if (e.ctrlKey || e.metaKey)
+              return zoom(Z * Math.exp(-Math.max(-50, Math.min(50, dy)) * 0.01), e.clientX - v.left, e.clientY - v.top);
+            const s = inner(e.target, dx, dy);
+            if (s) {
+              s.scrollTop += dy / Z;
+              s.scrollLeft += dx / Z;
+              return;
+            }
+            X -= dx;
+            Y -= dy;
+            paint();
+          },
+          { passive: false }
+        );
+        const pts = new Map();
+        let moved = false,
+          start,
+          pinch,
+          space = false;
+        view.addEventListener("pointerdown", (e) => {
+          if (e.button > 1) return;
+          if (!pts.size) moved = false;
+          pts.set(e.pointerId, [e.clientX, e.clientY]);
+          start = [e.clientX, e.clientY];
+          if (pts.size == 2) pinch = null;
+        });
+        addEventListener("pointermove", (e) => {
+          const p = pts.get(e.pointerId);
+          if (!p) return;
+          const dx = e.clientX - p[0],
+            dy = e.clientY - p[1];
+          if (pts.size == 2) {
+            pts.set(e.pointerId, [e.clientX, e.clientY]);
+            const [a, b] = [...pts.values()],
+              v = view.getBoundingClientRect(),
+              d = Math.hypot(a[0] - b[0], a[1] - b[1]),
+              mx = (a[0] + b[0]) / 2 - v.left,
+              my = (a[1] + b[1]) / 2 - v.top;
+            if (pinch) {
+              X += mx - pinch[1];
+              Y += my - pinch[2];
+              zoom((Z * d) / pinch[0], mx, my);
+            }
+            pinch = [d, mx, my];
+            moved = true;
+            return;
+          }
+          if (!moved) {
+            if (
+              Math.hypot(e.clientX - start[0], e.clientY - start[1]) < 6 ||
+              (e.pointerType == "mouse" && !space && e.target.closest?.("input,textarea,select"))
+            )
+              return;
+            moved = true;
+            view.classList.add("moving");
+          }
+          pts.set(e.pointerId, [e.clientX, e.clientY]);
+          const s = e.pointerType != "mouse" && inner(e.target, -dx, -dy);
+          if (s) {
+            s.scrollTop -= dy / Z;
+            s.scrollLeft -= dx / Z;
+            return;
+          }
+          X += dx;
+          Y += dy;
+          paint();
+        });
+        const up = (e) => {
+          pts.delete(e.pointerId);
+          pinch = null;
+          if (!pts.size) view.classList.remove("moving");
+        };
+        addEventListener("pointerup", up);
+        addEventListener("pointercancel", up);
+        /* A drag is never a tap. Far out, a tap opens the screen; close up, it uses it. */
+        view.addEventListener(
+          "click",
+          (e) => {
+            if (moved) {
+              moved = false;
+              e.preventDefault();
+              e.stopPropagation();
+              return;
+            }
+            const f = frames.find((f) => f.box.contains(e.target));
+            if (f) W = f.d;
+            if (f && e.detail && !usable()) {
+              e.preventDefault();
+              e.stopPropagation();
+              pickF(f);
+              fit(f.box);
+              return;
+            }
+            pickF(f || null);
+          },
+          true
+        );
+        view.addEventListener(
+          "mousedown",
+          (e) => {
+            if (!usable() && e.target.closest(".frame")) e.preventDefault();
+          },
+          true
+        );
+        /* The browser scrolls a focused field into view: undo that, and move the canvas only when the field is off screen */
+        view.addEventListener("scroll", () => {
+          if (!view.scrollLeft && !view.scrollTop) return;
+          view.scrollLeft = view.scrollTop = 0;
+          const a = document.activeElement;
+          if (!view.contains(a) || a == view) return;
+          const v = view.getBoundingClientRect(),
+            q = a.getBoundingClientRect(),
+            cx = (q.left + q.right) / 2,
+            cy = (q.top + q.bottom) / 2;
+          if (cx < v.left || cx > v.right || cy < v.top || cy > v.bottom) {
+            X += (v.left + v.right) / 2 - cx;
+            Y += (v.top + v.bottom) / 2 - cy;
+            paint();
+          }
+        });
+        let gz;
+        for (const t of ["gesturestart", "gesturechange"])
+          view.addEventListener(t, (e) => {
+            e.preventDefault();
+            if (pts.size) return;
+            if (t == "gesturestart") gz = Z;
+            else {
+              const v = view.getBoundingClientRect();
+              zoom(gz * e.scale, e.clientX - v.left, e.clientY - v.top);
+            }
+          });
+        addEventListener("keydown", (e) => {
+          if (e.target.closest?.("input,textarea,select")) return;
+          if (e.key == " " && !e.target.closest?.("button")) {
+            space = true;
+            view.classList.add("grabby");
+            e.preventDefault();
+          }
+          if (e.metaKey || e.ctrlKey) return;
+          if (e.key == "+" || e.key == "=") zoom(Z * 1.25);
+          if (e.key == "-") zoom(Z / 1.25);
+          if (e.key == "0") fit(board);
+          if (e.key == "1") zoom(1);
+        });
+        addEventListener("keyup", (e) => {
+          if (e.key == " ") {
+            space = false;
+            view.classList.remove("grabby");
+          }
+        });
+        const near = () => {
+          const v = view.getBoundingClientRect(),
+            cx = v.left + v.width / 2,
+            cy = v.top + v.height / 2;
+          return frames
+            .filter((f) => f.on && f.el.offsetWidth)
+            .map((f) => {
+              const r = f.el.getBoundingClientRect();
+              return [Math.hypot(Math.max(r.left - cx, 0, cx - r.right), Math.max(r.top - cy, 0, cy - r.bottom)), f];
+            })
+            .sort((a, b) => a[0] - b[0])[0]?.[1];
+        };
+        /* Devices are filters: several can be on, one always is. The view stays on the same screen, on the device just added. */
+        document.querySelector(".seg").onclick = (e) => {
+          const b = e.target.closest("button");
+          if (!b) return;
+          const w = +b.dataset.w,
+            f = on || near(),
+            had = on,
+            add = !DEV.has(w);
+          if (!add && DEV.size == 1) return;
+          if (f) W = f.d;
+          const close = usable();
+          add ? DEV.add(w) : DEV.delete(w);
+          size();
+          const d = add ? w : DEV.has(f?.d) ? f.d : DS.find((x) => DEV.has(x)),
+            mine = frames.filter((x) => x.sec == f?.sec && x.d == d),
+            g = mine.find((x) => x.k == f.k) || mine[0];
+          if (had || close) pickF(g || null);
+          labZ = 0;
+          paint();
+          close && g ? fit(g.box) : fit(board);
+        };
+        function menu(o) {
+          document.body.classList.toggle("open", o);
+          document.getElementById("mb").setAttribute("aria-expanded", o);
+        }
+        document.getElementById("mb").onclick = () => menu(!document.body.classList.contains("open"));
+        document.querySelector(".zm").onclick = (e) => {
+          const z = e.target.closest("button")?.dataset.z;
+          if (z == "in") zoom(Z * 1.25);
+          if (z == "out") zoom(Z / 1.25);
+          if (z == "1") zoom(1);
+          if (z == "fit") fit(board);
+        };
+        menu(innerWidth >= 900);
+        size();
+        paint();
+        innerWidth < 900 ? fit(frames[0].box) : fit(board);
+      }
+    </script>
+  </body>
+</html>
